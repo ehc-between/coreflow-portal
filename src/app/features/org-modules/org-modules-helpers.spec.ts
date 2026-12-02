@@ -39,7 +39,8 @@ describe('setup steps', () => {
     expect(resumeStep(null)).toBe('profile');
     expect(resumeStep({ completed_at: null, step: 'modules' })).toBe('modules');
     expect(resumeStep({ completed_at: null, step: 'bogus' })).toBe('profile');
-    expect(resumeStep({ completed_at: null, step: 'done' })).toBe('profile');
+    // Left on the last step before "Fullfør": open there, not at the start.
+    expect(resumeStep({ completed_at: null, step: 'done' })).toBe('done');
     // A completed setup is being re-run from the start.
     expect(resumeStep({ completed_at: '2026-11-01T00:00:00', step: 'done' })).toBe('profile');
   });

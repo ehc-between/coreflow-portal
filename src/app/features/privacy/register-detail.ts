@@ -254,6 +254,7 @@ const BREACH_DECISION_FIELDS = [
         @if (record(); as r) {
           <app-record-detail-layout
             [anatomy]="true"
+            [compactTools]="true"
             [entityType]="def().entityType"
             [entityId]="r.id"
             [title]="r.title"

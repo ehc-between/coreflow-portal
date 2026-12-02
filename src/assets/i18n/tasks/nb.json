@@ -303,6 +303,7 @@
   },
   "notices": {
     "created": "Oppgaven er opprettet.",
+    "openTask": "Åpne oppgaven",
     "saved": "Endringene er lagret.",
     "completed": "Oppgaven er merket som utført.",
     "completedRecurring": "Oppgaven er utført. Neste oppgave i serien er planlagt.",

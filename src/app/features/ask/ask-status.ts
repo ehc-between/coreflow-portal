@@ -34,11 +34,19 @@ export const TYPED_STATUS_CATEGORIES: readonly StatusCategory[] = [
 
 const KNOWN = new Set<string>(STATUS_CATEGORIES);
 
+/**
+ * Status keys with their own label (`ai.status.<name>` → `ask.status.keys.<name>`),
+ * for steps the category alone describes poorly (the draft review/redraft).
+ */
+export const KEYED_STATUSES = ['draft_review'] as const;
+const KEYED = new Set<string>(KEYED_STATUSES);
+
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 /**
  * The label shown while the assistant works, in the UI language.
  *
+ * - A known `key` (`ai.status.draft_review`) → `ask.status.keys.<name>`.
  * - A known `category` → `ask.status.categories.<category>`, or the typed variant
  *   `ask.status.typed.<category>` when the event names a record type whose label
  *   is known (`typeLabel` returns null for unknown types).
@@ -51,6 +59,10 @@ export function statusLabel(
   typeLabel: (entityType: string) => string | null,
   lang: string,
 ): string {
+  const keyName = status.key?.startsWith('ai.status.') ? status.key.slice('ai.status.'.length) : '';
+  if (KEYED.has(keyName)) {
+    return translate(`ask.status.keys.${keyName}`);
+  }
   const category = status.category && KNOWN.has(status.category) ? status.category : null;
   if (!category) {
     if (lang === 'en' && status.text?.trim()) {

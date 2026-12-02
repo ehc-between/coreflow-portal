@@ -7,11 +7,13 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 import { providePageContext } from '../../core/ai/page-context';
+import { HasUnsavedChanges } from '../../core/forms/unsaved-changes.guard';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { Alert } from '../../shared/ui/alert/alert';
@@ -93,7 +95,7 @@ export function locationsReviewed(
     </div>
   `,
 })
-export class SupplierEdit {
+export class SupplierEdit implements HasUnsavedChanges {
   private readonly api = inject(SuppliersApi);
   private readonly selectedOrg = inject(SelectedOrgService);
   private readonly notifications = inject(NotificationService);
@@ -105,6 +107,14 @@ export class SupplierEdit {
   protected readonly supplier = signal<SupplierDetail | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  private readonly form = viewChild(SupplierForm);
+  /** Set once the changes are saved, so leaving is never questioned. */
+  private saved = false;
+
+  /** For the unsaved-changes guard. */
+  hasUnsavedChanges(): boolean {
+    return !this.saved && !!this.form()?.hasChanges();
+  }
   protected readonly countryError = signal<ReturnType<typeof invalidCountry>>(null);
   private request = new Subscription();
 
@@ -159,6 +169,7 @@ export class SupplierEdit {
       .subscribe({
         next: () => {
           this.busy.set(false);
+          this.saved = true;
           this.notifications.success('suppliers.form.saved');
           this.back();
         },

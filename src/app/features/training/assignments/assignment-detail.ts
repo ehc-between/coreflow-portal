@@ -67,6 +67,7 @@ import {
 } from '../data/training-display';
 import { assignmentMissing, assignmentStatusSentence } from '../data/training-anatomy';
 import { Assignment } from '../data/training.models';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 const TABS: readonly RecordTab[] = ['details', 'tasks', 'related', 'activity', 'comments'];
 
@@ -87,6 +88,7 @@ export function remindedRecently(a: Pick<Assignment, 'reminded_at'>, now = new D
 @Component({
   selector: 'app-assignment-detail',
   imports: [
+    DateInput,
     FormsModule,
     RouterLink,
     TranslocoPipe,
@@ -273,13 +275,7 @@ export function remindedRecently(a: Pick<Assignment, 'reminded_at'>, now = new D
                 <label for="assignment-due" class="text-ui font-semibold text-fg-muted">
                   {{ 'training.assignmentDetail.changeDue' | transloco }}
                 </label>
-                <input
-                  id="assignment-due"
-                  name="due"
-                  type="date"
-                  class="h-10 w-full min-w-0 rounded-tile border border-border bg-bg px-3 text-ui text-fg outline-none focus:border-accent"
-                  [(ngModel)]="dueDate"
-                />
+                <app-date-input inputId="assignment-due" name="due" [(ngModel)]="dueDate" />
               </div>
               <app-button type="submit" variant="primary" [loading]="busy()">
                 {{ 'training.assignmentDetail.saveDue' | transloco }}

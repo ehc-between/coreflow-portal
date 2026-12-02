@@ -30,6 +30,7 @@ import {
   Source,
 } from '../../core/deviations/deviation.models';
 import { DeviationsApi } from '../../core/deviations/deviations-api';
+import { HasUnsavedChanges } from '../../core/forms/unsaved-changes.guard';
 import { LanguageService } from '../../core/i18n/language.service';
 import { CreateFlowService } from '../../core/kit/create-flow.service';
 import { NotificationService } from '../../core/notifications/notification.service';
@@ -520,7 +521,7 @@ export function linksFromParams(params: {
     </div>
   `,
 })
-export class DeviationNew {
+export class DeviationNew implements HasUnsavedChanges {
   private readonly api = inject(DeviationsApi);
   private readonly auth = inject(AuthService);
   private readonly selectedOrg = inject(SelectedOrgService);
@@ -557,6 +558,8 @@ export class DeviationNew {
   protected readonly loadingTypes = signal(true);
   protected readonly selectedType = signal<DeviationType | null>(null);
   protected readonly saving = signal(false);
+  /** Set once the case is created, so leaving for it is never questioned. */
+  private saved = false;
 
   protected readonly users = signal<readonly PersonOption[]>([]);
   protected readonly departments = signal<readonly { id: string; name: string }[]>([]);
@@ -612,6 +615,20 @@ export class DeviationNew {
 
   private currentOrgId: string | null = null;
   private prefilled = false;
+
+  /** For the unsaved-changes guard: something typed that is not reported yet. */
+  hasUnsavedChanges(): boolean {
+    if (this.saved) {
+      return false;
+    }
+    return [
+      this.title(),
+      this.description(),
+      this.location(),
+      this.immediateAction(),
+      this.freeText(),
+    ].some((text) => text.trim().length > 0);
+  }
 
   constructor() {
     providePageContext(() => ({
@@ -888,6 +905,7 @@ export class DeviationNew {
     this.api.createDeviation(orgId, body).subscribe({
       next: (created) => {
         this.saving.set(false);
+        this.saved = true;
         this.notifications.success('deviations.create.createdToast');
         if (this.flow()) {
           this.flows.complete(created.id, 'deviation').subscribe();

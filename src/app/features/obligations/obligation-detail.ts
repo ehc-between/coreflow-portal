@@ -191,6 +191,7 @@ const SECTIONS = {
           @let sentence = statusSentence();
           <app-record-detail-layout
             [anatomy]="true"
+            [compactTools]="true"
             [entityType]="entityType"
             [entityId]="o.id"
             [title]="o.title"

@@ -541,7 +541,7 @@ export function participantNames(d: Drill): { names: string; others: number } {
                                 </button>
                               }
                             </div>
-                            <p class="mt-1 text-meta text-fg-muted">
+                            <p class="mt-0.5 text-meta text-fg-muted">
                               @if (who.names) {
                                 {{
                                   (who.others
@@ -567,21 +567,23 @@ export function participantNames(d: Drill): { names: string; others: number } {
                                       }
                               }}
                             </p>
-                            @if (d.findings) {
-                              <p class="mt-2 text-ui whitespace-pre-line text-fg">
-                                <span class="font-semibold"
-                                  >{{ 'environment.fields.findings' | transloco }}:</span
-                                >
-                                {{ d.findings }}
-                              </p>
-                            }
-                            @if (d.lessons_learned) {
-                              <p class="mt-1 text-ui whitespace-pre-line text-fg">
-                                <span class="font-semibold"
-                                  >{{ 'environment.fields.lessonsLearned' | transloco }}:</span
-                                >
-                                {{ d.lessons_learned }}
-                              </p>
+                            @if (d.findings || d.lessons_learned) {
+                              <app-field-list class="mt-3" [columns]="2">
+                                @if (d.findings) {
+                                  <app-field-item
+                                    labelKey="environment.fields.findings"
+                                    [value]="d.findings"
+                                    [multiline]="true"
+                                  />
+                                }
+                                @if (d.lessons_learned) {
+                                  <app-field-item
+                                    labelKey="environment.fields.lessonsLearned"
+                                    [value]="d.lessons_learned"
+                                    [multiline]="true"
+                                  />
+                                }
+                              </app-field-list>
                             }
                             <div class="mt-2 flex flex-wrap items-center gap-2">
                               @if (d.revision_task_id) {

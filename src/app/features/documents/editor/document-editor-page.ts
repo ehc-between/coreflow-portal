@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { providePageContext } from '../../../core/ai/page-context';
+import { HasUnsavedChanges } from '../../../core/forms/unsaved-changes.guard';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ErrorState } from '../../../shared/ui/error-state/error-state';
 import { LoadingState } from '../../../shared/ui/loading-state/loading-state';
@@ -92,6 +93,7 @@ import { DocumentEditor } from './document-editor';
           [saving]="saving()"
           (save)="onSave($event)"
           (cancelEdit)="back()"
+          (contentChange)="edited = true"
         />
 
         <app-prompt-dialog
@@ -124,7 +126,7 @@ import { DocumentEditor } from './document-editor';
     </div>
   `,
 })
-export class DocumentEditorPage {
+export class DocumentEditorPage implements HasUnsavedChanges {
   private readonly api = inject(DocumentsApi);
   private readonly selectedOrg = inject(SelectedOrgService);
   private readonly notifications = inject(NotificationService);
@@ -155,6 +157,13 @@ export class DocumentEditorPage {
   protected readonly reasonRequired = computed(() => !!this.document()?.current_revision);
 
   private currentOrgId: string | null = null;
+  /** The user typed in the editor; cleared once the revision is saved. */
+  protected edited = false;
+
+  /** For the unsaved-changes guard: typed text that is not saved as a revision yet. */
+  hasUnsavedChanges(): boolean {
+    return this.edited;
+  }
 
   constructor() {
     // The assistant knows which document is being edited.
@@ -201,6 +210,7 @@ export class DocumentEditorPage {
       next: () => {
         this.saving.set(false);
         this.pendingHtml.set(null);
+        this.edited = false;
         this.notifications.success('documents.editor.savedToast');
         void this.router.navigate(['/documents', this.id()]);
       },

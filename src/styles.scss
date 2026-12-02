@@ -442,6 +442,26 @@ app-card:has(> div > app-supports-requirements[data-empty]:only-child) {
   ) {
   --cf-rr-date: 0px;
 }
+/* No row in the list has a code: the code column collapses (the "—" placeholders and the
+   header label are hidden; at >= 1024 px they keep their grid cell so columns stay put). */
+[role='list']:has(> app-record-row):not(
+    :has(> app-record-row [data-testid='record-row-code']:not([data-empty]))
+  ) {
+  --cf-rr-code: 0px;
+
+  & > app-record-row [data-testid='record-row-code'] {
+    display: none;
+  }
+  & > app-record-row-header [data-testid='record-row-header-code'] {
+    visibility: hidden;
+  }
+  @media (min-width: 1024px) {
+    & > app-record-row [data-testid='record-row-code'] {
+      display: block;
+      visibility: hidden;
+    }
+  }
+}
 /* A badge that does not fit the row's badge column: hidden visually, still read. */
 app-record-row .cf-rr-hidden {
   position: absolute !important;

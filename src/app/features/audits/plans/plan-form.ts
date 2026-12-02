@@ -596,6 +596,7 @@ export function planPrefill(
           />
         </app-audit-field>
         <app-audit-field
+          span="full"
           inputId="plan-location"
           labelKey="audits.fields.location"
           helpField="location"

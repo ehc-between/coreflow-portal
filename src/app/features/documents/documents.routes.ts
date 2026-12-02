@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 import { permissionGuard } from '../../core/auth/permission.guard';
+import { unsavedChangesGuard } from '../../core/forms/unsaved-changes.guard';
 import { moduleConfigRedirect } from '../../core/modules/module-config';
 import { kindToType } from '../documents-hub/kind-redirect';
 
@@ -123,12 +124,14 @@ export default [
     providers: scope,
     path: 'new',
     canActivate: [draft],
+    canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./document-new').then((m) => m.DocumentNew),
   },
   {
     providers: scope,
     path: ':id/edit',
     canActivate: [draft],
+    canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./editor/document-editor-page').then((m) => m.DocumentEditorPage),
   },
   {

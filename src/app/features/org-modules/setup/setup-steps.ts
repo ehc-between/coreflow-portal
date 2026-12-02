@@ -17,14 +17,23 @@ export function isSetupStep(value: string | null | undefined): value is SetupSte
 }
 
 /**
- * Where the wizard opens: the saved step while setup is unfinished, otherwise
- * the start (a completed setup is being re-run).
+ * Where the wizard opens: the saved step while setup is unfinished (including the last
+ * "Klar til bruk" step, so a user who left before "Fullfør" does not start over),
+ * otherwise the start (a completed setup is being re-run).
  */
 export function resumeStep(state: SetupState | null): SetupStep {
   if (!state || state.completed_at) {
     return 'profile';
   }
-  return isSetupStep(state.step) && state.step !== 'done' ? state.step : 'profile';
+  return isSetupStep(state.step) ? state.step : 'profile';
+}
+
+/**
+ * The modules a resumed wizard shows as chosen once the module step is behind it: the
+ * ones that are on (the module step switched them on), without the always-on ones.
+ */
+export function enabledSelection(modules: readonly OrgModule[]): Set<string> {
+  return new Set(modules.filter((m) => m.enabled && !m.always_on).map((m) => m.key));
 }
 
 /** U09: the starter-template steps ("Legg til 12 policyer"), keyed by starter kind. */

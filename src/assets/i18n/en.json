@@ -342,7 +342,8 @@
     "sources": "Sources",
     "proposal": {
       "added": "Draft added to your review feed",
-      "link": "Go to review feed"
+      "link": "Go to review feed",
+      "open": "Open draft"
     },
     "notConfigured": {
       "title": "Ask CoreFlow isn't set up yet",
@@ -594,6 +595,7 @@
       "confirmTitle": "Read and understood",
       "confirmBody": "I confirm that I have read and understood \"{{title}}\", Rev {{rev}}.",
       "savedToast": "Thanks — your confirmation is recorded.",
+      "nextToRead": "See what else to read",
       "listTitle": "Read and understood",
       "progress": "{{done}} of {{total}}",
       "loadError": "We couldn't load who has confirmed.",
@@ -1546,6 +1548,7 @@
   },
   "common": {
     "loading": "Loading…",
+    "unsavedLeave": "You have changes that are not saved. Leave the page and discard them?",
     "dismiss": "Dismiss",
     "cancel": "Cancel",
     "save": "Save",

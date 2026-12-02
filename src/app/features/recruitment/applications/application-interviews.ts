@@ -31,6 +31,7 @@ import {
   InterviewKind,
   InterviewStatus,
 } from '../data/recruitment.models';
+import { DateTimeInput } from '../../../shared/ui/datetime-input/datetime-input';
 
 interface InterviewDraft {
   readonly kind: InterviewKind;
@@ -59,6 +60,7 @@ function emptyDraft(): InterviewDraft {
 @Component({
   selector: 'app-application-interviews',
   imports: [
+    DateTimeInput,
     TranslocoPipe,
     FieldHelp,
     LocalDatePipe,
@@ -161,12 +163,11 @@ function emptyDraft(): InterviewDraft {
           </select>
         </app-form-field>
         <app-form-field [label]="'recruitment.fields.scheduledAt' | transloco" inputId="iv-at">
-          <input
-            id="iv-at"
-            type="datetime-local"
-            required
+          <app-datetime-input
+            inputId="iv-at"
+            [required]="true"
             [value]="draft().scheduled_at"
-            (input)="set('scheduled_at', $any($event.target).value)"
+            (valueChange)="set('scheduled_at', $event ?? '')"
           />
         </app-form-field>
         <app-form-field [label]="'recruitment.fields.duration' | transloco" inputId="iv-duration">

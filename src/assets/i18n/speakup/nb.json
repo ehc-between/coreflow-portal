@@ -68,7 +68,8 @@
       "toOverview": "Til oversikten",
       "again": "Meld noe annet",
       "attached": "Bildet er lagt ved saken.",
-      "attachFailed": "Bildet ble ikke lagt ved. Du kan legge det ved fra saken."
+      "attachFailed": "Bildet ble ikke lagt ved. Du kan legge det ved fra saken.",
+      "followMine": "Følg sakene dine →"
     }
   },
   "types": {

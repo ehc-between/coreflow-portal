@@ -70,7 +70,7 @@ type State = 'loading' | 'error' | 'ready';
             >
               @for (row of rows(); track row.key) {
                 <li
-                  class="flex list-none flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3.5"
+                  class="flex list-none flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-3.5"
                   data-testid="waiting-row"
                 >
                   <span class="h-2.5 w-2.5 flex-none rounded-full" [class]="row.dot"></span>

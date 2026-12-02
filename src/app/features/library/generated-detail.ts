@@ -63,7 +63,7 @@ type State =
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto max-w-[960px] px-4 pt-6 pb-12 sm:px-8 sm:pt-7">
+    <div class="mx-auto max-w-[1180px] px-4 pt-6 pb-12 sm:px-8 sm:pt-7">
       @switch (state().status) {
         @case ('loading') {
           <app-loading-state [rows]="6" />
@@ -209,15 +209,13 @@ type State =
             </section>
 
             @if (gaps().length > 0) {
-              <section class="mt-5" data-testid="generated-gaps">
-                <h2 class="mb-2 font-display text-section font-bold text-fg">
+              <section class="mt-6" data-testid="generated-gaps">
+                <h2 class="mb-3 font-display text-section font-bold text-fg">
                   {{ 'outputs.generated.gapsTitle' | transloco }}
                 </h2>
-                <ul class="flex flex-col gap-1.5">
+                <ul class="divide-y divide-border rounded-card border border-border bg-surface">
                   @for (item of gaps(); track item.key) {
-                    <li
-                      class="flex flex-wrap items-start gap-2 rounded-tile border border-border bg-surface px-3 py-2"
-                    >
+                    <li class="flex flex-wrap items-start gap-2 px-5 py-3">
                       <span class="mt-0.5 flex text-warn"
                         ><app-icon name="alert" [size]="14"
                       /></span>

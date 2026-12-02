@@ -114,6 +114,7 @@ export type AcceptedSuggestion = Readonly<Record<string, SuggestedField>>;
               <app-icon name="spark" [size]="14" />
               {{ (editing() ? 'ask.formSuggest.improve' : labelKey()) | transloco }}
             </app-button>
+            <ng-content select="[suggest-actions]" />
             @if (running()) {
               <span class="text-meta text-fg-muted" role="status">
                 {{ 'ask.formSuggest.running' | transloco }}

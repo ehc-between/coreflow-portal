@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { RedirectFunction, Router, Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 import { permissionGuard } from '../../core/auth/permission.guard';
+import { unsavedChangesGuard } from '../../core/forms/unsaved-changes.guard';
 import { moduleConfigRedirect } from '../../core/modules/module-config';
 
 const write = permissionGuard('deviations:write', { redirectTo: '/deviations' });
@@ -48,6 +49,7 @@ export default [
       {
         path: 'new',
         canActivate: [write],
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./deviation-new').then((m) => m.DeviationNew),
       },
       {

@@ -36,6 +36,7 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import { LoadingState } from '../../../shared/ui/loading-state/loading-state';
 import { Pager } from '../../../shared/ui/pager/pager';
 import { saveBlob } from '../download';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 /** Rows per page. */
 export const AUDIT_PAGE_SIZE = 50;
@@ -217,6 +218,7 @@ export function moreFiltersCount(state: AuditFilterState): number {
 @Component({
   selector: 'app-audit-log-page',
   imports: [
+    DateInput,
     NgTemplateOutlet,
     RouterLink,
     TranslocoPipe,
@@ -373,26 +375,26 @@ export function moreFiltersCount(state: AuditFilterState): number {
           </select>
         </label>
         <div class="grid grid-cols-2 gap-2">
-          <label class="flex flex-col gap-1 text-meta text-fg-muted" for="audit-from">
-            {{ 'settings.audit.from' | transloco }}
-            <input
-              id="audit-from"
-              type="date"
-              class="h-9 min-w-0 rounded-tile border border-border bg-bg px-2 text-ui text-fg"
+          <div class="flex min-w-0 flex-col gap-1">
+            <label class="text-meta text-fg-muted" for="audit-from">
+              {{ 'settings.audit.from' | transloco }}
+            </label>
+            <app-date-input
+              inputId="audit-from"
               [value]="applied().from"
-              (change)="patch({ from: $any($event.target).value })"
+              (changed)="patch({ from: $event })"
             />
-          </label>
-          <label class="flex flex-col gap-1 text-meta text-fg-muted" for="audit-to">
-            {{ 'settings.audit.to' | transloco }}
-            <input
-              id="audit-to"
-              type="date"
-              class="h-9 min-w-0 rounded-tile border border-border bg-bg px-2 text-ui text-fg"
+          </div>
+          <div class="flex min-w-0 flex-col gap-1">
+            <label class="text-meta text-fg-muted" for="audit-to">
+              {{ 'settings.audit.to' | transloco }}
+            </label>
+            <app-date-input
+              inputId="audit-to"
               [value]="applied().to"
-              (change)="patch({ to: $any($event.target).value })"
+              (changed)="patch({ to: $event })"
             />
-          </label>
+          </div>
         </div>
       </div>
 

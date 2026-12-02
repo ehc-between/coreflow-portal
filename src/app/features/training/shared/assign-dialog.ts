@@ -21,6 +21,7 @@ import { TrainingApi } from '../data/training-api';
 import { addDaysInput, fromDateInput, trainingErrorKey } from '../data/training-display';
 import { AssignmentsCreated, Course } from '../data/training.models';
 import { PeoplePicker } from './people-picker';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 /**
  * Slide-over to assign a published course to people with a due date
@@ -29,7 +30,16 @@ import { PeoplePicker } from './people-picker';
  */
 @Component({
   selector: 'app-training-assign-dialog',
-  imports: [FormsModule, TranslocoPipe, Alert, Button, SlideOver, FieldHelp, PeoplePicker],
+  imports: [
+    DateInput,
+    FormsModule,
+    TranslocoPipe,
+    Alert,
+    Button,
+    SlideOver,
+    FieldHelp,
+    PeoplePicker,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-slide-over
@@ -73,13 +83,7 @@ import { PeoplePicker } from './people-picker';
             {{ 'training.assign.dueDate' | transloco }}
             <app-field-help scope="training" page="assign" field="dueDate" />
           </label>
-          <input
-            id="assign-due"
-            name="due"
-            type="date"
-            class="h-10 w-full min-w-0 rounded-tile border border-border bg-bg px-3 text-ui text-fg outline-none focus:border-accent"
-            [(ngModel)]="dueDate"
-          />
+          <app-date-input inputId="assign-due" name="due" [(ngModel)]="dueDate" />
         </div>
 
         @if (error(); as key) {

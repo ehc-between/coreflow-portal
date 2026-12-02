@@ -53,6 +53,7 @@ import {
 } from '../data/training.models';
 import { AssignmentTable, groupAssignments } from '../shared/assignment-table';
 import { FilterOption, FilterSelect } from '../shared/filter-select';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 const PAGE_SIZE = 50;
 const SORTS: readonly AssignmentSort[] = ['due_at', '-due_at', '-created_at', '-completed_at'];
@@ -122,6 +123,7 @@ export function chipCount(counts: AssignmentCounts | undefined, chip: StatusFilt
 @Component({
   selector: 'app-assignment-list',
   imports: [
+    DateInput,
     FormsModule,
     TranslocoPipe,
     Alert,
@@ -271,10 +273,9 @@ export function chipCount(counts: AssignmentCounts | undefined, chip: StatusFilt
           </app-button>
           <span class="flex items-center gap-1.5">
             <label for="bulk-due" class="sr-only">{{ 'training.bulk.newDue' | transloco }}</label>
-            <input
-              id="bulk-due"
-              type="date"
-              class="h-8 rounded-tile border border-border bg-bg px-2 text-ui text-fg"
+            <app-date-input
+              class="w-44"
+              inputId="bulk-due"
               [min]="tomorrow"
               [(ngModel)]="bulkDue"
             />

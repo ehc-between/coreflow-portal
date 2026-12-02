@@ -15,6 +15,7 @@ import { NotificationService } from '../../../core/notifications/notification.se
 import { SelectedOrgService } from '../../../core/org/selected-org.service';
 import { Button } from '../../../shared/ui/button/button';
 import { REVIEW_INTERVALS, toDateInput } from './document-review';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 let nextId = 0;
 
@@ -27,7 +28,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'app-document-review-panel',
-  imports: [TranslocoPipe, Button],
+  imports: [DateInput, TranslocoPipe, Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -54,12 +55,10 @@ let nextId = 0;
         <label [attr.for]="ids.next" class="text-meta font-semibold text-fg-muted">
           {{ 'documents.review.nextReview' | transloco }}
         </label>
-        <input
-          [id]="ids.next"
-          type="date"
+        <app-date-input
+          [inputId]="ids.next"
           [value]="nextValue()"
-          (change)="nextValue.set(fieldValue($event))"
-          class="h-9 rounded-tile border border-border bg-bg px-3 text-ui text-fg outline-none focus:border-accent"
+          (valueChange)="nextValue.set($event ?? '')"
         />
         <span class="text-meta text-fg-subtle">{{
           'documents.review.nextReviewHint' | transloco

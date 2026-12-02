@@ -58,6 +58,7 @@ import {
   SETUP_STEPS,
   STARTER_MODULE,
   SetupStep,
+  enabledSelection,
   initialSelection,
   isStarterStep,
   moduleChoices,
@@ -479,7 +480,7 @@ import {
                   </p>
                   <a
                     routerLink="/library"
-                    class="mt-3 inline-flex h-9 items-center gap-2 rounded-tile border border-transparent bg-accent px-4 text-ui font-semibold text-white hover:bg-accent-2 focus-visible:outline-2 focus-visible:outline-accent"
+                    class="mt-3 inline-flex h-9 items-center gap-2 rounded-tile border border-border bg-surface px-4 text-ui font-semibold text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
                   >
                     {{ w + '.done.firstDocCta' | transloco }}
                   </a>
@@ -527,9 +528,17 @@ import {
                   </div>
                 }
                 <div class="mt-4 flex flex-wrap gap-2">
+                  <!-- One primary next step: the overview ("Dette bør du gjøre nå"), unless a
+                       guided journey is offered above (its first button is the primary). -->
                   <a
-                    routerLink="/dashboard"
-                    class="inline-flex h-9 items-center gap-2 rounded-tile border border-transparent bg-accent px-4 text-ui font-semibold text-white hover:bg-accent-2 focus-visible:outline-2 focus-visible:outline-accent"
+                    routerLink="/home"
+                    class="inline-flex h-9 items-center gap-2 rounded-tile border px-4 text-ui font-semibold focus-visible:outline-2 focus-visible:outline-accent"
+                    [class]="
+                      journeyFrameworks().length && canStartJourney()
+                        ? 'border-border bg-surface text-fg hover:bg-surface-2'
+                        : 'border-transparent bg-accent text-white hover:bg-accent-2'
+                    "
+                    data-testid="setup-to-home"
                   >
                     {{ w + '.done.toDashboard' | transloco }}
                   </a>
@@ -1191,8 +1200,13 @@ export class SetupWizard {
       this.goTo(step, false);
       if (step === 'modules') {
         this.loadRecommendations(orgId, () => undefined);
+      } else if (step === 'done') {
+        // The module step already switched the chosen modules on.
+        this.modulesSaved.set(true);
+        this.selected.set(enabledSelection(modules));
       } else if (isStarterStep(step)) {
         this.modulesSaved.set(true);
+        this.selected.set(enabledSelection(modules));
         this.api
           .starters(orgId, this.language.active())
           .pipe(catchError(() => of(null)))

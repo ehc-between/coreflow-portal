@@ -73,37 +73,29 @@ const RECENT = 5;
       </app-page-header>
       <app-reports-nav />
 
-      <div class="mb-5 flex flex-wrap items-end gap-3" data-testid="library-filters">
-        <label class="flex min-w-[220px] flex-1 flex-col gap-1">
-          <span class="text-ui font-semibold text-fg-muted">{{
-            'outputs.library.search' | transloco
-          }}</span>
-          <input
-            type="search"
-            class="h-9 rounded-tile border border-border bg-surface px-3 text-ui"
-            data-testid="library-search"
-            [placeholder]="'outputs.library.searchPlaceholder' | transloco"
-            [value]="search()"
-            (input)="search.set(asValue($event))"
-          />
-        </label>
+      <div class="mb-5 flex flex-wrap items-center gap-3" data-testid="library-filters">
+        <input
+          type="search"
+          class="h-9 min-w-[220px] flex-1 rounded-tile border border-border bg-surface px-3 text-ui sm:max-w-sm"
+          data-testid="library-search"
+          [attr.aria-label]="'outputs.library.search' | transloco"
+          [placeholder]="'outputs.library.searchPlaceholder' | transloco"
+          [value]="search()"
+          (input)="search.set(asValue($event))"
+        />
         @if (standards().length > 0) {
-          <label class="flex min-w-[200px] flex-col gap-1">
-            <span class="text-ui font-semibold text-fg-muted">{{
-              'outputs.library.standard' | transloco
-            }}</span>
-            <select
-              class="h-9 rounded-tile border border-border bg-surface px-2.5 text-ui"
-              data-testid="library-standard"
-              [value]="standard() ?? ''"
-              (change)="setParam('standard', asValue($event))"
-            >
-              <option value="">{{ 'outputs.library.allStandards' | transloco }}</option>
-              @for (s of standards(); track s.key) {
-                <option [value]="s.key" [selected]="s.key === standard()">{{ s.name }}</option>
-              }
-            </select>
-          </label>
+          <select
+            class="h-9 min-w-[200px] rounded-tile border border-border bg-surface px-2.5 text-ui"
+            data-testid="library-standard"
+            [attr.aria-label]="'outputs.library.standard' | transloco"
+            [value]="standard() ?? ''"
+            (change)="setParam('standard', asValue($event))"
+          >
+            <option value="">{{ 'outputs.library.allStandards' | transloco }}</option>
+            @for (s of standards(); track s.key) {
+              <option [value]="s.key" [selected]="s.key === standard()">{{ s.name }}</option>
+            }
+          </select>
         }
       </div>
 

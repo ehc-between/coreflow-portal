@@ -28,6 +28,9 @@
       "counting": "Teller opp i registeret «{{type}}» …",
       "reading": "Leser en post fra «{{type}}» …",
       "summarising": "Oppsummerer en post fra «{{type}}» …"
+    },
+    "keys": {
+      "draft_review": "Fullfører utkastet …"
     }
   },
   "records": {
@@ -289,5 +292,24 @@
       "content": "Innhold",
       "questions": "Spørsmål"
     }
+  },
+  "progress": {
+    "stage": {
+      "reading": "Leser organisasjonens data …",
+      "checking": "Sjekker hva dokumentet trenger …",
+      "writing": "Skriver utkastet, del for del …",
+      "reviewing": "Sjekker at alle delene er komplette …",
+      "long": "Fullfører utkastet. Dette tar litt lenger tid …"
+    },
+    "expect": "Et komplett utkast tar vanligvis 1–2 minutter.",
+    "expectLong": "Lange dokumenter kan ta opptil 4 minutter. Du kan avbryte når som helst.",
+    "elapsed": "{{time}} har gått",
+    "keepOpen": "La siden være åpen mens utkastet skrives.",
+    "cancel": "Avbryt"
+  },
+  "quickReply": {
+    "label": "Hurtigsvar",
+    "draftAnyway": "Lag utkastet likevel",
+    "answerHint": "Svar med egne ord. Du kan svare på flere spørsmål i én melding."
   }
 }

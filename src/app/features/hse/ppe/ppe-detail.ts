@@ -63,6 +63,7 @@ import {
   departmentName,
   injectHsePermissions,
 } from '../shared/hse-shared';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 const TABS: readonly RecordTab[] = [
   'details',
@@ -134,6 +135,7 @@ function chip(type: string, ref: LinkedRef) {
 @Component({
   selector: 'app-ppe-detail',
   imports: [
+    DateInput,
     RouterLink,
     TranslocoPipe,
     LocalDatePipe,
@@ -572,11 +574,10 @@ function chip(type: string, ref: LinkedRef) {
                 </app-hse-field>
               }
               <app-hse-field labelKey="hse.ppe.issue.issuedAt" inputId="issue-date">
-                <input
-                  id="issue-date"
-                  type="date"
+                <app-date-input
+                  inputId="issue-date"
                   [value]="issueDate()"
-                  (input)="issueDate.set($any($event.target).value)"
+                  (valueChange)="issueDate.set($event ?? '')"
                 />
               </app-hse-field>
               @if (issueTried() && !issueUser() && !issueName().trim()) {
@@ -634,11 +635,10 @@ function chip(type: string, ref: LinkedRef) {
                 }
               </fieldset>
               <app-hse-field labelKey="hse.ppe.inspection.inspectedAt" inputId="inspect-date">
-                <input
-                  id="inspect-date"
-                  type="date"
+                <app-date-input
+                  inputId="inspect-date"
                   [value]="inspectDate()"
-                  (input)="inspectDate.set($any($event.target).value)"
+                  (valueChange)="inspectDate.set($event ?? '')"
                 />
               </app-hse-field>
               <app-hse-field
@@ -648,12 +648,11 @@ function chip(type: string, ref: LinkedRef) {
                 help="next_inspection_at"
                 hintKey="hse.ppe.inspection.nextHint"
               >
-                <input
-                  id="inspect-next"
-                  type="date"
+                <app-date-input
+                  inputId="inspect-next"
                   [value]="inspectNext()"
-                  (input)="inspectNext.set($any($event.target).value)"
-                  aria-describedby="inspect-next-hint"
+                  (valueChange)="inspectNext.set($event ?? '')"
+                  describedBy="inspect-next-hint"
                 />
               </app-hse-field>
               <app-hse-field labelKey="hse.ppe.inspection.notes" inputId="inspect-notes">

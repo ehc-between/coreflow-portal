@@ -680,6 +680,12 @@ export class SupplierForm {
     });
   }
 
+  /** The user changed something that is not saved (for the page's unsaved-changes guard). */
+  hasChanges(): boolean {
+    const now = JSON.stringify(fieldsFrom(this.d()));
+    return now !== JSON.stringify(fieldsFrom(draftFrom(this.value()))) || !!this.reason().trim();
+  }
+
   protected serverInvalid(field: string): boolean {
     return this.invalidCountry()?.field === field;
   }

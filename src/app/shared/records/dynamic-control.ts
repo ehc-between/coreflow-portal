@@ -7,6 +7,7 @@ import { DateInput } from '../ui/date-input/date-input';
 import { FormField } from '../ui/form-field/form-field';
 import { DynamicValue } from './dynamic-value';
 import { PickOption, dataErrorKey, optionList } from './form-model';
+import { DateTimeInput } from '../ui/datetime-input/datetime-input';
 
 let nextId = 0;
 
@@ -20,7 +21,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'app-dynamic-control',
-  imports: [FormsModule, TranslocoPipe, FormField, DynamicValue, DateInput],
+  imports: [DateTimeInput, FormsModule, TranslocoPipe, FormField, DynamicValue, DateInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let f = field();
@@ -109,14 +110,13 @@ let nextId = 0;
               />
             }
             @case ('datetime') {
-              <input
-                [id]="controlId"
-                type="datetime-local"
-                [ngModel]="dateTimeLocal()"
-                (ngModelChange)="emitDateTime($event)"
-                [attr.aria-describedby]="describedBy()"
-                [attr.aria-invalid]="!!error()"
-                [attr.aria-required]="f.required || null"
+              <app-datetime-input
+                [inputId]="controlId"
+                [value]="dateTimeLocal()"
+                (valueChange)="emitDateTime($event ?? '')"
+                [describedBy]="describedBy()"
+                [invalid]="!!error()"
+                [required]="!!f.required"
               />
             }
             @case ('select') {

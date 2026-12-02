@@ -31,6 +31,7 @@ import {
   Effectiveness,
   EvaluationMethod,
 } from '../data/training.models';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 /**
  * "Virker opplæringen?" on a course (ISO 7.2 d: evaluate the effectiveness of
@@ -42,6 +43,7 @@ import {
 @Component({
   selector: 'app-training-course-effectiveness',
   imports: [
+    DateInput,
     FormsModule,
     TranslocoPipe,
     LocalDayPipe,
@@ -165,12 +167,10 @@ import {
                 <label for="eval-date" class="text-ui font-semibold text-fg-muted">
                   {{ 'training.fields.evaluatedOn' | transloco }}
                 </label>
-                <input
-                  id="eval-date"
+                <app-date-input
+                  inputId="eval-date"
                   name="date"
-                  type="date"
                   [max]="today"
-                  class="h-10 w-full min-w-0 rounded-tile border border-border bg-bg px-3 text-ui text-fg outline-none focus:border-accent"
                   [(ngModel)]="evaluatedOn"
                 />
               </div>

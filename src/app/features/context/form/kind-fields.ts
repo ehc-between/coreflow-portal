@@ -140,250 +140,258 @@ import { POLICY_SUGGEST_KEY, policyPatch, policySuggestValues } from './policy-s
       }
 
       @case ('party') {
-        <div class="flex flex-wrap items-center gap-2">
-          <app-ai-assist-button
-            assist="context.suggest_parties"
-            labelKey="context.ai.suggestParties"
-            [input]="{
-              framework: draft().frameworks[0] ?? null,
-              notes: draft().description || null,
-            }"
-            (result)="suggestions.set(parseSuggestions($event))"
-          />
-          <span class="text-meta text-fg-muted">{{ 'context.ai.suggestHint' | transloco }}</span>
-        </div>
-        @if (suggestions().length) {
-          <section
-            class="rounded-card border border-accent-border bg-accent-soft/40 p-3"
-            [attr.aria-label]="'context.ai.suggestionsTitle' | transloco"
+        @if (part() === 'all' || part() === 'basics') {
+          <div class="flex flex-wrap items-center gap-2">
+            <app-ai-assist-button
+              assist="context.suggest_parties"
+              labelKey="context.ai.suggestParties"
+              [input]="{
+                framework: draft().frameworks[0] ?? null,
+                notes: draft().description || null,
+              }"
+              (result)="suggestions.set(parseSuggestions($event))"
+            />
+            <span class="text-meta text-fg-muted">{{ 'context.ai.suggestHint' | transloco }}</span>
+          </div>
+          @if (suggestions().length) {
+            <section
+              class="rounded-card border border-accent-border bg-accent-soft/40 p-3"
+              [attr.aria-label]="'context.ai.suggestionsTitle' | transloco"
+            >
+              <h3 class="mb-2 text-ui font-semibold text-fg">
+                {{ 'context.ai.suggestionsTitle' | transloco }}
+              </h3>
+              <ul class="flex flex-col gap-1.5">
+                @for (s of suggestions(); track s.name) {
+                  <li
+                    class="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-surface px-2.5 py-1.5"
+                  >
+                    <span class="min-w-0 text-ui text-fg">
+                      <span class="font-semibold">{{ s.name }}</span>
+                      @if (s.needs) {
+                        <span class="block truncate text-meta text-fg-muted">{{ s.needs }}</span>
+                      }
+                    </span>
+                    <app-button size="sm" variant="secondary" (click)="useSuggestion(s)">
+                      {{ 'context.ai.useSuggestion' | transloco }}
+                    </app-button>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+          <div class="grid grid-cols-1 items-start gap-x-4 gap-y-5 sm:grid-cols-2">
+            <app-context-form-row
+              labelKey="context.fields.category"
+              inputId="f-category"
+              [page]="page()"
+              help="category"
+            >
+              <select id="f-category" (change)="patch({ category: $any($event.target).value })">
+                @for (c of partyCategories; track c) {
+                  <option [value]="c" [selected]="c === draft().category">
+                    {{ 'context.partyCategories.' + c | transloco }}
+                  </option>
+                }
+              </select>
+            </app-context-form-row>
+            <app-context-form-row
+              labelKey="context.fields.partyType"
+              inputId="f-ptype"
+              [page]="page()"
+              help="party_type"
+            >
+              <select id="f-ptype" (change)="patch({ party_type: $any($event.target).value })">
+                @for (t of partyTypes; track t) {
+                  <option [value]="t" [selected]="t === draft().party_type">
+                    {{ 'context.partyTypes.' + t | transloco }}
+                  </option>
+                }
+              </select>
+            </app-context-form-row>
+          </div>
+          <app-context-form-row
+            labelKey="context.fields.description"
+            inputId="f-desc"
+            [page]="page()"
+            help="description"
           >
-            <h3 class="mb-2 text-ui font-semibold text-fg">
-              {{ 'context.ai.suggestionsTitle' | transloco }}
-            </h3>
-            <ul class="flex flex-col gap-1.5">
-              @for (s of suggestions(); track s.name) {
-                <li
-                  class="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-surface px-2.5 py-1.5"
-                >
-                  <span class="min-w-0 text-ui text-fg">
-                    <span class="font-semibold">{{ s.name }}</span>
-                    @if (s.needs) {
-                      <span class="block truncate text-meta text-fg-muted">{{ s.needs }}</span>
-                    }
-                  </span>
-                  <app-button size="sm" variant="secondary" (click)="useSuggestion(s)">
-                    {{ 'context.ai.useSuggestion' | transloco }}
-                  </app-button>
-                </li>
-              }
-            </ul>
-          </section>
+            <textarea
+              id="f-desc"
+              rows="2"
+              maxlength="20000"
+              [value]="draft().description"
+              (input)="patch({ description: $any($event.target).value })"
+            ></textarea>
+          </app-context-form-row>
         }
-        <div class="grid grid-cols-1 items-start gap-x-4 gap-y-5 sm:grid-cols-2">
+        @if (part() === 'all' || part() === 'needs') {
+          <div class="grid grid-cols-1 items-start gap-x-4 gap-y-5 sm:grid-cols-2">
+            <app-context-form-row
+              labelKey="context.fields.needs"
+              inputId="f-needs"
+              [page]="page()"
+              help="needs"
+            >
+              <textarea
+                id="f-needs"
+                rows="3"
+                maxlength="20000"
+                [value]="draft().needs"
+                (input)="patch({ needs: $any($event.target).value })"
+              ></textarea>
+            </app-context-form-row>
+            <app-context-form-row
+              labelKey="context.fields.expectations"
+              inputId="f-exp"
+              [page]="page()"
+              help="expectations"
+            >
+              <textarea
+                id="f-exp"
+                rows="3"
+                maxlength="20000"
+                [value]="draft().expectations"
+                (input)="patch({ expectations: $any($event.target).value })"
+              ></textarea>
+            </app-context-form-row>
+          </div>
           <app-context-form-row
-            labelKey="context.fields.category"
-            inputId="f-category"
+            labelKey="context.fields.requirements"
+            inputId="f-req"
             [page]="page()"
-            help="category"
-          >
-            <select id="f-category" (change)="patch({ category: $any($event.target).value })">
-              @for (c of partyCategories; track c) {
-                <option [value]="c" [selected]="c === draft().category">
-                  {{ 'context.partyCategories.' + c | transloco }}
-                </option>
-              }
-            </select>
-          </app-context-form-row>
-          <app-context-form-row
-            labelKey="context.fields.partyType"
-            inputId="f-ptype"
-            [page]="page()"
-            help="party_type"
-          >
-            <select id="f-ptype" (change)="patch({ party_type: $any($event.target).value })">
-              @for (t of partyTypes; track t) {
-                <option [value]="t" [selected]="t === draft().party_type">
-                  {{ 'context.partyTypes.' + t | transloco }}
-                </option>
-              }
-            </select>
-          </app-context-form-row>
-        </div>
-        <app-context-form-row
-          labelKey="context.fields.description"
-          inputId="f-desc"
-          [page]="page()"
-          help="description"
-        >
-          <textarea
-            id="f-desc"
-            rows="2"
-            maxlength="20000"
-            [value]="draft().description"
-            (input)="patch({ description: $any($event.target).value })"
-          ></textarea>
-        </app-context-form-row>
-        <div class="grid grid-cols-1 items-start gap-x-4 gap-y-5 sm:grid-cols-2">
-          <app-context-form-row
-            labelKey="context.fields.needs"
-            inputId="f-needs"
-            [page]="page()"
-            help="needs"
+            help="requirements"
+            hintKey="context.form.hints.requirements"
           >
             <textarea
-              id="f-needs"
-              rows="3"
+              id="f-req"
+              rows="2"
               maxlength="20000"
-              [value]="draft().needs"
-              (input)="patch({ needs: $any($event.target).value })"
+              [value]="draft().requirements"
+              (input)="patch({ requirements: $any($event.target).value })"
             ></textarea>
-          </app-context-form-row>
-          <app-context-form-row
-            labelKey="context.fields.expectations"
-            inputId="f-exp"
-            [page]="page()"
-            help="expectations"
-          >
-            <textarea
-              id="f-exp"
-              rows="3"
-              maxlength="20000"
-              [value]="draft().expectations"
-              (input)="patch({ expectations: $any($event.target).value })"
-            ></textarea>
-          </app-context-form-row>
-        </div>
-        <app-context-form-row
-          labelKey="context.fields.requirements"
-          inputId="f-req"
-          [page]="page()"
-          help="requirements"
-          hintKey="context.form.hints.requirements"
-        >
-          <textarea
-            id="f-req"
-            rows="2"
-            maxlength="20000"
-            [value]="draft().requirements"
-            (input)="patch({ requirements: $any($event.target).value })"
-          ></textarea>
-        </app-context-form-row>
-        <div class="flex flex-col gap-1.5">
-          <label
-            class="flex min-h-10 items-center gap-2 rounded-tile border border-border bg-bg px-3 py-2 text-ui text-fg"
-          >
-            <input
-              type="checkbox"
-              class="h-4 w-4"
-              aria-describedby="f-oblig-hint"
-              [checked]="draft().is_compliance_obligation"
-              (change)="patch({ is_compliance_obligation: $any($event.target).checked })"
-            />
-            {{ 'context.fields.isComplianceObligation' | transloco }}
-            <app-ask-about
-              [prompt]="'context.ai.prompts.obligation' | transloco"
-              field="is_compliance_obligation"
-              [fieldLabel]="'context.fields.isComplianceObligation' | transloco"
-              [requirements]="['iso14001:6.1.3', 'iso45001:6.1.3']"
-            />
-          </label>
-          <p id="f-oblig-hint" class="text-meta leading-snug text-fg-subtle">
-            {{ 'context.form.hints.obligation' | transloco }}
-          </p>
-        </div>
-        <div class="grid grid-cols-1 items-start gap-x-4 gap-y-5 sm:grid-cols-3">
-          <app-context-form-row
-            labelKey="context.fields.influence"
-            inputId="f-infl"
-            [page]="page()"
-            help="influence"
-          >
-            <select id="f-infl" (change)="patch({ influence: $any($event.target).value })">
-              @for (l of levels; track l) {
-                <option [value]="l" [selected]="l === draft().influence">
-                  {{ 'context.levels.' + l | transloco }}
-                </option>
-              }
-            </select>
-          </app-context-form-row>
-          <app-context-form-row
-            labelKey="context.fields.interest"
-            inputId="f-int"
-            [page]="page()"
-            help="interest"
-          >
-            <select id="f-int" (change)="patch({ interest: $any($event.target).value })">
-              @for (l of levels; track l) {
-                <option [value]="l" [selected]="l === draft().interest">
-                  {{ 'context.levels.' + l | transloco }}
-                </option>
-              }
-            </select>
           </app-context-form-row>
           <div class="flex flex-col gap-1.5">
-            <p class="flex min-h-6 items-center text-ui leading-6 font-semibold text-fg-muted">
-              {{ 'context.fields.priority' | transloco }}
-            </p>
-            @let pr = priorityView();
-            <div class="flex min-h-10 items-center">
-              <app-status-badge
-                [meaning]="pr.meaning"
-                [value]="pr.value"
-                [labelKey]="pr.labelKey"
+            <label
+              class="flex min-h-10 items-center gap-2 rounded-tile border border-border bg-bg px-3 py-2 text-ui text-fg"
+            >
+              <input
+                type="checkbox"
+                class="h-4 w-4"
+                aria-describedby="f-oblig-hint"
+                [checked]="draft().is_compliance_obligation"
+                (change)="patch({ is_compliance_obligation: $any($event.target).checked })"
               />
-            </div>
-            <p class="text-meta leading-snug text-fg-subtle">
-              {{ 'context.priorityHints.' + priority() | transloco }}
+              {{ 'context.fields.isComplianceObligation' | transloco }}
+              <app-ask-about
+                [prompt]="'context.ai.prompts.obligation' | transloco"
+                field="is_compliance_obligation"
+                [fieldLabel]="'context.fields.isComplianceObligation' | transloco"
+                [requirements]="['iso14001:6.1.3', 'iso45001:6.1.3']"
+              />
+            </label>
+            <p id="f-oblig-hint" class="text-meta leading-snug text-fg-subtle">
+              {{ 'context.form.hints.obligation' | transloco }}
             </p>
           </div>
-        </div>
-        <app-context-form-row
-          labelKey="context.fields.addressedStatus"
-          inputId="f-addr"
-          [page]="page()"
-          help="addressed_status"
-        >
-          <select id="f-addr" (change)="patch({ addressed_status: $any($event.target).value })">
-            @for (a of addressed; track a) {
-              <option [value]="a" [selected]="a === draft().addressed_status">
-                {{ 'context.addressed.' + a | transloco }}
-              </option>
-            }
-          </select>
-        </app-context-form-row>
-        <app-context-form-row
-          labelKey="context.fields.howAddressed"
-          inputId="f-how"
-          [page]="page()"
-          help="how_addressed"
-        >
-          <textarea
-            id="f-how"
-            rows="3"
-            maxlength="20000"
-            [value]="draft().how_addressed"
-            (input)="patch({ how_addressed: $any($event.target).value })"
-          ></textarea>
-        </app-context-form-row>
-        <app-context-form-row
-          labelKey="context.fields.monitoring"
-          inputId="f-monitor"
-          [page]="page()"
-          help="monitoring"
-          hintKey="context.form.hints.monitoring"
-        >
-          <textarea
-            id="f-monitor"
-            rows="2"
-            maxlength="20000"
-            [value]="draft().monitoring"
-            (input)="patch({ monitoring: $any($event.target).value })"
-          ></textarea>
-        </app-context-form-row>
-        <app-context-framework-picker
-          [value]="draft().frameworks"
-          (valueChange)="patch({ frameworks: $event })"
-        />
+        }
+        @if (part() === 'all' || part() === 'priority') {
+          <div class="grid grid-cols-1 items-start gap-x-4 gap-y-5 sm:grid-cols-3">
+            <app-context-form-row
+              labelKey="context.fields.influence"
+              inputId="f-infl"
+              [page]="page()"
+              help="influence"
+            >
+              <select id="f-infl" (change)="patch({ influence: $any($event.target).value })">
+                @for (l of levels; track l) {
+                  <option [value]="l" [selected]="l === draft().influence">
+                    {{ 'context.levels.' + l | transloco }}
+                  </option>
+                }
+              </select>
+            </app-context-form-row>
+            <app-context-form-row
+              labelKey="context.fields.interest"
+              inputId="f-int"
+              [page]="page()"
+              help="interest"
+            >
+              <select id="f-int" (change)="patch({ interest: $any($event.target).value })">
+                @for (l of levels; track l) {
+                  <option [value]="l" [selected]="l === draft().interest">
+                    {{ 'context.levels.' + l | transloco }}
+                  </option>
+                }
+              </select>
+            </app-context-form-row>
+            <div class="flex flex-col gap-1.5">
+              <p class="flex min-h-6 items-center text-ui leading-6 font-semibold text-fg-muted">
+                {{ 'context.fields.priority' | transloco }}
+              </p>
+              @let pr = priorityView();
+              <div class="flex min-h-10 items-center">
+                <app-status-badge
+                  [meaning]="pr.meaning"
+                  [value]="pr.value"
+                  [labelKey]="pr.labelKey"
+                />
+              </div>
+              <p class="text-meta leading-snug text-fg-subtle">
+                {{ 'context.priorityHints.' + priority() | transloco }}
+              </p>
+            </div>
+          </div>
+        }
+        @if (part() === 'all' || part() === 'followUp') {
+          <app-context-form-row
+            labelKey="context.fields.addressedStatus"
+            inputId="f-addr"
+            [page]="page()"
+            help="addressed_status"
+          >
+            <select id="f-addr" (change)="patch({ addressed_status: $any($event.target).value })">
+              @for (a of addressed; track a) {
+                <option [value]="a" [selected]="a === draft().addressed_status">
+                  {{ 'context.addressed.' + a | transloco }}
+                </option>
+              }
+            </select>
+          </app-context-form-row>
+          <app-context-form-row
+            labelKey="context.fields.howAddressed"
+            inputId="f-how"
+            [page]="page()"
+            help="how_addressed"
+          >
+            <textarea
+              id="f-how"
+              rows="3"
+              maxlength="20000"
+              [value]="draft().how_addressed"
+              (input)="patch({ how_addressed: $any($event.target).value })"
+            ></textarea>
+          </app-context-form-row>
+          <app-context-form-row
+            labelKey="context.fields.monitoring"
+            inputId="f-monitor"
+            [page]="page()"
+            help="monitoring"
+            hintKey="context.form.hints.monitoring"
+          >
+            <textarea
+              id="f-monitor"
+              rows="2"
+              maxlength="20000"
+              [value]="draft().monitoring"
+              (input)="patch({ monitoring: $any($event.target).value })"
+            ></textarea>
+          </app-context-form-row>
+          <app-context-framework-picker
+            [value]="draft().frameworks"
+            (valueChange)="patch({ frameworks: $event })"
+          />
+        }
       }
 
       @case ('scope') {
@@ -737,6 +745,11 @@ export class KindFields {
   readonly editing = input(false);
   /** Guidance page key for field help. */
   readonly page = input('');
+  /**
+   * Which group of fields to render. The interested-party form shows its fields in
+   * four sections (basics, needs, priority, follow-up); other kinds ignore it.
+   */
+  readonly part = input<'all' | 'basics' | 'needs' | 'priority' | 'followUp'>('all');
   /** The user tried to save (show warnings that wait for input otherwise). */
   readonly submitted = input(false);
   /** Documents the policy already carries (edit). */

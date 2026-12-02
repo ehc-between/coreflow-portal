@@ -168,7 +168,8 @@ describe('DocumentWorkflowActions', () => {
     ]);
     click(root, 'documents.approve');
     await fixture.whenStable();
-    expect(confirmIn(root).disabled).toBe(true);
+    // The note is optional: Approve is ready at once.
+    expect(confirmIn(root).disabled).toBe(false);
     const note = dialog(root).querySelector('textarea')!;
     note.value = 'Checked against the routine';
     note.dispatchEvent(new Event('input'));

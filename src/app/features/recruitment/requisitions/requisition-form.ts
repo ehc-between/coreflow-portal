@@ -58,6 +58,7 @@ import { CriteriaEditor, CriterionDraft } from '../shared/criteria-editor';
 import { RecordSearchPicker } from '../shared/record-search-picker';
 import { RECRUITMENT_CRUMB } from '../shared/recruitment-nav';
 import { RecruitmentField } from '../shared/recruitment-field';
+import { DateTimeInput } from '../../../shared/ui/datetime-input/datetime-input';
 
 /** The table used until the org's own check policy has loaded (backend default). */
 const DEFAULT_CHECKS: CheckPolicy = {
@@ -75,6 +76,7 @@ const DEFAULT_CHECKS: CheckPolicy = {
 @Component({
   selector: 'app-requisition-form',
   imports: [
+    DateTimeInput,
     RouterLink,
     TranslocoPipe,
     AiAssistButton,
@@ -480,11 +482,10 @@ const DEFAULT_CHECKS: CheckPolicy = {
               labelKey="recruitment.fields.postingClosesAt"
               inputId="req-closes"
             >
-              <input
-                id="req-closes"
-                type="datetime-local"
+              <app-datetime-input
+                inputId="req-closes"
                 [value]="draft().posting_closes_at"
-                (input)="set('posting_closes_at', $any($event.target).value)"
+                (valueChange)="set('posting_closes_at', $event ?? '')"
               />
             </app-recruitment-field>
           </app-form-section>

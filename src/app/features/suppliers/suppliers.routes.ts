@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 import { permissionGuard } from '../../core/auth/permission.guard';
+import { unsavedChangesGuard } from '../../core/forms/unsaved-changes.guard';
 import { moduleConfigRedirect } from '../../core/modules/module-config';
 
 const toList = { redirectTo: '/suppliers' };
@@ -24,6 +25,7 @@ export default [
       {
         path: 'new',
         canActivate: [permissionGuard('suppliers:write', toList)],
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./supplier-new').then((m) => m.SupplierNew),
       },
       {
@@ -42,6 +44,7 @@ export default [
       {
         path: ':id/edit',
         canActivate: [permissionGuard('suppliers:write', toList)],
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./supplier-edit').then((m) => m.SupplierEdit),
       },
       {

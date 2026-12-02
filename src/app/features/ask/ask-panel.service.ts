@@ -80,6 +80,8 @@ export interface AskTurn {
   status?: 'streaming' | 'done' | 'error';
   /** The persisted run of a finished answer (from `done`), the feedback handle. */
   runId?: string | null;
+  /** The assistant worked on a document draft in this turn (a `drafting` status). */
+  drafting?: boolean;
   feedback?: AskTurnFeedback;
 }
 
@@ -170,6 +172,22 @@ export class AskPanelService {
   showWith(prompt: string): void {
     this._open.set(true);
     this.send(prompt);
+  }
+
+  /**
+   * Continue a document interview in the chat ("Fortsett i chatten" on a draft's
+   * questions): a fresh conversation whose first user message is the backend's
+   * `chat_seed`, with the usual page context. The assistant asks the questions
+   * and drafts into the review feed once answered.
+   */
+  continueInChat(seed: string): void {
+    const value = seed.trim();
+    if (!value) {
+      return;
+    }
+    this.newChat();
+    this._open.set(true);
+    this.send(value);
   }
 
   /**
@@ -273,6 +291,11 @@ export class AskPanelService {
               params: event.params ?? null,
             });
             breakBeforeNextText = true;
+            if (event.category === 'drafting') {
+              this.patch(assistantId, (turn) =>
+                turn.drafting ? turn : { ...turn, drafting: true },
+              );
+            }
             break;
           case 'delta': {
             // Visible text is now the progress signal; retire the status label.
@@ -585,6 +608,28 @@ export class AskPanelService {
   private patch(id: number, update: (turn: AskTurn) => AskTurn): void {
     this._thread.update((turns) => turns.map((turn) => (turn.id === id ? update(turn) : turn)));
   }
+}
+
+/**
+ * How many numbered questions an answer asks ("1. Hvem leder …?"): the chat's
+ * document interview is one compact numbered list of questions.
+ */
+export function numberedQuestions(text: string): number {
+  return text.split(/\r?\n/).filter((line) => /^\s*\d+[.)]\s+.*\?/.test(line)).length;
+}
+
+/**
+ * Whether a finished turn is the chat's document interview (it drafted nothing
+ * yet and asked numbered questions), so the panel offers quick replies.
+ */
+export function isDraftInterview(turn: AskTurn): boolean {
+  return (
+    turn.role === 'assistant' &&
+    turn.status === 'done' &&
+    !!turn.drafting &&
+    !turn.proposal &&
+    numberedQuestions(turn.text) > 0
+  );
 }
 
 /**

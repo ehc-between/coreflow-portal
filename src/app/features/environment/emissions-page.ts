@@ -167,7 +167,7 @@ export function exportFileName(year: number, lang: string): string {
                     </p>
                     @if (e.change_pct !== null && e.change_pct !== undefined) {
                       <p
-                        class="mt-1 text-meta font-semibold"
+                        class="mt-2 text-meta font-semibold"
                         [class.text-pass-ink]="dir(e.change_pct) === 'down'"
                         [class.text-warn-ink]="dir(e.change_pct) === 'up'"
                         data-testid="emissions-change"
@@ -203,7 +203,7 @@ export function exportFileName(year: number, lang: string): string {
                           [style.width.%]="share(e, s)"
                         ></div>
                       </div>
-                      <p class="mt-1 text-meta text-fg-muted">
+                      <p class="mt-2 text-meta text-fg-muted">
                         {{
                           'environment.emissions.share'
                             | transloco: { pct: (share(e, s) | localNumber: '1.0-1') }
@@ -216,7 +216,7 @@ export function exportFileName(year: number, lang: string): string {
                       <p class="mt-2 font-display text-section font-bold text-fg-muted">
                         {{ 'environment.emissions.notMeasured' | transloco }}
                       </p>
-                      <p class="mt-1 text-meta text-fg-muted">
+                      <p class="mt-2 text-meta text-fg-muted">
                         {{ 'environment.emissions.notMeasuredHint' | transloco }}
                       </p>
                     }

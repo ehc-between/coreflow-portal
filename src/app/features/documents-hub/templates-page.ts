@@ -57,7 +57,7 @@ type State = 'loading' | 'error' | 'ready';
             >
               @for (tpl of templates(); track tpl.id) {
                 <li
-                  class="flex list-none flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5"
+                  class="flex list-none flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5"
                   data-testid="template-row"
                 >
                   <div class="min-w-0 flex-1 basis-[220px]">

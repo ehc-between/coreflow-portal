@@ -10,6 +10,7 @@ const dict: Record<string, string> = {
   'ask.status.categories.listing': 'Går gjennom registeret …',
   'ask.status.categories.working': 'Arbeider …',
   'ask.status.typed.listing': 'Går gjennom registeret «{{type}}» …',
+  'ask.status.keys.draft_review': 'Fullfører utkastet …',
 };
 const translate = (key: string, params?: Record<string, unknown>) =>
   (dict[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, name) => String(params?.[name] ?? ''));
@@ -26,6 +27,17 @@ describe('statusLabel', () => {
         'nb',
       ),
     ).toBe('Går gjennom registeret «Leverandør» …');
+  });
+
+  it('names the draft review step by its key', () => {
+    expect(
+      statusLabel(
+        { text: 'Completing the draft…', key: 'ai.status.draft_review', category: 'drafting' },
+        translate,
+        types,
+        'nb',
+      ),
+    ).toBe('Fullfører utkastet …');
   });
 
   it('uses the plain category for an unknown type', () => {

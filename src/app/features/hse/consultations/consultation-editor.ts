@@ -46,6 +46,7 @@ import {
 } from '../shared/hse-shared';
 import { FormSection } from '../../../shared/ui/form-section/form-section';
 import { FormActions } from '../../../shared/ui/form-actions/form-actions';
+import { DateTimeInput } from '../../../shared/ui/datetime-input/datetime-input';
 
 /**
  * `/hse/consultations/new` and `/hse/consultations/:id/edit`: a worker
@@ -59,6 +60,7 @@ import { FormActions } from '../../../shared/ui/form-actions/form-actions';
 @Component({
   selector: 'app-consultation-editor',
   imports: [
+    DateTimeInput,
     RouterLink,
     TranslocoPipe,
     AskAbout,
@@ -144,11 +146,10 @@ import { FormActions } from '../../../shared/ui/form-actions/form-actions';
               </select>
             </app-hse-field>
             <app-hse-field labelKey="hse.consultation.fields.scheduled_at" inputId="wc-scheduled">
-              <input
-                id="wc-scheduled"
-                type="datetime-local"
+              <app-datetime-input
+                inputId="wc-scheduled"
                 [value]="scheduledAt()"
-                (input)="scheduledAt.set($any($event.target).value)"
+                (valueChange)="scheduledAt.set($event ?? '')"
               />
             </app-hse-field>
             <app-hse-field labelKey="hse.consultation.fields.location" inputId="wc-location">
@@ -268,11 +269,10 @@ import { FormActions } from '../../../shared/ui/form-actions/form-actions';
               [description]="'hse.consultation.edit.outcomeSectionHint' | transloco"
             >
               <app-hse-field labelKey="hse.consultation.fields.held_at" inputId="wc-held">
-                <input
-                  id="wc-held"
-                  type="datetime-local"
+                <app-datetime-input
+                  inputId="wc-held"
                   [value]="heldAt()"
-                  (input)="heldAt.set($any($event.target).value)"
+                  (valueChange)="heldAt.set($event ?? '')"
                 />
               </app-hse-field>
               <app-hse-field labelKey="hse.consultation.fields.summary" inputId="wc-summary">

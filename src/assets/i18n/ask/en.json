@@ -28,6 +28,9 @@
       "counting": "Counting in the “{{type}}” register…",
       "reading": "Reading a “{{type}}” record…",
       "summarising": "Summarising a “{{type}}” record…"
+    },
+    "keys": {
+      "draft_review": "Completing the draft…"
     }
   },
   "records": {
@@ -289,5 +292,24 @@
       "content": "Content",
       "questions": "Questions"
     }
+  },
+  "progress": {
+    "stage": {
+      "reading": "Reading your organisation's data…",
+      "checking": "Checking what the document needs…",
+      "writing": "Writing the draft, section by section…",
+      "reviewing": "Checking that every section is complete…",
+      "long": "Completing the draft. This one takes a little longer…"
+    },
+    "expect": "A complete draft usually takes 1–2 minutes.",
+    "expectLong": "Long documents can take up to 4 minutes. You can cancel at any time.",
+    "elapsed": "{{time}} elapsed",
+    "keepOpen": "Keep this page open while the draft is written.",
+    "cancel": "Cancel"
+  },
+  "quickReply": {
+    "label": "Quick replies",
+    "draftAnyway": "Draft it anyway",
+    "answerHint": "Answer in your own words. You can answer several questions in one message."
   }
 }

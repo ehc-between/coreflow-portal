@@ -1,15 +1,30 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EntityChipRef } from '../../../shared/kit/entity-chip';
 import { ClausePicker } from '../../../shared/requirement-links/clause-picker';
-import { AiAssistButton } from '../../../shared/ask/ai-assist-button';
+import { AiAvailability } from '../../../core/ai/ai-availability';
+import { DocumentDraftSession } from '../../../core/ai/document-draft';
+import { AiProgress } from '../../../shared/ask/ai-progress';
+import { MissingFactsHint } from '../../../shared/ask/missing-facts-hint';
+import { AskPanelService } from '../../ask/ask-panel.service';
+import { Alert } from '../../../shared/ui/alert/alert';
 import { FieldHelp } from '../../../shared/guidance/field-help';
 import { Button } from '../../../shared/ui/button/button';
 import { FormField } from '../../../shared/ui/form-field/form-field';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { RecordPicker } from './record-picker';
+import { DocumentsAiDraftQuestions } from './ai-draft-questions';
 
 /** What the accepted draft was written for, so the host can link it. */
 export interface DraftContext {
@@ -62,13 +77,24 @@ export function draftInput(values: {
  * describes the work and adds instructions. The draft streams into a preview and
  * is only put into the editor when the author clicks "Use this draft"; `used`
  * then tells the host which requirement and process to link the document to.
+ *
+ * Drafts run in interview mode (`ask_first`, {@link DocumentDraftSession}): when
+ * the organisation's data lacks facts a complete document needs, a short
+ * question card replaces the thin draft. The author answers ("Lag utkast"),
+ * drafts anyway, or continues the interview in the chat (the chat drafts into
+ * the review feed). A draft takes 40-150 s, so a progress view names the stage,
+ * shows the elapsed time and can cancel.
  */
 @Component({
   selector: 'app-documents-ai-draft',
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     TranslocoPipe,
-    AiAssistButton,
+    AiProgress,
+    Alert,
+    DocumentsAiDraftQuestions,
+    MissingFactsHint,
     ClausePicker,
     RecordPicker,
     FieldHelp,
@@ -76,6 +102,7 @@ export function draftInput(values: {
     FormField,
     Icon,
   ],
+  providers: [DocumentDraftSession],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rounded-card border border-accent/30 bg-accent-soft/40">
@@ -154,45 +181,92 @@ export function draftInput(values: {
               (input)="instructions.set($any($event.target).value)"
             ></textarea>
           </app-form-field>
-          <div class="flex flex-wrap items-center gap-2">
-            <app-ai-assist-button
-              assist="documents.draft"
-              labelKey="documents.control.draft.run"
-              [input]="assistInput()"
-              [disabled]="!hasInput()"
-              [entityType]="contextType()"
-              [entityId]="contextId()"
-              (text)="draft.set($event)"
-            />
-            @if (!hasInput()) {
-              <span class="text-meta text-fg-subtle">{{
-                'documents.control.draft.needInput' | transloco
-              }}</span>
+          @if (!availability.unavailable()) {
+            @switch (phase()) {
+              @case ('running') {
+                <app-ai-progress
+                  [stageKey]="'ask.progress.stage.' + session.stage()"
+                  [elapsed]="session.elapsed()"
+                  (stop)="session.cancel()"
+                />
+              }
+              @case ('questions') {
+                <ng-container [ngTemplateOutlet]="questions" />
+              }
+              @case ('done') {
+                <section
+                  class="rounded-tile border border-border bg-surface p-3"
+                  aria-live="polite"
+                  [attr.aria-label]="'documents.control.draft.preview' | transloco"
+                  data-testid="ai-draft-preview"
+                >
+                  <div
+                    class="cf-doc max-h-[320px] overflow-y-auto text-ui"
+                    [innerHTML]="cleaned()"
+                  ></div>
+                  <div class="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
+                    <app-button size="sm" (click)="use()" data-testid="ai-draft-use">
+                      {{ 'documents.control.draft.use' | transloco }}
+                    </app-button>
+                    <app-button size="sm" variant="ghost" (click)="session.reset()">
+                      {{ 'documents.control.draft.discard' | transloco }}
+                    </app-button>
+                  </div>
+                  <p class="mt-2 text-micro text-fg-subtle">
+                    {{ 'documents.control.draft.reviewNote' | transloco }}
+                  </p>
+                  @if (session.missingFacts().length) {
+                    <app-missing-facts-hint class="mt-2 block" [facts]="session.missingFacts()" />
+                  }
+                </section>
+              }
+              @default {
+                @if (phase() === 'error') {
+                  <app-alert tone="error">{{
+                    'documents.control.draft.failed' | transloco
+                  }}</app-alert>
+                }
+                @if (phase() === 'error' && session.needsInfo()) {
+                  <ng-container [ngTemplateOutlet]="questions" />
+                } @else if (handedOff()) {
+                  <app-alert tone="info">{{
+                    'documents.control.draft.questions.handedOff' | transloco
+                  }}</app-alert>
+                }
+                <div class="flex flex-wrap items-center gap-2">
+                  <app-button
+                    size="sm"
+                    variant="secondary"
+                    [disabled]="!hasInput()"
+                    (click)="run()"
+                    data-testid="ai-draft-run"
+                  >
+                    <app-icon name="spark" [size]="15" />
+                    {{ 'documents.control.draft.run' | transloco }}
+                  </app-button>
+                  @if (!hasInput()) {
+                    <span class="text-meta text-fg-subtle">{{
+                      'documents.control.draft.needInput' | transloco
+                    }}</span>
+                  } @else {
+                    <span class="text-meta text-fg-subtle">{{
+                      'documents.control.draft.duration' | transloco
+                    }}</span>
+                  }
+                </div>
+              }
             }
-          </div>
-          @if (draft()) {
-            <section
-              class="rounded-tile border border-border bg-surface p-3"
-              aria-live="polite"
-              [attr.aria-label]="'documents.control.draft.preview' | transloco"
-            >
-              <div
-                class="cf-doc max-h-[320px] overflow-y-auto text-ui"
-                [innerHTML]="cleaned()"
-              ></div>
-              <div class="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
-                <app-button size="sm" (click)="use()" data-testid="ai-draft-use">
-                  {{ 'documents.control.draft.use' | transloco }}
-                </app-button>
-                <app-button size="sm" variant="ghost" (click)="draft.set('')">
-                  {{ 'documents.control.draft.discard' | transloco }}
-                </app-button>
-              </div>
-              <p class="mt-2 text-micro text-fg-subtle">
-                {{ 'documents.control.draft.reviewNote' | transloco }}
-              </p>
-            </section>
           }
+          <ng-template #questions>
+            @if (session.needsInfo(); as info) {
+              <app-documents-ai-draft-questions
+                [needsInfo]="info"
+                (answer)="session.answer($event)"
+                (proceed)="session.proceed()"
+                (chat)="continueInChat($event)"
+              />
+            }
+          </ng-template>
         </div>
       }
     </div>
@@ -223,7 +297,13 @@ export class DocumentsAiDraft {
   protected readonly process = signal<EntityChipRef | null>(null);
   protected readonly processDescription = signal('');
   protected readonly instructions = signal('');
-  protected readonly draft = signal('');
+
+  protected readonly session = inject(DocumentDraftSession);
+  protected readonly availability = inject(AiAvailability);
+  private readonly ask = inject(AskPanelService);
+  protected readonly phase = this.session.phase;
+  /** The interview went on in the chat (the draft lands in the review feed). */
+  protected readonly handedOff = signal(false);
 
   protected readonly assistInput = computed(() =>
     draftInput({
@@ -246,14 +326,30 @@ export class DocumentsAiDraft {
   protected readonly contextType = computed(() => this.process()?.entity_type ?? this.entityType());
   protected readonly contextId = computed(() => this.process()?.entity_id ?? this.entityId());
 
-  protected readonly cleaned = computed(() => cleanDraftHtml(this.draft()));
+  protected readonly cleaned = computed(() => cleanDraftHtml(this.session.html()));
+
+  /** Start a draft (interview mode: missing facts come back as questions). */
+  protected run(): void {
+    if (!this.hasInput()) {
+      return;
+    }
+    this.handedOff.set(false);
+    this.session.start(this.assistInput(), { type: this.contextType(), id: this.contextId() });
+  }
+
+  /** Continue the interview in the chat: the seed is the user's first message. */
+  protected continueInChat(seed: string): void {
+    this.session.reset();
+    this.handedOff.set(true);
+    this.ask.continueInChat(seed);
+  }
 
   protected use(): void {
     const html = this.cleaned();
     if (html) {
       this.apply.emit(html);
       this.used.emit({ requirementRef: this.requirementRef() || null, record: this.process() });
-      this.draft.set('');
+      this.session.reset();
     }
   }
 }

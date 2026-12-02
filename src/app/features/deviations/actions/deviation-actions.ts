@@ -359,13 +359,11 @@ interface OwnerOption {
                         class="text-micro font-semibold text-fg-subtle"
                         >{{ 'deviations.capa.reviewDue' | transloco }}</label
                       >
-                      <input
-                        [id]="'review-' + action.id"
-                        type="date"
-                        [ngModel]="dayOf(action.effectiveness_review_due_at)"
-                        (ngModelChange)="changeReviewDue(action, $event)"
+                      <app-date-input
+                        [inputId]="'review-' + action.id"
+                        [value]="dayOf(action.effectiveness_review_due_at)"
+                        (changed)="changeReviewDue(action, $event)"
                         [disabled]="busyId() === action.id"
-                        class="h-9 rounded-tile border border-border bg-bg px-3 text-ui text-fg outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)]"
                       />
                     </div>
                   }

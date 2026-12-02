@@ -1,6 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -329,6 +332,8 @@ export class DeviationWorkflowPanel {
   private readonly auth = inject(AuthService);
   private readonly notifications = inject(NotificationService);
   private readonly language = inject(LanguageService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   readonly deviation = input.required<DeviationDetail>();
   /** The pinned record type version's fields (to fill missing required fields in place). */
@@ -418,6 +423,19 @@ export class DeviationWorkflowPanel {
       return;
     }
     this.run(option);
+  }
+
+  /**
+   * Run a transition from outside the panel (the page header's "next step" button):
+   * like a click on its button here, and the panel scrolls into view so a step that
+   * asks for a comment or missing fields is seen.
+   */
+  start(option: TransitionOption): void {
+    this.choose(option);
+    afterNextRender(
+      () => this.host.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'center' }),
+      { injector: this.injector },
+    );
   }
 
   protected cancel(): void {

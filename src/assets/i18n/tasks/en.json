@@ -303,6 +303,7 @@
   },
   "notices": {
     "created": "Task created.",
+    "openTask": "Open the task",
     "saved": "Changes saved.",
     "completed": "Task marked as done.",
     "completedRecurring": "Task done. The next one in the series is planned.",

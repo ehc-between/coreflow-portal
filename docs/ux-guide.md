@@ -174,7 +174,8 @@ actions, Slett in "Mer ⋯") → Hovedinformasjon (`app-record-lead`, 2-4 fields
 (`app-field-item`), empty values are hidden. The "Oppfølging" card hides its empty
 blocks, and itself when nothing is left; `app-supports-requirements` hides itself when it has
 nothing to show and the user cannot add links. Crowded header actions turn "Diskuter" /
-"Spør KI" into icon buttons to stay on one row.
+"Spør KI" into icon buttons to stay on one row. Pages whose header carries a workflow primary plus a secondary action set
+`[compactTools]="true"` so Diskuter / Spør KI are icon buttons from the start.
 
 ### 2.4 Form page (form anatomy)
 
@@ -232,6 +233,13 @@ app-form-actions sticky bottom bar: [error summary] … Avbryt (secondary) · La
     markert"). It sticks to the bottom and leaves room for the floating "Spør CoreFlow".
 12. A field that is evidence for a requirement shows "Dokumenterer: ISO 9001 · 8.4.1" through
     its `app-field-help` (guidance `fields.<field>.requirements`).
+13. **Flow after submit**: a submit with errors scrolls to and focuses the first invalid field
+    (app-wide, `core/forms/invalid-submit-focus.ts`; nothing to wire). After a create, land on
+    the new record with a success toast; when the result is not on screen (e.g. a task created
+    into another tab), give the toast a next step: `success(key, params, { label, link })`.
+14. **Never lose input silently**: create/edit pages implement `HasUnsavedChanges` and the
+    route gets `canDeactivate: [unsavedChangesGuard]` (`core/forms/unsaved-changes.guard.ts`);
+    set a `saved` flag before navigating to the saved record.
 
 **Snippet (copy this)**
 

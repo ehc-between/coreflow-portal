@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
+import { unsavedChangesGuard } from '../../core/forms/unsaved-changes.guard';
 
 /**
  * Meld fra (IA v2 §5.2). Mounted at `/speak-up` by `app.routes.ts` without a guard:
@@ -9,6 +10,7 @@ export default [
   {
     path: '',
     providers: [provideTranslocoScope('speakup')],
+    canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./speak-up-page').then((m) => m.SpeakUpPage),
   },
 ] satisfies Routes;

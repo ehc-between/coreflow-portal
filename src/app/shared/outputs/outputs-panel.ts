@@ -68,7 +68,13 @@ type State =
                 <h2 class="mb-2.5 font-display text-section font-bold text-fg">
                   {{ 'outputs.groups.' + group.audience | transloco }}
                 </h2>
-                <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <div
+                  [class]="
+                    group.items.length > 1
+                      ? 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3'
+                      : 'grid grid-cols-1 gap-3'
+                  "
+                >
                   @for (o of group.items; track o.key) {
                     <app-output-card
                       [output]="o"
@@ -83,7 +89,14 @@ type State =
             }
           </div>
         } @else {
-          <div class="grid grid-cols-1 gap-3 md:grid-cols-2" data-testid="outputs-list">
+          <div
+            [class]="
+              visible().length > 1
+                ? 'grid grid-cols-1 gap-3 md:grid-cols-2'
+                : 'grid grid-cols-1 gap-3'
+            "
+            data-testid="outputs-list"
+          >
             @for (o of visible(); track o.key) {
               <app-output-card
                 [output]="o"

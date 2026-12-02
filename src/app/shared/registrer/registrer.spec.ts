@@ -310,7 +310,10 @@ function setup(pageContext: Parameters<PageContextService['set']>[1] = null) {
       { provide: RegistrerApi, useValue: api },
       { provide: SelectedOrgService, useValue: { currentOrgId: signal('org-1').asReadonly() } },
       { provide: AuthService, useValue: { user: signal({ id: 'u-1' }) } },
-      { provide: LanguageService, useValue: { active: signal('en') } },
+      {
+        provide: LanguageService,
+        useValue: { active: signal('en'), translate: (key: string) => key },
+      },
     ],
   });
   if (pageContext) {
@@ -348,7 +351,13 @@ describe('Registrer dialog', () => {
     q<HTMLButtonElement>('[data-testid="registrer-triage-nearMiss"]')!.click(); // click 2
     await render();
     const form = q('[data-testid="registrer-form"]')!;
-    expect(form.querySelectorAll('input, select, textarea').length).toBeLessThanOrEqual(5);
+    // A shared date/time picker counts as one field (it holds a day and a time input).
+    const fields =
+      [...form.querySelectorAll('input, select, textarea')].filter(
+        (el) => !el.closest('app-date-input, app-datetime-input'),
+      ).length +
+      form.querySelectorAll('app-datetime-input, app-date-input:not(app-datetime-input *)').length;
+    expect(fields).toBeLessThanOrEqual(5);
     expect(q<HTMLSelectElement>('#registrer-f-kind')!.value).toBe('near_miss');
     expect(q('[data-testid="registrer-context"]')!.textContent).toContain('Fall fra høyde');
     expect(q('[data-testid="registrer-next"]')).not.toBeNull();

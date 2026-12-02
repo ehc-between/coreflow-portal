@@ -35,7 +35,6 @@ import {
   shortNameKey,
 } from '../../../shared/requirement-links/requirement-label';
 import { Badge } from '../../../shared/ui/badge/badge';
-import { Card } from '../../../shared/ui/card/card';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { ErrorState } from '../../../shared/ui/error-state/error-state';
 import { HelpStrip } from '../../../shared/ui/help-strip/help-strip';
@@ -67,7 +66,6 @@ export function fixActions(gap: RequirementGap): readonly EvidencingType[] {
     RouterLink,
     TranslocoPipe,
     Badge,
-    Card,
     EmptyState,
     ErrorState,
     HelpStrip,
@@ -80,7 +78,7 @@ export function fixActions(gap: RequirementGap): readonly EvidencingType[] {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto max-w-[1180px] px-4 pt-7 pb-12 sm:px-8">
+    <div class="mx-auto max-w-[1180px] px-4 pt-6 pb-12 sm:px-8 sm:pt-7">
       <app-page-header
         titleKey="standards.reqs.gaps.title"
         [titleParams]="{ name: shortName() }"
@@ -111,22 +109,20 @@ export function fixActions(gap: RequirementGap): readonly EvidencingType[] {
         <app-error-state bodyKey="standards.reqs.gaps.loadError" (retry)="reload()" />
       } @else {
         <div class="mb-4 flex flex-wrap items-center gap-3">
-          <label class="flex items-center gap-2 text-ui text-fg-muted">
-            {{ 'standards.reqs.gaps.chapter' | transloco }}
-            <select
-              class="h-9 rounded-tile border border-border bg-surface px-2 text-ui text-fg"
-              [value]="selectedChapter() ?? ''"
-              (change)="setChapter($any($event.target).value)"
-              data-testid="gaps-chapter"
-            >
-              <option value="">{{ 'standards.reqs.gaps.allChapters' | transloco }}</option>
-              @for (c of chapters(); track c.number) {
-                <option [value]="c.number">{{ c.number }} {{ c.title }}</option>
-              }
-            </select>
-          </label>
+          <select
+            class="h-9 rounded-tile border border-border bg-surface px-3 text-ui text-fg"
+            [attr.aria-label]="'standards.reqs.gaps.chapter' | transloco"
+            [value]="selectedChapter() ?? ''"
+            (change)="setChapter($any($event.target).value)"
+            data-testid="gaps-chapter"
+          >
+            <option value="">{{ 'standards.reqs.gaps.allChapters' | transloco }}</option>
+            @for (c of chapters(); track c.number) {
+              <option [value]="c.number">{{ c.number }} {{ c.title }}</option>
+            }
+          </select>
           @if (!loading()) {
-            <p class="text-ui text-fg-muted" data-testid="gaps-total" aria-live="polite">
+            <p class="text-ui text-fg-muted sm:ml-auto" data-testid="gaps-total" aria-live="polite">
               {{ plural('standards.reqs.gaps.count', total()) | transloco: { count: total() } }}
             </p>
           }
@@ -141,62 +137,63 @@ export function fixActions(gap: RequirementGap): readonly EvidencingType[] {
             bodyKey="standards.reqs.gaps.noneBody"
           />
         } @else {
-          <ul class="flex flex-col gap-3" data-testid="gaps-list">
+          <ul
+            class="divide-y divide-border rounded-card border border-border bg-surface"
+            data-testid="gaps-list"
+          >
             @for (gap of items(); track gap.ref) {
-              <li>
-                <app-card>
-                  <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-                    <div class="min-w-0 flex-1">
-                      <div class="flex flex-wrap items-center gap-2">
-                        @if (gap.label; as label) {
-                          <app-requirement-chip [label]="label" status="plain" [link]="false" />
-                        }
-                        <app-badge [tone]="tone(gap)">{{ statusKey(gap) | transloco }}</app-badge>
-                      </div>
-                      <p class="mt-1.5 text-ui font-semibold text-fg">{{ gap.title }}</p>
-                      @if (gap.text) {
-                        <p class="mt-0.5 text-ui text-fg-muted">{{ gap.text }}</p>
+              <li class="px-5 py-4">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      @if (gap.label; as label) {
+                        <app-requirement-chip [label]="label" status="plain" [link]="false" />
                       }
-                      <!-- requirement-locations (L4): "Fyll ut i" -->
-                      <app-location-fill-in [gap]="gap" />
-                      @if (fixes(gap).length > 0) {
-                        <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                          <span class="text-meta font-semibold text-fg-subtle">{{
-                            'standards.reqs.gaps.fixWith' | transloco
-                          }}</span>
-                          @for (t of fixes(gap); track t.entity_type) {
-                            @if (createUrl(t); as url) {
-                              <a
-                                [href]="url"
-                                class="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 text-meta font-semibold text-fg hover:border-accent hover:text-accent"
-                                data-testid="gap-create"
-                                (click)="navigate($event, url)"
-                              >
-                                <app-icon name="plus" [size]="12" />
-                                {{ typeLabel(t) }}
-                              </a>
-                            } @else {
-                              <span
-                                class="inline-flex h-7 items-center rounded-lg border border-dashed border-border px-2.5 text-meta text-fg-muted"
-                                [title]="moduleLabel(t.module)"
-                                >{{ typeLabel(t) }}</span
-                              >
-                            }
-                          }
-                        </div>
-                      }
+                      <app-badge [tone]="tone(gap)">{{ statusKey(gap) | transloco }}</app-badge>
                     </div>
-                    <a
-                      [routerLink]="route(gap).commands"
-                      [queryParams]="route(gap).queryParams"
-                      class="inline-flex h-8 flex-none items-center gap-1.5 self-start rounded-tile px-3 text-ui font-semibold text-accent hover:bg-accent-soft"
-                      data-testid="gap-open"
-                    >
-                      {{ 'standards.reqs.gaps.openRequirement' | transloco }}
-                      <app-icon name="arrow" [size]="14" />
-                    </a>
+                    <p class="mt-1.5 text-ui font-semibold text-fg">{{ gap.title }}</p>
+                    @if (gap.text) {
+                      <p class="mt-0.5 text-ui text-fg-muted">{{ gap.text }}</p>
+                    }
+                    <!-- requirement-locations (L4): "Fyll ut i" -->
+                    <app-location-fill-in [gap]="gap" />
+                    @if (fixes(gap).length > 0) {
+                      <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        <span class="text-meta font-semibold text-fg-subtle">{{
+                          'standards.reqs.gaps.fixWith' | transloco
+                        }}</span>
+                        @for (t of fixes(gap); track t.entity_type) {
+                          @if (createUrl(t); as url) {
+                            <a
+                              [href]="url"
+                              class="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 text-meta font-semibold text-fg hover:border-accent hover:text-accent"
+                              data-testid="gap-create"
+                              (click)="navigate($event, url)"
+                            >
+                              <app-icon name="plus" [size]="12" />
+                              {{ typeLabel(t) }}
+                            </a>
+                          } @else {
+                            <span
+                              class="inline-flex h-7 items-center rounded-lg border border-dashed border-border px-2.5 text-meta text-fg-muted"
+                              [title]="moduleLabel(t.module)"
+                              >{{ typeLabel(t) }}</span
+                            >
+                          }
+                        }
+                      </div>
+                    }
                   </div>
-                </app-card>
+                  <a
+                    [routerLink]="route(gap).commands"
+                    [queryParams]="route(gap).queryParams"
+                    class="inline-flex h-8 flex-none items-center gap-1.5 self-start rounded-tile px-3 text-ui font-semibold text-accent hover:bg-accent-soft"
+                    data-testid="gap-open"
+                  >
+                    {{ 'standards.reqs.gaps.openRequirement' | transloco }}
+                    <app-icon name="arrow" [size]="14" />
+                  </a>
+                </div>
               </li>
             }
           </ul>

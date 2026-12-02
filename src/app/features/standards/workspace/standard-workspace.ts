@@ -403,17 +403,6 @@ function clampWidth(width: number): number {
                   {{ 'standards.workspace.soa' | transloco }}
                 </a>
               }
-              @if (std.org_standard_id) {
-                <app-button variant="secondary" size="sm" (click)="openLicensedPanel()">
-                  <app-icon name="lock" [size]="14" />
-                  <span class="hidden 2xl:inline">{{
-                    'standards.workspace.licensedCopy' | transloco
-                  }}</span>
-                  <span class="sr-only 2xl:hidden">{{
-                    'standards.workspace.licensedCopy' | transloco
-                  }}</span>
-                </app-button>
-              }
               @if (std.enabled && !aiOff()) {
                 <app-button
                   *appHasPermission="'standards:manage'"
@@ -430,6 +419,17 @@ function clampWidth(width: number): number {
                 </app-button>
               }
               <app-overflow-menu [iconOnly]="true" data-testid="workspace-more">
+                @if (std.org_standard_id) {
+                  <button
+                    appMenuItem
+                    type="button"
+                    data-testid="workspace-licensed-copy"
+                    (click)="openLicensedPanel()"
+                  >
+                    <app-icon name="lock" [size]="15" />
+                    {{ 'standards.workspace.licensedCopy' | transloco }}
+                  </button>
+                }
                 @if (std.enabled && canManage()) {
                   <button
                     appMenuItem
@@ -526,7 +526,7 @@ function clampWidth(width: number): number {
 
           @if (hubTab(); as hub) {
             <div class="min-h-0 flex-1 overflow-y-auto">
-              <div class="mx-auto w-full max-w-[900px] px-5 pt-6 pb-16 sm:px-10">
+              <div class="mx-auto w-full max-w-[1180px] px-4 pt-6 pb-12 sm:px-8 sm:pt-7">
                 <p class="mb-5 text-body text-fg-muted" data-testid="hub-headline">
                   <span [title]="'standards.scoreHint' | transloco">{{
                     'standards.scoreLine' | transloco: { pct: headline() }

@@ -439,37 +439,39 @@ export interface ExerciseFormValue {
           [title]="'continuity.exercises.results' | transloco"
           [description]="'continuity.form.sections.resultsHint' | transloco"
         >
-          <app-form-field
-            [label]="'continuity.fields.conductedOn' | transloco"
-            inputId="ex-conducted"
-            [hint]="d().conducted_on ? (d().conducted_on | localDay: 'longDate') : ''"
-          >
-            <app-date-input
+          <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:col-span-2 sm:grid-cols-3">
+            <app-form-field
+              [label]="'continuity.fields.conductedOn' | transloco"
               inputId="ex-conducted"
-              [max]="today"
-              [value]="d().conducted_on"
-              (valueChange)="set('conducted_on', $event ?? '')"
-            />
-          </app-form-field>
-          <app-form-field [label]="'continuity.fields.outcome' | transloco" inputId="ex-outcome">
-            <select id="ex-outcome" (change)="set('outcome', $any($event.target).value)">
-              @for (o of outcomes; track o) {
-                <option [value]="o" [selected]="d().outcome === o">
-                  {{ 'continuity.outcome.' + o | transloco }}
-                </option>
-              }
-            </select>
-          </app-form-field>
-          <app-form-field
-            [label]="'continuity.fields.achievedRecovery' | transloco"
-            inputId="ex-achieved"
-          >
-            <app-continuity-duration-input
+              [hint]="d().conducted_on ? (d().conducted_on | localDay: 'longDate') : ''"
+            >
+              <app-date-input
+                inputId="ex-conducted"
+                [max]="today"
+                [value]="d().conducted_on"
+                (valueChange)="set('conducted_on', $event ?? '')"
+              />
+            </app-form-field>
+            <app-form-field [label]="'continuity.fields.outcome' | transloco" inputId="ex-outcome">
+              <select id="ex-outcome" (change)="set('outcome', $any($event.target).value)">
+                @for (o of outcomes; track o) {
+                  <option [value]="o" [selected]="d().outcome === o">
+                    {{ 'continuity.outcome.' + o | transloco }}
+                  </option>
+                }
+              </select>
+            </app-form-field>
+            <app-form-field
+              [label]="'continuity.fields.achievedRecovery' | transloco"
               inputId="ex-achieved"
-              [value]="d().achieved_recovery_minutes"
-              (valueChange)="set('achieved_recovery_minutes', $event)"
-            />
-          </app-form-field>
+            >
+              <app-continuity-duration-input
+                inputId="ex-achieved"
+                [value]="d().achieved_recovery_minutes"
+                (valueChange)="set('achieved_recovery_minutes', $event)"
+              />
+            </app-form-field>
+          </div>
           <app-form-field
             span="full"
             [label]="'continuity.fields.results' | transloco"

@@ -15,6 +15,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { providePageContext } from '../../../core/ai/page-context';
 import { AuthService } from '../../../core/auth/auth.service';
+import { HasUnsavedChanges } from '../../../core/forms/unsaved-changes.guard';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { CreateFlowService, FlowContext } from '../../../core/kit/create-flow.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
@@ -585,6 +586,7 @@ export function applyRiskPrefill(
                 [description]="'risk.form.stepHints.treat' | transloco"
               >
                 <app-risk-field
+                  span="full"
                   inputId="risk-strategy"
                   labelKey="risk.fields.strategy"
                   helpField="strategy"
@@ -776,7 +778,7 @@ export function applyRiskPrefill(
     </div>
   `,
 })
-export class RiskFormPage {
+export class RiskFormPage implements HasUnsavedChanges {
   private readonly api = inject(RiskApi);
   private readonly router = inject(Router);
   private readonly toasts = inject(NotificationService);
@@ -806,6 +808,8 @@ export class RiskFormPage {
   protected readonly saving = signal(false);
   protected readonly errorKey = signal<string | null>(null);
   protected readonly submitted = signal(false);
+  /** Set once the risk is saved, so leaving for it is never questioned. */
+  private saved = false;
   /** A create-from-here flow (or `?fromRequirement=`) the form was opened with. */
   protected readonly flow = this.flows.consume(inject(ActivatedRoute), { targetType: 'risk' });
   private flowApplied: FlowContext | null = null;
@@ -949,6 +953,15 @@ export class RiskFormPage {
     });
   }
 
+  /** For the unsaved-changes guard: the form differs from what was loaded. */
+  hasUnsavedChanges(): boolean {
+    return (
+      !this.saved &&
+      this.state() === 'ready' &&
+      JSON.stringify(this.form()) !== JSON.stringify(this.originalForm)
+    );
+  }
+
   protected set<K extends keyof RiskFormValue>(key: K, value: RiskFormValue[K]): void {
     this.form.update((f) => ({ ...f, [key]: value }));
   }
@@ -1052,6 +1065,7 @@ export class RiskFormPage {
     request.subscribe({
       next: (risk) => {
         this.saving.set(false);
+        this.saved = true;
         this.toasts.success(id ? 'risk.notices.saved' : 'risk.notices.created', {
           code: risk.code,
         });

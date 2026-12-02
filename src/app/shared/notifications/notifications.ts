@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter } from 'rxjs';
 import {
@@ -23,7 +23,7 @@ export const TOAST_NAVIGATION_GRACE_MS = 1500;
  */
 @Component({
   selector: 'app-notifications',
-  imports: [TranslocoPipe],
+  imports: [TranslocoPipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -37,7 +37,19 @@ export const TOAST_NAVIGATION_GRACE_MS = 1500;
           [class]="levelClasses[n.level]"
           data-testid="toast"
         >
-          <span class="text-ui font-medium">{{ n.message | transloco: n.params }}</span>
+          <span class="min-w-0 text-ui font-medium">
+            {{ n.message | transloco: n.params }}
+            @if (n.action; as action) {
+              <a
+                class="mt-1 block font-semibold underline underline-offset-2 hover:no-underline"
+                [routerLink]="linkPath(action.link)"
+                [queryParams]="linkQuery(action.link)"
+                (click)="notifications.dismiss(n.id)"
+                data-testid="toast-action"
+                >{{ action.label | transloco }} →</a
+              >
+            }
+          </span>
           <button
             type="button"
             class="min-h-6 text-micro font-semibold tracking-wide uppercase opacity-80 hover:opacity-100"
@@ -59,6 +71,17 @@ export class Notifications {
     warning: 'border-warn/30 bg-warn-soft text-warn-ink',
     error: 'border-fail/30 bg-fail-soft text-fail-ink',
   };
+
+  /** The path of a toast action link (`/my-work?tab=x` → `/my-work`). */
+  protected linkPath(link: string): string {
+    return link.split('?')[0];
+  }
+
+  /** The query of a toast action link (`/my-work?tab=x` → `{ tab: 'x' }`). */
+  protected linkQuery(link: string): Record<string, string> | null {
+    const query = link.split('?')[1];
+    return query ? Object.fromEntries(new URLSearchParams(query)) : null;
+  }
 
   /** When each toast id was first seen by this container. */
   private readonly seenAt = new Map<number, number>();

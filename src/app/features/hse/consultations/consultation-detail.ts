@@ -67,6 +67,8 @@ import {
   departmentName,
   injectHsePermissions,
 } from '../shared/hse-shared';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
+import { DateTimeInput } from '../../../shared/ui/datetime-input/datetime-input';
 
 const TABS: readonly RecordTab[] = [
   'details',
@@ -125,6 +127,8 @@ export function peopleNames(users: readonly UserRef[] | undefined, names: readon
 @Component({
   selector: 'app-consultation-detail',
   imports: [
+    DateTimeInput,
+    DateInput,
     OutputsPanel,
     RouterLink,
     TranslocoPipe,
@@ -439,11 +443,10 @@ export function peopleNames(users: readonly UserRef[] | undefined, names: readon
           >
             <form class="flex flex-col gap-4" (submit)="$event.preventDefault(); hold()" novalidate>
               <app-hse-field labelKey="hse.consultation.fields.held_at" inputId="hold-at">
-                <input
-                  id="hold-at"
-                  type="datetime-local"
+                <app-datetime-input
+                  inputId="hold-at"
                   [value]="heldAt()"
-                  (input)="heldAt.set($any($event.target).value)"
+                  (valueChange)="heldAt.set($event ?? '')"
                 />
               </app-hse-field>
               <app-hse-field
@@ -562,12 +565,10 @@ export function peopleNames(users: readonly UserRef[] | undefined, names: readon
                           [value]="a.assignee"
                           (valueChange)="patchAction(i, { assignee: $event })"
                         />
-                        <input
-                          class="cf-input"
-                          type="date"
-                          [attr.aria-label]="'hse.consultation.hold.dueN' | transloco: { n: i + 1 }"
+                        <app-date-input
+                          [ariaLabel]="'hse.consultation.hold.dueN' | transloco: { n: i + 1 }"
                           [value]="a.due"
-                          (input)="patchAction(i, { due: $any($event.target).value })"
+                          (valueChange)="patchAction(i, { due: $event ?? '' })"
                         />
                       </div>
                     </li>

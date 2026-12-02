@@ -47,7 +47,8 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { provideSharedScope } from '../../core/i18n/shared-scope';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
-import { RecordTypeVersion } from '../../core/records/record.models';
+import { localize } from '../../core/records/localized';
+import { RecordTypeVersion, TransitionOption } from '../../core/records/record.models';
 import { RecordsApi } from '../../core/records/records-api';
 import { AiAssistButton } from '../../shared/ask/ai-assist-button';
 import { AskPanelService } from '../ask/ask-panel.service';
@@ -141,6 +142,7 @@ import { groupFieldsIntoSections } from './types/type-schema';
 import { DeviationEventFacts } from './ui/event-facts-fields';
 import { DeviationFormRow } from './ui/form-row';
 import { DeviationWorkflowPanel } from './workflow/deviation-workflow-panel';
+import { nextStepTransition } from './workflow/workflow-run';
 import { DeviationEffectCheck } from './detail/effect-check';
 
 /** The detail tabs (details, related records, history, comments, files, versions, tasks). */
@@ -269,6 +271,7 @@ interface ClauseChip {
     } @else if (deviation(); as dev) {
       <app-record-detail-layout
         [anatomy]="true"
+        [compactTools]="true"
         entityType="deviation"
         [entityId]="dev.id"
         [title]="dev.title"
@@ -356,6 +359,13 @@ interface ClauseChip {
 
         <ng-container ngProjectAs="[primary]">
           @if (!editing()) {
+            <!-- A workflow-run case: its next step (from the Arbeidsflyt panel) up here. -->
+            @if (workflowNext(); as next) {
+              <app-button (click)="startWorkflowStep(next)" data-testid="workflow-next">
+                <app-icon name="flag" [size]="15" />
+                {{ transitionLabel(next) }}
+              </app-button>
+            }
             <div
               *appHasPermission="'deviations:write'"
               #statusTrigger
@@ -814,6 +824,7 @@ interface ClauseChip {
                 labelKey="deviations.create.fields.rootCauseMethod"
                 inputId="edit-rcm"
                 page="detail"
+                span="full"
               >
                 <select
                   id="edit-rcm"
@@ -1240,12 +1251,32 @@ export class DeviationDetail {
   private readonly summaryAssist = viewChild<AiAssistButton>('summaryAssist');
   private readonly rootCausePanel = viewChild(RootCausePanel);
   private readonly suggestedActions = viewChild(SuggestedActions);
+  private readonly workflowPanel = viewChild(DeviationWorkflowPanel);
   protected readonly similarCases = viewChild(SimilarCases);
   protected readonly recordErrors = signal<Readonly<Record<string, string>>>({});
   protected readonly isWorkflow = computed(() => {
     const dev = this.deviation();
     return !!dev && isWorkflowManaged(dev);
   });
+
+  /**
+   * The next step of a workflow-run case, shown as the header's primary button (the
+   * "Endre status" menu is hidden for these; the steps live in the Arbeidsflyt panel).
+   */
+  protected readonly workflowNext = computed(() =>
+    this.isWorkflow() && this.canWrite()
+      ? nextStepTransition(this.deviation()?.workflow?.transitions)
+      : null,
+  );
+
+  protected transitionLabel(option: TransitionOption): string {
+    return localize(option.label, this.language.active());
+  }
+
+  /** Run the next step through the panel (it asks for a comment or missing fields). */
+  protected startWorkflowStep(option: TransitionOption): void {
+    this.workflowPanel()?.start(option);
+  }
 
   protected readonly orgId = this.selectedOrg.currentOrgId;
 

@@ -449,23 +449,28 @@ export interface BiaFormValue {
           [prompt]="'continuity.ai.prompts.impacts' | transloco"
           field="impacts"
         />
-        @for (c of impactCategories; track c) {
-          <app-form-field
-            [label]="'continuity.impacts.' + c | transloco"
-            [inputId]="'bia-imp-' + c"
-          >
-            <select [id]="'bia-imp-' + c" (change)="setImpact(c, $any($event.target).value)">
-              <option value="" [selected]="d().impacts[c] === null">
-                {{ 'continuity.common.notSet' | transloco }}
-              </option>
-              @for (n of ratings; track n) {
-                <option [value]="n" [selected]="d().impacts[c] === n">
-                  {{ 'continuity.impactLevel.' + n | transloco }}
+        <div
+          class="grid grid-cols-2 gap-x-4 gap-y-5 sm:col-span-2 sm:grid-cols-4"
+          data-testid="impact-grid"
+        >
+          @for (c of impactCategories; track c) {
+            <app-form-field
+              [label]="'continuity.impacts.' + c | transloco"
+              [inputId]="'bia-imp-' + c"
+            >
+              <select [id]="'bia-imp-' + c" (change)="setImpact(c, $any($event.target).value)">
+                <option value="" [selected]="d().impacts[c] === null">
+                  {{ 'continuity.common.notSet' | transloco }}
                 </option>
-              }
-            </select>
-          </app-form-field>
-        }
+                @for (n of ratings; track n) {
+                  <option [value]="n" [selected]="d().impacts[c] === n">
+                    {{ 'continuity.impactLevel.' + n | transloco }}
+                  </option>
+                }
+              </select>
+            </app-form-field>
+          }
+        </div>
 
         <fieldset class="flex flex-col gap-3 sm:col-span-2" data-testid="timeline-input">
           <legend class="flex min-h-6 items-center gap-1.5 text-ui font-semibold text-fg-muted">

@@ -9,6 +9,7 @@ import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angula
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
+import { installInvalidSubmitFocus } from './core/forms/invalid-submit-focus';
 import { AuthService } from './core/auth/auth.service';
 import { acceptLanguageInterceptor } from './core/http/accept-language.interceptor';
 import { errorInterceptor } from './core/http/error.interceptor';
@@ -52,5 +53,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(UxMetricsService).start();
     }),
+    // A form submitted with errors scrolls to and focuses its first invalid field.
+    provideAppInitializer(installInvalidSubmitFocus),
   ],
 };

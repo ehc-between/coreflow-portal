@@ -45,7 +45,7 @@ const PRIMARY = `${BTN} border-transparent bg-accent text-white hover:bg-accent-
 const SECONDARY = `${BTN} border-border bg-surface text-fg hover:border-border-strong hover:bg-surface-2`;
 const NAV_END =
   'grid flex-none min-w-[110px] max-w-[160px] place-items-center rounded-[12px] bg-accent-soft p-2.5 text-center text-[13.5px] font-semibold text-accent max-[820px]:min-w-0 max-[820px]:max-w-none';
-const CARD = 'rounded-card border border-border bg-surface p-4';
+const CARD = 'flex flex-col gap-2 rounded-card border border-border bg-surface p-5';
 const ROW =
   'flex items-center justify-between gap-3 border-t border-border py-2.5 first:border-t-0';
 
@@ -71,7 +71,7 @@ const ROW =
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto max-w-[1240px] px-4 py-7 sm:px-6">
+    <div class="mx-auto max-w-[1180px] px-4 pt-6 pb-12 sm:px-8 sm:pt-7">
       @switch (state().status) {
         @case ('loading') {
           <app-loading-state [rows]="6" />
@@ -221,9 +221,9 @@ const ROW =
               }
             </div>
 
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
               <section [class]="cardClass" data-testid="handbook-card-procedures">
-                <div class="mb-2 flex items-baseline justify-between gap-3">
+                <div class="flex items-baseline justify-between gap-3">
                   <h2 class="font-display text-card font-bold text-fg">
                     {{ 'handbook.cards.procedures' | transloco }}
                   </h2>
@@ -265,7 +265,7 @@ const ROW =
               </section>
 
               <section [class]="cardClass" data-testid="handbook-card-who">
-                <h2 class="mb-2 font-display text-card font-bold text-fg">
+                <h2 class="font-display text-card font-bold text-fg">
                   {{ 'handbook.cards.who' | transloco }}
                 </h2>
                 <ul>
@@ -283,7 +283,7 @@ const ROW =
                   }
                 </ul>
                 @if (!p.roles.length) {
-                  <p class="mt-1 text-meta text-fg-muted">
+                  <p class="text-meta text-fg-muted">
                     {{ 'handbook.cards.whoEmpty' | transloco }}
                   </p>
                 }
@@ -291,7 +291,7 @@ const ROW =
               </section>
 
               <section [class]="cardClass" data-testid="handbook-card-risks">
-                <h2 class="mb-2 font-display text-card font-bold text-fg">
+                <h2 class="font-display text-card font-bold text-fg">
                   {{ 'handbook.cards.risks' | transloco }}
                 </h2>
                 @if (p.risks.length) {
@@ -322,7 +322,7 @@ const ROW =
               </section>
 
               <section [class]="cardClass" data-testid="handbook-card-performance">
-                <h2 class="mb-2 font-display text-card font-bold text-fg">
+                <h2 class="font-display text-card font-bold text-fg">
                   {{ 'handbook.cards.performance' | transloco }}
                 </h2>
                 <ul>

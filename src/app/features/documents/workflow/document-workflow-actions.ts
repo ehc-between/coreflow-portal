@@ -164,16 +164,11 @@ let nextId = 0;
       (cancelled)="close()"
     >
       <div class="mt-3 flex flex-col gap-3">
-        <app-form-field
-          [inputId]="ids.note"
-          [label]="'documents.approval.noteLabel' | transloco"
-          [required]="true"
-        >
+        <app-form-field [inputId]="ids.note" [label]="'documents.approval.noteLabel' | transloco">
           <textarea
             [id]="ids.note"
             rows="2"
             maxlength="2000"
-            aria-required="true"
             [value]="approveNote()"
             [placeholder]="'documents.approval.notePlaceholder' | transloco"
             (input)="approveNote.set($any($event.target).value)"
@@ -297,10 +292,9 @@ export class DocumentWorkflowActions {
       ? REVIEW_CHOICES
       : [...REVIEW_CHOICES, current].sort((a, b) => a - b);
   });
+  /** The note is optional (one click to approve); a custom audience needs someone in it. */
   protected readonly approveValid = computed(
-    () =>
-      !!this.approveNote().trim() &&
-      (this.readersMode() !== 'custom' || this.customAudience().length > 0),
+    () => this.readersMode() !== 'custom' || this.customAudience().length > 0,
   );
   protected readonly dialog = signal<WorkflowDialog | null>(null);
   protected readonly busy = signal<WorkflowDialog | null>(null);

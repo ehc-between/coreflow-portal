@@ -13,6 +13,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { catchError, filter, last, of } from 'rxjs';
 import { AttachmentsApi } from '../../core/attachments/attachments-api';
 import { AuthService } from '../../core/auth/auth.service';
+import { HasUnsavedChanges } from '../../core/forms/unsaved-changes.guard';
 import { provideSharedScope } from '../../core/i18n/shared-scope';
 import { LanguageService } from '../../core/i18n/language.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
@@ -516,6 +517,16 @@ const FULL_FORM: Record<string, string> = {
                         >
                       }
                     </div>
+                    <!-- Where the reporter follows up later: their cases ("Mine"). -->
+                    <p class="mt-3 text-meta">
+                      <a
+                        routerLink="/cases"
+                        [queryParams]="{ tab: 'mine' }"
+                        class="font-semibold text-accent hover:underline"
+                        data-testid="follow-mine"
+                        >{{ 'speakup.meld.done.followMine' | transloco }}</a
+                      >
+                    </p>
                   </div>
                 </div>
               }
@@ -526,7 +537,7 @@ const FULL_FORM: Record<string, string> = {
     </div>
   `,
 })
-export class SpeakUpPage {
+export class SpeakUpPage implements HasUnsavedChanges {
   private readonly api = inject(SpeakUpApi);
   private readonly registrer = inject(RegistrerApi);
   private readonly attachments = inject(AttachmentsApi);
@@ -565,6 +576,11 @@ export class SpeakUpPage {
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
   protected readonly result = signal<SpeakUpResult | null>(null);
+
+  /** For the unsaved-changes guard: a description typed but not reported yet. */
+  hasUnsavedChanges(): boolean {
+    return !this.result() && (this.text().trim().length > 0 || this.form() !== null);
+  }
   protected readonly attach = signal<AttachState>('none');
 
   protected readonly chips = computed(() =>

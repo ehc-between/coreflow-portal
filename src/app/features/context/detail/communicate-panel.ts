@@ -13,6 +13,7 @@ import { SelectedOrgService } from '../../../core/org/selected-org.service';
 import { pluralKey } from '../../../shared/i18n/plural';
 import { AssigneeSelect } from '../../../shared/tasks/assignee-select';
 import { Button } from '../../../shared/ui/button/button';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 import { FormField } from '../../../shared/ui/form-field/form-field';
 import { SlideOver } from '../../../shared/ui/slide-over/slide-over';
 import { ContextApi } from '../data/context-api';
@@ -49,7 +50,7 @@ export function communicateBody(
  */
 @Component({
   selector: 'app-context-communicate-panel',
-  imports: [TranslocoPipe, AssigneeSelect, Button, FormField, SlideOver],
+  imports: [TranslocoPipe, AssigneeSelect, Button, DateInput, FormField, SlideOver],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-slide-over
@@ -72,11 +73,10 @@ export function communicateBody(
           />
         </app-form-field>
         <app-form-field [label]="'context.communicate.due' | transloco" inputId="cf-comm-due">
-          <input
-            id="cf-comm-due"
-            type="date"
+          <app-date-input
+            inputId="cf-comm-due"
             [value]="dueDay()"
-            (input)="dueDay.set($any($event.target).value)"
+            (valueChange)="dueDay.set($event ?? '')"
           />
         </app-form-field>
         <app-form-field [label]="'context.communicate.message' | transloco" inputId="cf-comm-msg">

@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { catchError, of } from 'rxjs';
 import { providePageContext } from '../../core/ai/page-context';
+import { HasUnsavedChanges } from '../../core/forms/unsaved-changes.guard';
 import { LanguageService } from '../../core/i18n/language.service';
 import { CreateFlowService } from '../../core/kit/create-flow.service';
 import { NotificationService } from '../../core/notifications/notification.service';
@@ -54,7 +55,7 @@ import { SupplierForm, SupplierFormValue } from './supplier-form';
     </div>
   `,
 })
-export class SupplierNew {
+export class SupplierNew implements HasUnsavedChanges {
   private readonly api = inject(SuppliersApi);
   private readonly selectedOrg = inject(SelectedOrgService);
   private readonly notifications = inject(NotificationService);
@@ -67,6 +68,14 @@ export class SupplierNew {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly countryError = signal<ReturnType<typeof invalidCountry>>(null);
+  private readonly form = viewChild(SupplierForm);
+  /** Set once the supplier is created, so leaving for it is never questioned. */
+  private saved = false;
+
+  /** For the unsaved-changes guard. */
+  hasUnsavedChanges(): boolean {
+    return !this.saved && !!this.form()?.hasChanges();
+  }
 
   constructor() {
     providePageContext(() => ({
@@ -88,6 +97,7 @@ export class SupplierNew {
     this.api.create(orgId, value.fields).subscribe({
       next: (supplier) => {
         this.busy.set(false);
+        this.saved = true;
         this.notifications.success('suppliers.form.created', { code: supplier.code });
         if (this.flow()) {
           this.flows

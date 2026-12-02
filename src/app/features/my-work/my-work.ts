@@ -991,7 +991,11 @@ export class MyWork {
   protected onCreated(result: TaskFormResult): void {
     this.formOpen.set(false);
     if (result.task) {
-      this.notifications.success('tasks.notices.created');
+      // The new task may land in a tab that is not showing: link to it.
+      this.notifications.success('tasks.notices.created', undefined, {
+        label: 'tasks.notices.openTask',
+        link: `/tasks/${result.task.id}`,
+      });
       this.reload();
     }
   }

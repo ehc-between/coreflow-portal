@@ -33,6 +33,8 @@ import {
 } from './registrer-data';
 import { QuickCreateResponse, QuickField, QuickType, QuickTypeKey } from './registrer.models';
 import { RegistrerService } from './registrer.service';
+import { DateInput } from '../ui/date-input/date-input';
+import { DateTimeInput } from '../ui/datetime-input/datetime-input';
 
 type Step = 'pick' | 'form' | 'done';
 
@@ -55,7 +57,7 @@ const KIND_QUESTION_TYPES: ReadonlySet<string> = new Set([
  */
 @Component({
   selector: 'app-registrer-dialog',
-  imports: [TranslocoPipe, RouterLink, Button, FormField, Icon],
+  imports: [DateTimeInput, DateInput, TranslocoPipe, RouterLink, Button, FormField, Icon],
   viewProviders: [provideSharedScope('registrer')],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'onEscape()' },
@@ -236,19 +238,17 @@ const KIND_QUESTION_TYPES: ReadonlySet<string> = new Set([
                             ></textarea>
                           }
                           @case ('datetime') {
-                            <input
-                              [id]="id"
-                              type="datetime-local"
+                            <app-datetime-input
+                              [inputId]="id"
                               [value]="value(field.key)"
-                              (input)="setValue(field.key, $event)"
+                              (valueChange)="setText(field.key, $event ?? '')"
                             />
                           }
                           @case ('date') {
-                            <input
-                              [id]="id"
-                              type="date"
+                            <app-date-input
+                              [inputId]="id"
                               [value]="value(field.key)"
-                              (input)="setValue(field.key, $event)"
+                              (valueChange)="setText(field.key, $event ?? '')"
                             />
                           }
                           @case ('user') {
@@ -576,7 +576,11 @@ export class RegistrerDialog {
 
   protected setValue(key: string, event: Event): void {
     const target = event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-    this.values.update((values) => ({ ...values, [key]: target.value }));
+    this.setText(key, target.value);
+  }
+
+  protected setText(key: string, text: string): void {
+    this.values.update((values) => ({ ...values, [key]: text }));
     if (this.error()?.code === 'field_required') {
       this.error.set(null);
     }

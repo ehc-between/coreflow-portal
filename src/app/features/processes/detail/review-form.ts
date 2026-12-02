@@ -280,7 +280,7 @@ export function toReviewRequest(
             <div class="flex flex-col gap-2">
               @for (a of actions(); track $index; let i = $index) {
                 <div
-                  class="grid grid-cols-1 gap-2 rounded-tile border border-border p-2 sm:grid-cols-[1fr_150px_140px_auto]"
+                  class="grid grid-cols-1 gap-2 rounded-tile border border-border p-2 sm:grid-cols-[1fr_150px_170px_auto]"
                   data-testid="review-action"
                 >
                   <input
@@ -303,12 +303,10 @@ export function toReviewRequest(
                       <option [value]="u.id" [selected]="u.id === a.assignee">{{ u.name }}</option>
                     }
                   </select>
-                  <input
-                    class="cf-review"
-                    type="date"
-                    [attr.aria-label]="'processes.review.actionDue' | transloco"
+                  <app-date-input
+                    [ariaLabel]="'processes.review.actionDue' | transloco"
                     [value]="a.due"
-                    (input)="setAction(i, { due: $any($event.target).value })"
+                    (valueChange)="setAction(i, { due: $event ?? '' })"
                   />
                   <button
                     type="button"

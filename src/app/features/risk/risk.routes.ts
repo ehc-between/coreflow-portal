@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { RedirectFunction, Router, Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 import { permissionGuard } from '../../core/auth/permission.guard';
+import { unsavedChangesGuard } from '../../core/forms/unsaved-changes.guard';
 import { moduleConfigRedirect } from '../../core/modules/module-config';
 
 const write = permissionGuard('risk:write', { redirectTo: '/risk' });
@@ -35,6 +36,7 @@ export default [
       {
         path: 'risks/new',
         canActivate: [write],
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./risks/risk-form').then((m) => m.RiskFormPage),
       },
       {
@@ -44,6 +46,7 @@ export default [
       {
         path: 'risks/:id/edit',
         canActivate: [write],
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./risks/risk-form').then((m) => m.RiskFormPage),
       },
       {

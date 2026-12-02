@@ -29,7 +29,7 @@ import { moduleFromUrl, recordIcon } from './ask-icons';
 import { statusLabel } from './ask-status';
 import { suggestionKeys, suggestionSet } from './ask-suggestions';
 import { provideSharedScope } from '../../core/i18n/shared-scope';
-import { AskPanelService, AskTurn } from './ask-panel.service';
+import { AskPanelService, AskTurn, isDraftInterview } from './ask-panel.service';
 
 marked.setOptions({ gfm: true, breaks: true });
 
@@ -318,7 +318,7 @@ export function answerRecords(turn: Pick<AskTurn, 'links' | 'sources'>): AnswerR
               }
             } @else {
               <div class="flex flex-col gap-4">
-                @for (turn of thread(); track turn.id; let first = $first) {
+                @for (turn of thread(); track turn.id; let first = $first, last = $last) {
                   @if (turn.role === 'user') {
                     <div
                       class="flex justify-end"
@@ -417,17 +417,63 @@ export function answerRecords(turn: Pick<AskTurn, 'links' | 'sources'>): AnswerR
 
                       @if (turn.proposal; as draft) {
                         <div
-                          class="mt-1 rounded-tile border border-accent-border bg-accent-soft px-3 py-2.5 text-ui text-accent"
+                          class="mt-1 flex flex-col gap-2 rounded-tile border border-accent-border bg-accent-soft px-3 py-2.5 text-ui"
+                          data-testid="ask-proposal"
                         >
-                          <div class="font-semibold">{{ 'ask.proposal.added' | transloco }}</div>
-                          <a
-                            routerLink="/review"
-                            (click)="close()"
-                            class="mt-0.5 inline-flex items-center gap-1 font-semibold underline"
+                          <div class="flex items-start gap-2 text-accent">
+                            <span class="mt-0.5 flex flex-none"
+                              ><app-icon name="documents" [size]="15"
+                            /></span>
+                            <div class="min-w-0 flex-1">
+                              <div class="font-semibold">
+                                {{ 'ask.proposal.added' | transloco }}
+                              </div>
+                              @if (draft.title) {
+                                <div class="truncate text-fg" [title]="draft.title">
+                                  {{ draft.title }}
+                                </div>
+                              }
+                            </div>
+                          </div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <a
+                              [routerLink]="['/review', draft.proposal_id]"
+                              (click)="close()"
+                              class="inline-flex items-center gap-1 rounded-tile bg-accent px-3 py-1.5 font-semibold text-white hover:bg-accent-2"
+                              data-testid="ask-proposal-open"
+                            >
+                              {{ 'ask.proposal.open' | transloco }}
+                              <app-icon name="arrow" [size]="14" />
+                            </a>
+                            <a
+                              routerLink="/review"
+                              (click)="close()"
+                              class="rounded-md px-2 py-1.5 font-semibold text-accent underline-offset-2 hover:underline"
+                            >
+                              {{ 'ask.proposal.link' | transloco }}
+                            </a>
+                          </div>
+                        </div>
+                      }
+
+                      @if (last && !streaming() && isInterview(turn)) {
+                        <div class="mt-1 flex flex-col gap-1.5" data-testid="ask-quick-replies">
+                          <p class="text-meta text-fg-subtle">
+                            {{ 'ask.quickReply.answerHint' | transloco }}
+                          </p>
+                          <div
+                            class="flex flex-wrap gap-1.5"
+                            role="group"
+                            [attr.aria-label]="'ask.quickReply.label' | transloco"
                           >
-                            {{ 'ask.proposal.link' | transloco }}
-                            <app-icon name="arrow" [size]="14" />
-                          </a>
+                            <button
+                              type="button"
+                              (click)="quickReply('ask.quickReply.draftAnyway')"
+                              class="rounded-tile border border-border bg-bg px-3 py-1.5 text-ui font-medium text-fg hover:border-accent hover:bg-accent-soft hover:text-accent"
+                            >
+                              {{ 'ask.quickReply.draftAnyway' | transloco }}
+                            </button>
+                          </div>
                         </div>
                       }
 
@@ -713,6 +759,16 @@ export class AskPanel {
 
   protected pick(option: string): void {
     this.panel.send(option);
+  }
+
+  /** The chat's document interview (numbered questions, nothing drafted yet). */
+  protected isInterview(turn: AskTurn): boolean {
+    return isDraftInterview(turn);
+  }
+
+  /** Send a translated quick reply (e.g. "Lag utkastet likevel"). */
+  protected quickReply(key: string): void {
+    this.panel.send(this.language.translate(key));
   }
 
   protected stop(): void {

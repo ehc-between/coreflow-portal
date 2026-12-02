@@ -323,7 +323,7 @@ const DETAIL_TEXT_FIELDS = [
                     [rpo]="p.recovery_targets.rpo_minutes"
                     [mtpd]="p.recovery_targets.mtpd_minutes"
                   />
-                  <p class="mt-1 text-meta text-fg-muted">
+                  <p class="mt-2 text-meta text-fg-muted">
                     {{ 'continuity.detail.plan.targetsFrom' | transloco }}
                   </p>
                 }
@@ -361,7 +361,7 @@ const DETAIL_TEXT_FIELDS = [
 
             <div class="flex flex-col gap-5">
               <app-card data-testid="plan-use">
-                <h2 class="mb-1 font-display text-card font-bold text-fg">
+                <h2 class="mb-3 font-display text-card font-bold text-fg">
                   {{ 'continuity.plans.useTitle' | transloco }}
                 </h2>
                 <p class="text-ui text-fg-muted">
@@ -379,7 +379,7 @@ const DETAIL_TEXT_FIELDS = [
                   }
                 </p>
                 <p
-                  class="mt-1 text-ui"
+                  class="mt-2 text-ui"
                   [class]="p.distribution_current ? 'text-fg-muted' : 'text-warn-ink'"
                   data-testid="plan-distribution"
                 >

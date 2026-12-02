@@ -22,13 +22,14 @@ export type RecordRowDateKind = 'due' | 'updated' | 'created' | 'date' | 'next';
  * Column template shared by `app-record-row` and `app-record-row-header` at ≥ 1024 px:
  * code · title · requirement coverage · badges · owner · date.
  *
- * The four optional columns read `--cf-rr-coverage`, `--cf-rr-badges`, `--cf-rr-owner`
+ * The code column reads `--cf-rr-code` (a list where no row has a code collapses it) and
+ * the four optional columns read `--cf-rr-coverage`, `--cf-rr-badges`, `--cf-rr-owner`
  * and `--cf-rr-date`; a list (`[role=list]`) in which no row fills one of them sets it to
  * 0 (src/styles.scss), so an empty "Krav" or "Neste" column gives its room to the title
  * while header and rows stay aligned.
  */
 export const RECORD_ROW_COLUMNS =
-  'lg:grid lg:grid-cols-[minmax(84px,112px)_minmax(0,1fr)_var(--cf-rr-coverage,minmax(0,150px))_var(--cf-rr-badges,minmax(0,220px))_var(--cf-rr-owner,minmax(0,140px))_var(--cf-rr-date,minmax(0,116px))] lg:items-center lg:gap-x-4';
+  'lg:grid lg:grid-cols-[var(--cf-rr-code,minmax(84px,112px))_minmax(0,1fr)_var(--cf-rr-coverage,minmax(0,150px))_var(--cf-rr-badges,minmax(0,220px))_var(--cf-rr-owner,minmax(0,140px))_var(--cf-rr-date,minmax(0,116px))] lg:items-center lg:gap-x-4';
 
 /** Room kept for the "+N" chip when badges overflow their column. */
 const MORE_CHIP_PX = 34;
@@ -62,6 +63,7 @@ const MORE_CHIP_PX = 34;
       <span
         class="font-mono text-meta text-fg-subtle sm:w-[96px] sm:flex-none lg:w-auto"
         data-testid="record-row-code"
+        [attr.data-empty]="code() ? null : ''"
         >{{ code() || '—' }}</span
       >
       <div class="min-w-0 sm:flex-1 lg:flex-none">
@@ -220,7 +222,7 @@ export class RecordRow {
       class="border-b border-border px-4 py-2 text-micro font-semibold tracking-wide text-fg-subtle uppercase [&>span]:min-w-0 [&>span]:truncate"
       [class]="columns"
     >
-      <span>{{ codeKey() | transloco }}</span>
+      <span data-testid="record-row-header-code">{{ codeKey() | transloco }}</span>
       <span>{{ titleKey() | transloco }}</span>
       <span>{{ coverage() ? ('ui.recordRow.coverage' | transloco) : '' }}</span>
       <span>{{ 'ui.recordRow.status' | transloco }}</span>

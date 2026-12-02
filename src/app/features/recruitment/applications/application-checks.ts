@@ -39,6 +39,7 @@ import {
   Stage,
 } from '../data/recruitment.models';
 import { RecruitmentField } from '../shared/recruitment-field';
+import { DateTimeInput } from '../../../shared/ui/datetime-input/datetime-input';
 
 /** Check types that need a written legal basis (never planned automatically). */
 export const LEGAL_BASIS_TYPES: readonly CheckType[] = ['criminal_record', 'credit'];
@@ -103,6 +104,7 @@ let nextId = 0;
 @Component({
   selector: 'app-application-checks',
   imports: [
+    DateTimeInput,
     TranslocoPipe,
     FieldHelp,
     LocalDatePipe,
@@ -400,11 +402,10 @@ let nextId = 0;
           />
         </app-recruitment-field>
         <app-recruitment-field labelKey="recruitment.fields.dueAt" [inputId]="uid + '-due'">
-          <input
-            [id]="uid + '-due'"
-            type="datetime-local"
+          <app-datetime-input
+            [inputId]="uid + '-due'"
             [value]="draft().due_at"
-            (input)="set('due_at', $any($event.target).value)"
+            (valueChange)="set('due_at', $event ?? '')"
           />
         </app-recruitment-field>
         <app-recruitment-field labelKey="recruitment.fields.checkNotes" [inputId]="uid + '-notes'">

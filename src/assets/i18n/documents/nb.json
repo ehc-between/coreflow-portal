@@ -424,7 +424,24 @@
       "preview": "Forhåndsvisning av utkastet",
       "use": "Bruk dette utkastet",
       "discard": "Forkast",
-      "reviewNote": "Utkast kan inneholde feil. Les det nøye og tilpass det til hvordan organisasjonen faktisk jobber."
+      "reviewNote": "Utkast kan inneholde feil. Les det nøye og tilpass det til hvordan organisasjonen faktisk jobber.",
+      "failed": "Utkastet kunne ikke lages. Prøv igjen.",
+      "duration": "Et komplett utkast tar 1–2 minutter.",
+      "questions": {
+        "title": "Noen spørsmål først",
+        "intro": "For at «{{title}}» skal bli komplett og tilpasset organisasjonen, trenger vi noen opplysninger som ikke finnes i CoreFlow ennå. Svar på det du kan.",
+        "why": "Hvorfor vi spør: {{why}}",
+        "critical": "Viktig",
+        "defaultNote": "Foreslått svar. Endre det hvis det ikke passer.",
+        "suggestions": "Forslag",
+        "useSuggestion": "Bruk «{{value}}»",
+        "note": "Spørsmål du lar stå tomme, blir skrevet som roller i utkastet (for eksempel «kriseleder»). Ingenting blir funnet på.",
+        "create": "Lag utkast",
+        "anyway": "Lag utkast likevel",
+        "chat": "Fortsett i chatten",
+        "answerOne": "Svar på minst ett spørsmål, eller velg «Lag utkast likevel».",
+        "handedOff": "Utkastet lages videre i chatten. Svar der hvis du blir spurt om noe; det ferdige utkastet legges i gjennomgangslisten din."
+      }
     },
     "newDocument": {
       "chooseType": "Velg en type …",
@@ -572,7 +589,7 @@
     "segregationNote": "Organisasjonen krever at en annen enn forfatteren godkjenner, så du står ikke på listen.",
     "noApprovers": "Ingen andre kan godkjenne dokumenter ennå. Be en administrator gi noen rollen som godkjenner.",
     "approveBody": "Rev {{rev}} blir den godkjente versjonen som alle leser. Notatet ditt lagres sammen med godkjenningen.",
-    "noteLabel": "Godkjenningsnotat",
+    "noteLabel": "Godkjenningsnotat (valgfritt)",
     "notePlaceholder": "For eksempel: kontrollert mot den nye innkjøpsrutinen",
     "selfBlocked": "Du skrev denne revisjonen, så en annen må godkjenne den.",
     "waitingFor": "Venter på godkjenning fra {{name}}",

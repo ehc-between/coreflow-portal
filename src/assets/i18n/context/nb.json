@@ -701,7 +701,15 @@
     },
     "sections": {
       "main": "Opplysninger",
-      "mainHint": "Hva denne posten sier. Felt merket * må fylles ut."
+      "mainHint": "Hva denne posten sier. Felt merket * må fylles ut.",
+      "party": "Interessent",
+      "partyHint": "Hvem de er, og hva slags interessent det er.",
+      "partyNeeds": "Behov og forventninger",
+      "partyNeedsHint": "Hva interessenten trenger og forventer av dere, og hva som er bindende.",
+      "partyPriority": "Innflytelse og prioritet",
+      "partyPriorityHint": "Hvor mye interessenten påvirker dere og bryr seg om det dere gjør.",
+      "partyFollowUp": "Oppfølging",
+      "partyFollowUpHint": "Hvordan dere ivaretar behovene og følger med på dem."
     }
   },
   "communicate": {

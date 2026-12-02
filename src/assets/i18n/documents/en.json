@@ -424,7 +424,24 @@
       "preview": "Draft preview",
       "use": "Use this draft",
       "discard": "Discard",
-      "reviewNote": "Drafts can contain mistakes. Read it through and adapt it to how your organisation really works."
+      "reviewNote": "Drafts can contain mistakes. Read it through and adapt it to how your organisation really works.",
+      "failed": "The draft could not be made. Please try again.",
+      "duration": "A complete draft takes 1–2 minutes.",
+      "questions": {
+        "title": "A few questions first",
+        "intro": "To make “{{title}}” complete and specific to your organisation, we need a few facts that are not in CoreFlow yet. Answer what you can.",
+        "why": "Why we ask: {{why}}",
+        "critical": "Important",
+        "defaultNote": "Suggested answer. Change it if it does not fit.",
+        "suggestions": "Suggestions",
+        "useSuggestion": "Use “{{value}}”",
+        "note": "Questions you leave empty are written as roles in the draft (for example “crisis manager”). Nothing is made up.",
+        "create": "Create draft",
+        "anyway": "Draft anyway",
+        "chat": "Continue in chat",
+        "answerOne": "Answer at least one question, or choose “Draft anyway”.",
+        "handedOff": "The draft continues in the chat. Answer there if you are asked anything; the finished draft is put in your review list."
+      }
     },
     "newDocument": {
       "chooseType": "Choose a type…",
@@ -572,7 +589,7 @@
     "segregationNote": "Your organisation requires someone other than the author to approve, so you are not on the list.",
     "noApprovers": "Nobody else can approve documents yet. Ask an administrator to give someone the approver role.",
     "approveBody": "Rev {{rev}} becomes the approved version everyone reads. Your note is kept with the approval.",
-    "noteLabel": "Approval note",
+    "noteLabel": "Approval note (optional)",
     "notePlaceholder": "For example: checked against the new procurement routine",
     "selfBlocked": "You wrote this revision, so someone else must approve it.",
     "waitingFor": "Waiting for approval by {{name}}",

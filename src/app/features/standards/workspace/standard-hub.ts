@@ -132,9 +132,11 @@ type Gap = RequirementGap & GapFillInFields;
               {{ 'standards.hub.noGaps' | transloco }}
             </p>
           } @else {
-            <ul class="mt-3 flex flex-col divide-y divide-border rounded-card border border-border">
+            <ul
+              class="mt-3 flex flex-col divide-y divide-border rounded-card border border-border bg-surface"
+            >
               @for (gap of gaps(); track gap.ref) {
-                <li class="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-center">
+                <li class="flex flex-col gap-1.5 px-5 py-3 sm:flex-row sm:items-center">
                   <span class="min-w-0 flex-1">
                     <a
                       [routerLink]="route(gap).commands"
@@ -194,14 +196,14 @@ type Gap = RequirementGap & GapFillInFields;
           />
         </section>
 
-        <section class="mt-8" aria-labelledby="hub-next-audit">
+        <section class="mt-8 flex flex-col items-start gap-2" aria-labelledby="hub-next-audit">
           <h2 id="hub-next-audit" class="font-display text-section font-bold text-fg">
             {{ 'standards.hub.nextAudit' | transloco }}
           </h2>
           <ng-container *ngTemplateOutlet="nextAudit" />
           <button
             type="button"
-            class="mt-2 text-ui font-semibold text-accent hover:underline"
+            class="text-ui font-semibold text-accent hover:underline"
             data-testid="hub-to-audit"
             (click)="tabChange.emit('audit')"
           >
@@ -271,14 +273,16 @@ type Gap = RequirementGap & GapFillInFields;
           </h2>
           <p class="mt-1 text-ui text-fg-muted">{{ 'standards.hub.auditIntro' | transloco }}</p>
 
-          <ol class="mt-4 flex flex-col gap-3">
-            <li class="rounded-card border border-border bg-surface px-4 py-3">
+          <ol class="mt-4 flex flex-col gap-4">
+            <li
+              class="flex flex-col items-start gap-2 rounded-card border border-border bg-surface p-5"
+            >
               <h3 class="text-ui font-bold text-fg">{{ 'standards.hub.nextAudit' | transloco }}</h3>
               <ng-container *ngTemplateOutlet="nextAudit" />
             </li>
 
             <li
-              class="rounded-card border border-border bg-surface px-4 py-3"
+              class="flex flex-col items-start gap-2 rounded-card border border-border bg-surface p-5"
               data-testid="hub-findings"
             >
               <h3 class="text-ui font-bold text-fg">
@@ -286,21 +290,21 @@ type Gap = RequirementGap & GapFillInFields;
               </h3>
               @if (prep(); as p) {
                 @if (!p.audits_readable) {
-                  <p class="mt-1 text-ui text-fg-muted">
+                  <p class="text-ui text-fg-muted">
                     {{ 'standards.hub.noAudits' | transloco }}
                   </p>
                 } @else if (p.open_findings_count === 0) {
-                  <p class="mt-1 text-ui text-fg-muted">
+                  <p class="text-ui text-fg-muted">
                     {{ 'standards.hub.noOpenFindings' | transloco }}
                   </p>
                 } @else {
-                  <p class="mt-1 text-ui text-fg">
+                  <p class="text-ui text-fg">
                     {{
                       plural('standards.hub.openFindingsCount', p.open_findings_count)
                         | transloco: { count: p.open_findings_count, nc: p.open_nc_count }
                     }}
                   </p>
-                  <ul class="mt-2 flex flex-col gap-1">
+                  <ul class="flex flex-col gap-1">
                     @for (f of p.open_findings; track f.id) {
                       <li>
                         <a
@@ -317,19 +321,21 @@ type Gap = RequirementGap & GapFillInFields;
                     routerLink="/audits/findings"
                     [queryParams]="{ status: 'unresolved' }"
                     [class]="textLink"
-                    class="mt-2 inline-block"
+                    class="inline-block"
                     >{{ 'standards.hub.allFindings' | transloco }} →</a
                   >
                 }
               } @else if (!prepError()) {
-                <p class="mt-1 text-ui text-fg-muted">{{ 'common.loading' | transloco }}</p>
+                <p class="text-ui text-fg-muted">{{ 'common.loading' | transloco }}</p>
               }
             </li>
 
-            <li class="rounded-card border border-border bg-surface px-4 py-3">
+            <li
+              class="flex flex-col items-start gap-2 rounded-card border border-border bg-surface p-5"
+            >
               <h3 class="text-ui font-bold text-fg">{{ 'standards.hub.matrix' | transloco }}</h3>
-              <p class="mt-1 text-ui text-fg-muted">{{ 'standards.hub.matrixHint' | transloco }}</p>
-              <div class="mt-2 flex flex-wrap gap-2">
+              <p class="text-ui text-fg-muted">{{ 'standards.hub.matrixHint' | transloco }}</p>
+              <div class="flex flex-wrap gap-2">
                 @for (format of matrixFormats; track format) {
                   <button
                     type="button"
@@ -347,11 +353,11 @@ type Gap = RequirementGap & GapFillInFields;
 
             <li
               *appHasPermission="'reports:audit_pack'"
-              class="rounded-card border border-border bg-surface px-4 py-3"
+              class="flex flex-col items-start gap-2 rounded-card border border-border bg-surface p-5"
               data-testid="hub-pack"
             >
               <h3 class="text-ui font-bold text-fg">{{ 'standards.hub.pack' | transloco }}</h3>
-              <p class="mt-1 text-ui text-fg-muted">
+              <p class="text-ui text-fg-muted">
                 @if (prep()?.latest_pack; as pack) {
                   {{
                     'standards.hub.lastPack'
@@ -363,7 +369,7 @@ type Gap = RequirementGap & GapFillInFields;
                   {{ 'standards.hub.noPack' | transloco }}
                 }
               </p>
-              <a routerLink="/library/audit-packs" [class]="secondaryLink" class="mt-2">
+              <a routerLink="/library/audit-packs" [class]="secondaryLink">
                 <app-icon name="qa" [size]="14" />
                 {{ 'standards.hub.makePack' | transloco }}
               </a>
@@ -372,16 +378,15 @@ type Gap = RequirementGap & GapFillInFields;
             @if (hasSoa()) {
               <li
                 *appHasPermission="'risk:read'"
-                class="rounded-card border border-border bg-surface px-4 py-3"
+                class="flex flex-col items-start gap-2 rounded-card border border-border bg-surface p-5"
               >
                 <h3 class="text-ui font-bold text-fg">
                   {{ 'standards.workspace.soa' | transloco }}
                 </h3>
-                <p class="mt-1 text-ui text-fg-muted">{{ 'standards.hub.soaHint' | transloco }}</p>
+                <p class="text-ui text-fg-muted">{{ 'standards.hub.soaHint' | transloco }}</p>
                 <a
                   [routerLink]="['/standards', std.key, 'soa']"
                   [class]="secondaryLink"
-                  class="mt-2"
                   data-testid="hub-soa"
                 >
                   <app-icon name="shield" [size]="14" />
@@ -393,18 +398,18 @@ type Gap = RequirementGap & GapFillInFields;
             @if (obligationsOn()) {
               <li
                 *appHasPermission="'obligations:read'"
-                class="rounded-card border border-border bg-surface px-4 py-3"
+                class="flex flex-col items-start gap-2 rounded-card border border-border bg-surface p-5"
               >
                 <h3 class="text-ui font-bold text-fg">
                   {{ 'standards.hub.obligations' | transloco }}
                 </h3>
-                <p class="mt-1 text-ui text-fg-muted">
+                <p class="text-ui text-fg-muted">
                   {{ 'standards.hub.obligationsHint' | transloco }}
                 </p>
                 <a
                   routerLink="/obligations"
                   [class]="textLink"
-                  class="mt-2 inline-block"
+                  class="inline-block"
                   data-testid="hub-obligations"
                   >{{ 'standards.hub.openObligations' | transloco }} →</a
                 >
@@ -417,14 +422,14 @@ type Gap = RequirementGap & GapFillInFields;
 
     <ng-template #nextAudit>
       @if (prep()?.next_audit; as audit) {
-        <p class="mt-1 text-ui text-fg" data-testid="hub-next-audit">
+        <p class="text-ui text-fg" data-testid="hub-next-audit">
           <a [routerLink]="link(audit.url)?.path" [class]="textLink">{{ audit.title }}</a>
           @if (audit.date) {
             · {{ audit.date | localDate: 'mediumDate' }}
           }
         </p>
       } @else if (std.certification?.next_surveillance_at; as date) {
-        <p class="mt-1 text-ui text-fg" data-testid="hub-next-audit">
+        <p class="text-ui text-fg" data-testid="hub-next-audit">
           {{
             'standards.hub.surveillance'
               | transloco
@@ -435,7 +440,7 @@ type Gap = RequirementGap & GapFillInFields;
           }}
         </p>
       } @else {
-        <p class="mt-1 text-ui text-fg-muted">
+        <p class="text-ui text-fg-muted">
           {{ 'standards.hub.noNextAudit' | transloco }}
           @if (prep()?.audits_readable) {
             <a routerLink="/audits/plans/new" [class]="textLink">{{

@@ -10,6 +10,7 @@ import { NotificationService } from '../../../core/notifications/notification.se
 import { SelectedOrgService } from '../../../core/org/selected-org.service';
 import { RecordsApi } from '../../../core/records/records-api';
 import { DeviationWorkflowPanel } from './deviation-workflow-panel';
+import { nextStepTransition } from './workflow-run';
 
 function workflow(overrides: Partial<DeviationWorkflow> = {}): DeviationWorkflow {
   return {
@@ -191,5 +192,22 @@ describe('DeviationWorkflowPanel', () => {
     const { root, api } = await setup(legacy);
     api.getDeviation.mockReturnValue(NEVER);
     expect(root.querySelector('[data-testid="deviation-workflow-panel"]')).toBeNull();
+  });
+});
+
+describe('nextStepTransition', () => {
+  const option = (key: string, extra: Record<string, unknown> = {}) =>
+    ({ key, to_category: 'in_progress', blocked_by: null, ...extra }) as never;
+
+  it('offers the first runnable step that does not cancel the case', () => {
+    expect(
+      nextStepTransition([
+        option('cancel', { to_category: 'cancelled' }),
+        option('close', { blocked_by: 'open_actions' }),
+        option('investigate'),
+      ])?.key,
+    ).toBe('investigate');
+    expect(nextStepTransition([option('cancel', { to_category: 'cancelled' })])).toBeNull();
+    expect(nextStepTransition(undefined)).toBeNull();
   });
 });

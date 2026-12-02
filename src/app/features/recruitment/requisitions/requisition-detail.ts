@@ -210,6 +210,7 @@ const NOTE_ACTIONS: Partial<Record<RequisitionAction, { readonly required: boole
     } @else if (req(); as r) {
       <app-record-detail-layout
         [anatomy]="true"
+        [compactTools]="true"
         [entityType]="entityType"
         [entityId]="r.id"
         [title]="r.title"
@@ -261,11 +262,14 @@ const NOTE_ACTIONS: Partial<Record<RequisitionAction, { readonly required: boole
             {{ 'recruitment.requisition.actions.' + action | transloco }}
           </app-button>
         }
-        <a secondary [routerLink]="['/recruitment/requisitions', r.id, 'pipeline']">
-          <app-button variant="secondary" data-testid="req-pipeline">
-            <app-icon name="people" [size]="15" />
-            {{ 'recruitment.requisition.pipeline' | transloco }}
-          </app-button>
+        <a
+          secondary
+          [routerLink]="['/recruitment/requisitions', r.id, 'pipeline']"
+          class="inline-flex h-9 items-center gap-1.5 rounded-tile border border-border bg-surface px-3 text-ui font-semibold text-fg hover:border-border-strong hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+          data-testid="req-pipeline"
+        >
+          <app-icon name="people" [size]="15" />
+          {{ 'recruitment.requisition.pipeline' | transloco }}
         </a>
         @if (groups().primary && canEdit()) {
           <button overflow appMenuItem type="button" (click)="edit()" data-testid="req-edit-menu">

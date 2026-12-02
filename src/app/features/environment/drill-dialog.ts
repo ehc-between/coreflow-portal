@@ -22,6 +22,7 @@ import {
 } from './data/form-models';
 import { EnvField } from './environment-shared';
 import { EnvPeoplePicker } from './people-picker';
+import { DateTimeInput } from '../../shared/ui/datetime-input/datetime-input';
 
 /**
  * Record a drill, tabletop exercise or real event for an emergency plan: the type
@@ -33,7 +34,7 @@ import { EnvPeoplePicker } from './people-picker';
  */
 @Component({
   selector: 'app-env-drill-dialog',
-  imports: [TranslocoPipe, Button, SlideOver, EnvField, EnvPeoplePicker],
+  imports: [DateTimeInput, TranslocoPipe, Button, SlideOver, EnvField, EnvPeoplePicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-slide-over
@@ -95,12 +96,11 @@ import { EnvPeoplePicker } from './people-picker';
           [required]="true"
           [errorKey]="shown()['held_at']"
         >
-          <input
-            id="cf-env-d-held"
-            type="datetime-local"
+          <app-datetime-input
+            inputId="cf-env-d-held"
             [value]="form().held_at"
-            (change)="set('held_at', $any($event.target).value)"
-            [attr.aria-invalid]="!!shown()['held_at']"
+            (valueChange)="set('held_at', $event ?? '')"
+            [invalid]="!!shown()['held_at']"
             data-testid="drill-held"
           />
         </app-env-field>

@@ -1,5 +1,5 @@
 import { UpdateDeviationRequest } from '../../../core/deviations/deviation.models';
-import { FieldSpec } from '../../../core/records/record.models';
+import { FieldSpec, TransitionOption } from '../../../core/records/record.models';
 import { ROOT_CAUSE_METHOD_OPTIONS, SEVERITY_OPTIONS, SOURCE_OPTIONS } from '../deviation-enums';
 
 /**
@@ -123,4 +123,16 @@ export function missingFieldsPatch(
     patch['data'] = { ...currentData, ...data };
   }
   return Object.keys(patch).length ? (patch as UpdateDeviationRequest) : null;
+}
+
+/**
+ * The obvious next step of a workflow-run deviation, offered as the page's primary
+ * button: the first transition the user can run now that does not cancel the case.
+ */
+export function nextStepTransition(
+  transitions: readonly TransitionOption[] | null | undefined,
+): TransitionOption | null {
+  return (
+    transitions?.find((option) => option.to_category !== 'cancelled' && !option.blocked_by) ?? null
+  );
 }

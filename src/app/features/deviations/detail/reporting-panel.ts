@@ -8,6 +8,7 @@ import {
 } from '../../../core/deviations/deviation.models';
 import { LocalDatePipe } from '../../../shared/locale/locale-pipes';
 import { Button } from '../../../shared/ui/button/button';
+import { DateTimeInput } from '../../../shared/ui/datetime-input/datetime-input';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { NoticePanel } from '../../../shared/notices/notice-panel';
@@ -36,7 +37,16 @@ export interface ReportingSave {
  */
 @Component({
   selector: 'app-deviation-reporting',
-  imports: [RouterLink, TranslocoPipe, LocalDatePipe, Button, Icon, StatusBadge, NoticePanel],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    LocalDatePipe,
+    Button,
+    DateTimeInput,
+    Icon,
+    StatusBadge,
+    NoticePanel,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -145,13 +155,11 @@ export interface ReportingSave {
                           class="text-meta font-semibold text-fg-muted"
                           >{{ 'deviations.reporting.notifiedAt' | transloco }}</label
                         >
-                        <input
-                          [id]="'rep-at-' + o.key"
-                          type="datetime-local"
+                        <app-datetime-input
+                          [inputId]="'rep-at-' + o.key"
                           [max]="max"
                           [value]="notifiedAt()"
-                          (change)="notifiedAt.set($any($event.target).value)"
-                          class="h-10 rounded-tile border border-border bg-bg px-3 text-ui text-fg outline-none focus:border-accent"
+                          (valueChange)="notifiedAt.set($event ?? '')"
                         />
                       </div>
                       <div class="flex flex-col gap-1">

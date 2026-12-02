@@ -26,6 +26,7 @@ import { DISPOSAL_METHODS, RetentionExecution, RetentionSchedule } from './data/
 import { fromDateTimeInput, nowDateTimeInput } from './data/privacy-dates';
 import { privacyError } from './data/privacy-errors';
 import { PrivacyRefsService } from './data/privacy-refs.service';
+import { DateTimeInput } from '../../shared/ui/datetime-input/datetime-input';
 
 /**
  * Proof that the retention rule is carried out (Art. 5(1)(e), ISO 27001 A.8.10): when
@@ -37,6 +38,7 @@ import { PrivacyRefsService } from './data/privacy-refs.service';
 @Component({
   selector: 'app-privacy-retention-runs',
   imports: [
+    DateTimeInput,
     TranslocoPipe,
     LocalDatePipe,
     LocalDayPipe,
@@ -128,11 +130,10 @@ import { PrivacyRefsService } from './data/privacy-refs.service';
             data-testid="retention-execute-form"
           >
             <app-form-field [label]="'privacy.fields.executed_at' | transloco" inputId="cf-run-at">
-              <input
-                id="cf-run-at"
-                type="datetime-local"
+              <app-datetime-input
+                inputId="cf-run-at"
                 [value]="executedAt()"
-                (input)="executedAt.set($any($event.target).value)"
+                (valueChange)="executedAt.set($event ?? '')"
               />
             </app-form-field>
             <app-form-field [label]="'privacy.fields.method' | transloco" inputId="cf-run-method">

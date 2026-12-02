@@ -62,6 +62,7 @@ import {
 } from '../shared/hse-shared';
 import { FormSection } from '../../../shared/ui/form-section/form-section';
 import { FormActions } from '../../../shared/ui/form-actions/form-actions';
+import { DateTimeInput } from '../../../shared/ui/datetime-input/datetime-input';
 
 /** One editable control of a step: what is done, and where it sits in the hierarchy. */
 export interface ControlDraft {
@@ -159,6 +160,7 @@ export function mergeSuggestions(
 @Component({
   selector: 'app-sja-editor',
   imports: [
+    DateTimeInput,
     RouterLink,
     TranslocoPipe,
     AiAssistButton,
@@ -246,7 +248,7 @@ export function mergeSuggestions(
                 (input)="jobDescription.set($any($event.target).value)"
               ></textarea>
             </app-hse-field>
-            <app-hse-field labelKey="hse.sja.fields.location" inputId="sja-location">
+            <app-hse-field span="full" labelKey="hse.sja.fields.location" inputId="sja-location">
               <input
                 id="sja-location"
                 type="text"
@@ -265,12 +267,19 @@ export function mergeSuggestions(
                 (valueChange)="ownerId.set($event)"
               />
             </app-hse-field>
+            <app-hse-field labelKey="hse.common.department" inputId="sja-department">
+              <app-hse-directory-select
+                inputId="sja-department"
+                kind="department"
+                [value]="departmentId()"
+                (valueChange)="departmentId.set($event)"
+              />
+            </app-hse-field>
             <app-hse-field labelKey="hse.sja.fields.work_start_at" inputId="sja-start">
-              <input
-                id="sja-start"
-                type="datetime-local"
+              <app-datetime-input
+                inputId="sja-start"
                 [value]="workStart()"
-                (input)="workStart.set($any($event.target).value)"
+                (valueChange)="workStart.set($event ?? '')"
               />
             </app-hse-field>
             <app-hse-field
@@ -278,20 +287,11 @@ export function mergeSuggestions(
               inputId="sja-end"
               [errorKey]="periodInvalid() ? 'hse.errors.invalid_period' : null"
             >
-              <input
-                id="sja-end"
-                type="datetime-local"
+              <app-datetime-input
+                inputId="sja-end"
                 [value]="workEnd()"
-                (input)="workEnd.set($any($event.target).value)"
-                [attr.aria-invalid]="periodInvalid()"
-              />
-            </app-hse-field>
-            <app-hse-field labelKey="hse.common.department" inputId="sja-department">
-              <app-hse-directory-select
-                inputId="sja-department"
-                kind="department"
-                [value]="departmentId()"
-                (valueChange)="departmentId.set($event)"
+                (valueChange)="workEnd.set($event ?? '')"
+                [invalid]="periodInvalid()"
               />
             </app-hse-field>
           </app-form-section>

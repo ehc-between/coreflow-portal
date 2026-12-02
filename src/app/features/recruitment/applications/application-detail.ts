@@ -70,6 +70,7 @@ import { ApplicationChecks } from './application-checks';
 import { ApplicationInterviews } from './application-interviews';
 import { ApplicationScorecards } from './application-scorecards';
 import { ApplicationScreening } from './application-screening';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 const TABS: readonly RecordTab[] = [
   'details',
@@ -97,6 +98,7 @@ type Pending = ApplicationAction | 'delete' | null;
 @Component({
   selector: 'app-application-detail',
   imports: [
+    DateInput,
     RouterLink,
     TranslocoPipe,
     WhyItMatters,
@@ -475,12 +477,10 @@ type Pending = ApplicationAction | 'delete' | null;
           <label class="text-ui font-semibold text-fg-muted" for="offer-start">{{
             'recruitment.fields.startDate' | transloco
           }}</label>
-          <input
-            id="offer-start"
-            type="date"
-            class="h-10 rounded-tile border border-border bg-bg px-3 text-body text-fg outline-none focus:border-accent"
+          <app-date-input
+            inputId="offer-start"
             [value]="offerStart()"
-            (input)="offerStart.set($any($event.target).value)"
+            (valueChange)="offerStart.set($event ?? '')"
           />
           <label class="text-ui font-semibold text-fg-muted" for="offer-note">{{
             'recruitment.fields.offerNote' | transloco

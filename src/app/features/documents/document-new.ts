@@ -24,6 +24,7 @@ import {
 } from '../../core/documents/document.models';
 import { documentErrorKey } from '../../core/documents/document-errors';
 import { DocumentsApi } from '../../core/documents/documents-api';
+import { HasUnsavedChanges } from '../../core/forms/unsaved-changes.guard';
 import { LanguageService } from '../../core/i18n/language.service';
 import { CreateFlowService } from '../../core/kit/create-flow.service';
 import { NotificationService } from '../../core/notifications/notification.service';
@@ -385,7 +386,7 @@ export function parseRelatedParam(value: string | null): RelatedRecordInput | nu
     </div>
   `,
 })
-export class DocumentNew {
+export class DocumentNew implements HasUnsavedChanges {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(DocumentsApi);
   private readonly auth = inject(AuthService);
@@ -434,6 +435,20 @@ export class DocumentNew {
 
   /** Current editor HTML, streamed from the embedded editor. */
   protected readonly content = signal('');
+  /** Set once the document is created, so leaving for it is never questioned. */
+  private saved = false;
+
+  /** For the unsaved-changes guard: typed fields or body text not yet created. */
+  hasUnsavedChanges(): boolean {
+    if (this.saved) {
+      return false;
+    }
+    const text = this.content()
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .trim();
+    return this.form.dirty || text.length > 0;
+  }
 
   /** Kobling: requirement refs (clause picker) and records to link. */
   protected readonly requirementControl = new FormControl<string[]>([], { nonNullable: true });
@@ -708,6 +723,7 @@ export class DocumentNew {
   /** Saved: finish a create-from-here flow (links back to its source), then open it. */
   private created(document: DocumentDetail, next: readonly unknown[]): void {
     this.saving.set(false);
+    this.saved = true;
     this.notifications.success('documents.createdToast');
     if (this.flow()) {
       this.flows.complete(document.id, 'document').subscribe();

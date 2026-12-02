@@ -9,6 +9,20 @@ export interface AppNotification {
   readonly message: string;
   /** Optional interpolation params for the i18n key. */
   readonly params?: Record<string, unknown>;
+  /** Optional next step shown as a link in the toast ("Åpne oppgaven"). */
+  readonly action?: NotificationAction;
+}
+
+/**
+ * A toast's next step: a router link with an i18n label. Use it when the thing the
+ * user just made or finished is not on screen (e.g. a task created into another tab)
+ * or when there is an obvious next item ("Neste å bekrefte").
+ */
+export interface NotificationAction {
+  /** i18n key of the link text. */
+  readonly label: string;
+  /** Router URL (may carry a query string), e.g. `/tasks/<id>` or `/my-work?tab=review`. */
+  readonly link: string;
 }
 
 /**
@@ -24,20 +38,20 @@ export class NotificationService {
 
   private nextId = 1;
 
-  success(message: string, params?: Record<string, unknown>): void {
-    this.push('success', message, params);
+  success(message: string, params?: Record<string, unknown>, action?: NotificationAction): void {
+    this.push('success', message, params, action);
   }
 
-  info(message: string, params?: Record<string, unknown>): void {
-    this.push('info', message, params);
+  info(message: string, params?: Record<string, unknown>, action?: NotificationAction): void {
+    this.push('info', message, params, action);
   }
 
-  warning(message: string, params?: Record<string, unknown>): void {
-    this.push('warning', message, params);
+  warning(message: string, params?: Record<string, unknown>, action?: NotificationAction): void {
+    this.push('warning', message, params, action);
   }
 
-  error(message: string, params?: Record<string, unknown>): void {
-    this.push('error', message, params);
+  error(message: string, params?: Record<string, unknown>, action?: NotificationAction): void {
+    this.push('error', message, params, action);
   }
 
   dismiss(id: number): void {
@@ -48,8 +62,19 @@ export class NotificationService {
     this._notifications.set([]);
   }
 
-  private push(level: NotificationLevel, message: string, params?: Record<string, unknown>): void {
-    const notification: AppNotification = { id: this.nextId++, level, message, params };
+  private push(
+    level: NotificationLevel,
+    message: string,
+    params?: Record<string, unknown>,
+    action?: NotificationAction,
+  ): void {
+    const notification: AppNotification = {
+      id: this.nextId++,
+      level,
+      message,
+      params,
+      ...(action ? { action } : {}),
+    };
     this._notifications.update((list) => [...list, notification]);
   }
 }

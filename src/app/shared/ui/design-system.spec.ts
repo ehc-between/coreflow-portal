@@ -510,4 +510,20 @@ describe('Notifications', () => {
       clock.mockRestore();
     }
   });
+
+  it('shows a next-step link that keeps its query and closes the toast', async () => {
+    configure([Notifications]);
+    const fixture = TestBed.createComponent(Notifications);
+    const service = TestBed.inject(NotificationService);
+    service.success('common.save', undefined, { label: 'common.edit', link: '/my-work?tab=x' });
+    await fixture.whenStable();
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      '[data-testid="toast-action"]',
+    )!;
+    expect(link.getAttribute('href')).toBe('/my-work?tab=x');
+    // A middle click: the router leaves it to the browser, the toast still closes.
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.dispatchEvent(new MouseEvent('click', { button: 1, bubbles: true, cancelable: true }));
+    expect(service.notifications().length).toBe(0);
+  });
 });

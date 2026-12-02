@@ -34,6 +34,7 @@ import { SavedView } from '../../shared/kit/saved-views.service';
 import { CoverageChip } from '../../shared/requirement-links/coverage-chip';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Button } from '../../shared/ui/button/button';
+import { DateInput } from '../../shared/ui/date-input/date-input';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { ErrorState } from '../../shared/ui/error-state/error-state';
 import { HelpStrip } from '../../shared/ui/help-strip/help-strip';
@@ -219,6 +220,7 @@ export function filtersFromParams(params: {
     CoverageChip,
     Badge,
     Button,
+    DateInput,
     EmptyState,
     ErrorState,
     HelpStrip,
@@ -414,24 +416,20 @@ export function filtersFromParams(params: {
             <label for="dev-filter-due-from" class="text-meta font-semibold text-fg-muted">{{
               'deviations.filters.dueFrom' | transloco
             }}</label>
-            <input
-              id="dev-filter-due-from"
-              type="date"
+            <app-date-input
+              inputId="dev-filter-due-from"
               [value]="filters()['due_after'] ?? ''"
-              (change)="setFilter('due_after', $any($event.target).value)"
-              class="h-10 min-w-0 rounded-tile border border-border bg-bg px-2 text-ui text-fg outline-none focus:border-accent"
+              (changed)="setFilter('due_after', $event)"
             />
           </div>
           <div class="flex min-w-0 flex-col gap-1">
             <label for="dev-filter-due-to" class="text-meta font-semibold text-fg-muted">{{
               'deviations.filters.dueTo' | transloco
             }}</label>
-            <input
-              id="dev-filter-due-to"
-              type="date"
+            <app-date-input
+              inputId="dev-filter-due-to"
               [value]="filters()['due_before'] ?? ''"
-              (change)="setFilter('due_before', $any($event.target).value)"
-              class="h-10 min-w-0 rounded-tile border border-border bg-bg px-2 text-ui text-fg outline-none focus:border-accent"
+              (changed)="setFilter('due_before', $event)"
             />
           </div>
         </div>

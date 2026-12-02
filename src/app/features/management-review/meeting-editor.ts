@@ -55,6 +55,7 @@ import {
 import { FormSection } from '../../shared/ui/form-section/form-section';
 import { FormActions } from '../../shared/ui/form-actions/form-actions';
 import { FieldHelp } from '../../shared/guidance/field-help';
+import { DateTimeInput } from '../../shared/ui/datetime-input/datetime-input';
 
 export interface MeetingFormValue {
   readonly title: string;
@@ -177,6 +178,7 @@ let nextId = 0;
 @Component({
   selector: 'app-mr-meeting-editor',
   imports: [
+    DateTimeInput,
     TranslocoPipe,
     WhyItMatters,
     EntityChip,
@@ -277,11 +279,10 @@ let nextId = 0;
               [label]="'managementReview.fields.scheduledAt' | transloco"
               [inputId]="fid('when')"
             >
-              <input
-                [id]="fid('when')"
-                type="datetime-local"
+              <app-datetime-input
+                [inputId]="fid('when')"
                 [value]="form().scheduled_at"
-                (input)="set('scheduled_at', $any($event.target).value)"
+                (valueChange)="set('scheduled_at', $event ?? '')"
               />
             </app-form-field>
             <app-form-field

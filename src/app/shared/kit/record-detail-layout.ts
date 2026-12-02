@@ -644,6 +644,12 @@ export class RecordDetailLayout {
    * the header's "Spør KI" menu (`[ask]`), and on phones lead, card, then tabs.
    */
   readonly anatomy = input(false);
+  /**
+   * Show the built-in "Diskuter" and "Spør KI" as icon buttons from the start (they keep
+   * their aria-label). For record pages whose header already carries a workflow primary
+   * and a secondary action, so the row reads primary + ≤ 2 text actions + Mer.
+   */
+  readonly compactTools = input(false);
   /** Offer "Lag ny fra denne" in "Mer ⋯" (P4). */
   readonly createFlows = input(true);
   /** Offer "Følg" in "Mer ⋯" (U29; hidden by itself for types that can't be followed). */
@@ -817,6 +823,10 @@ export class RecordDetailLayout {
         return items.some((el) => el.getBoundingClientRect().top > top + 8);
       };
       const check = () => {
+        if (this.compactTools()) {
+          row.setAttribute('data-crowded', '');
+          return;
+        }
         const width = frame.clientWidth;
         if (crowdedAt && width > crowdedAt + 120) {
           crowdedAt = 0;

@@ -183,4 +183,87 @@ describe('AskPanel (P2)', () => {
     // Copy is still offered.
     expect(el.querySelector('button[aria-label="Kopier svaret"]')).not.toBeNull();
   });
+  it('shows the draft review step as "Fullfører utkastet"', async () => {
+    const { fixture, service, el } = await setup();
+    service.send('Lag en beredskapsplan');
+    emit({
+      type: 'status',
+      text: 'Completing the draft…',
+      key: 'ai.status.draft_review',
+      category: 'drafting',
+      params: {},
+    });
+    await fixture.whenStable();
+    expect(el.textContent).toContain(askNb.status.keys.draft_review);
+  });
+
+  it('offers quick replies under the chat interview and sends "draft anyway"', async () => {
+    const { fixture, service, el } = await setup();
+    service.send('Lag en beredskapsplan');
+    emit({
+      type: 'status',
+      text: 'Drafting…',
+      key: 'ai.status.draft_document',
+      category: 'drafting',
+    });
+    emit({
+      type: 'delta',
+      text: [
+        'Før jeg skriver trenger jeg:',
+        '',
+        '1. **Hvem leder ved en krise?** Forslag: Kari',
+        '2. **Hvor er møteplassen?**',
+      ].join('\n'),
+    });
+    emit({ type: 'done' });
+    await fixture.whenStable();
+
+    expect(el.querySelectorAll('.cf-prose ol li').length).toBe(2);
+    const quick = el.querySelector('[data-testid="ask-quick-replies"]');
+    expect(quick).not.toBeNull();
+    const anyway = [...quick!.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes(askNb.quickReply.draftAnyway),
+    )!;
+    anyway.click();
+    await fixture.whenStable();
+    expect(service.thread().at(-2)?.text).toBe(askNb.quickReply.draftAnyway);
+    expect(el.querySelector('[data-testid="ask-quick-replies"]')).toBeNull();
+  });
+
+  it('no quick replies for ordinary questions', async () => {
+    const { fixture, service, el } = await setup();
+    service.send('Hva mangler?');
+    emit({ type: 'delta', text: '1. Har dere en policy?' });
+    emit({ type: 'done' });
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="ask-quick-replies"]')).toBeNull();
+  });
+
+  it('a drafted document opens straight in review', async () => {
+    const { fixture, service, el } = await setup();
+    service.send('Lag en beredskapsplan');
+    emit({ type: 'delta', text: 'Her er utkastet.' });
+    emit({ type: 'proposal', proposal_id: 'prop-1', title: 'Beredskapsplan' });
+    emit({ type: 'done' });
+    await fixture.whenStable();
+    const card = el.querySelector('[data-testid="ask-proposal"]')!;
+    expect(card.textContent).toContain('Beredskapsplan');
+    const open = el.querySelector('[data-testid="ask-proposal-open"]') as HTMLAnchorElement;
+    expect(open.getAttribute('href')).toBe('/review/prop-1');
+    expect(open.textContent).toContain(nb.ask.proposal.open);
+  });
+
+  it('continues a document interview from the form in a fresh chat', async () => {
+    const { fixture, service, el } = await setup();
+    service.send('Noe annet');
+    emit({ type: 'delta', text: 'Svar' });
+    emit({ type: 'done' });
+    service.hide();
+    service.continueInChat('Jeg vil lage et komplett utkast til «Beredskapsplan».');
+    await fixture.whenStable();
+    expect(service.open()).toBe(true);
+    expect(service.thread().length).toBe(2);
+    expect(service.thread()[0].text).toBe('Jeg vil lage et komplett utkast til «Beredskapsplan».');
+    expect(el.textContent).toContain('Beredskapsplan');
+  });
 });

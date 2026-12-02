@@ -18,6 +18,7 @@ import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { Button, ButtonSize, ButtonVariant } from '../ui/button/button';
 import { Icon } from '../ui/icon/icon';
 import { MissingFactsHint } from './missing-facts-hint';
+import { formatElapsed } from './ai-progress';
 
 /**
  * A module AI button (draft, suggest, summarise, explain), backed by an assist
@@ -59,6 +60,11 @@ import { MissingFactsHint } from './missing-facts-hint';
             {{ label() }}
           }
         </app-button>
+        @if (running() && elapsed() >= slowAfter) {
+          <span class="text-[12px] text-fg-subtle" role="status" data-testid="ai-assist-slow">{{
+            slowLabel()
+          }}</span>
+        }
         @if (error()) {
           <span class="text-[12px] text-fail" role="alert">{{ failedLabel() }}</span>
         }
@@ -113,11 +119,23 @@ export class AiAssistButton {
   );
   protected readonly failedLabel = computed(() => this.language.translate('search.assist.failed'));
 
+  /** Seconds after which a running assist explains that it is still working. */
+  protected readonly slowAfter = 8;
+  /** Seconds since the current run started (drafts can take a minute or two). */
+  protected readonly elapsed = signal(0);
+  protected readonly slowLabel = computed(() =>
+    this.language.translate('search.assist.slow', { time: formatElapsed(this.elapsed()) }),
+  );
+
   private stream: SseStream | null = null;
+  private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
     loadSearchScope();
-    inject(DestroyRef).onDestroy(() => this.stream?.cancel());
+    inject(DestroyRef).onDestroy(() => {
+      this.stream?.cancel();
+      this.stopTimer();
+    });
   }
 
   /** Start a run from outside (e.g. a "Spør KI" menu item); no-op while one runs. */
@@ -132,6 +150,7 @@ export class AiAssistButton {
       this.stream?.cancel();
       this.stream = null;
       this.running.set(false);
+      this.stopTimer();
       return;
     }
     this.start();
@@ -153,6 +172,7 @@ export class AiAssistButton {
     this.error.set(false);
     this.missingFacts.set([]);
     this.running.set(true);
+    this.startTimer();
     this.stream = this.api.run(orgId, this.assist(), body, (event) => {
       switch (event.type) {
         case 'delta':
@@ -191,5 +211,23 @@ export class AiAssistButton {
   private finish(): void {
     this.running.set(false);
     this.stream = null;
+    this.stopTimer();
+  }
+
+  private startTimer(): void {
+    this.stopTimer();
+    this.elapsed.set(0);
+    const startedAt = Date.now();
+    this.timer = setInterval(
+      () => this.elapsed.set(Math.floor((Date.now() - startedAt) / 1000)),
+      1000,
+    );
+  }
+
+  private stopTimer(): void {
+    if (this.timer !== null) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
   }
 }

@@ -65,6 +65,7 @@ import {
 } from '../management-review-display';
 import { RecordPicker } from './record-picker';
 import { UserSelect } from './user-select';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 /** An agenda row while the agenda is being edited (numbers as input strings). */
 export interface AgendaDraft {
@@ -169,6 +170,7 @@ const SMALL_SELECT =
 @Component({
   selector: 'app-mr-meeting-workspace',
   imports: [
+    DateInput,
     RouterLink,
     TranslocoPipe,
     LocalDatePipe,
@@ -848,11 +850,10 @@ const SMALL_SELECT =
               [label]="'managementReview.decisions.due' | transloco"
               [inputId]="fid('dec-due')"
             >
-              <input
-                [id]="fid('dec-due')"
-                type="date"
+              <app-date-input
+                [inputId]="fid('dec-due')"
                 [value]="d.due"
-                (input)="setDecision('due', $any($event.target).value)"
+                (valueChange)="setDecision('due', $event ?? '')"
               />
             </app-form-field>
           </div>

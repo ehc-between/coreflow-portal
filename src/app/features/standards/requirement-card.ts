@@ -59,6 +59,7 @@ import { Icon } from '../../shared/ui/icon/icon';
 import { LocalDatePipe } from '../../shared/locale/locale-pipes';
 import { PersonSelect } from '../risk/shared/person-select';
 import { EvidencePick, EvidencePicker, PickerType, moduleName } from './evidence-picker';
+import { DateInput } from '../../shared/ui/date-input/date-input';
 
 /** Status choices for the manual override ('' = automatic, from the evidence). */
 const OVERRIDE_OPTIONS: readonly ('' | CoverageOverride)[] = [
@@ -111,6 +112,7 @@ export function evidenceByModule(evidence: RequirementEvidence | null): ModuleEv
 @Component({
   selector: 'app-requirement-card',
   imports: [
+    DateInput,
     NgTemplateOutlet,
     FormsModule,
     TranslocoPipe,
@@ -711,11 +713,10 @@ export function evidenceByModule(evidence: RequirementEvidence | null): ModuleEv
                     [label]="'standards.owner.dueDate' | transloco"
                     [inputId]="anchorId() + '-due'"
                   >
-                    <input
-                      type="date"
-                      [id]="anchorId() + '-due'"
-                      [ngModel]="formDue()"
-                      (ngModelChange)="formDue.set($event ?? '')"
+                    <app-date-input
+                      [inputId]="anchorId() + '-due'"
+                      [value]="formDue()"
+                      (valueChange)="formDue.set($event ?? '')"
                     />
                   </app-form-field>
                 </div>

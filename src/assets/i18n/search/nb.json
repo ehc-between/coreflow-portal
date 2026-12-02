@@ -78,7 +78,8 @@
   "assist": {
     "defaultLabel": "Foreslå",
     "running": "Jobber … (klikk for å stoppe)",
-    "failed": "Det fungerte ikke. Prøv igjen."
+    "failed": "Det fungerte ikke. Prøv igjen.",
+    "slow": "Arbeider fortsatt ({{time}}). Dette kan ta et par minutter."
   },
   "timeline": {
     "aiAction": {

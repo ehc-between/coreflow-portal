@@ -175,8 +175,16 @@ export function seededDraft(
               />
             }
             <app-form-section
-              [title]="'context.form.sections.main' | transloco"
-              [description]="'context.form.sections.mainHint' | transloco"
+              [title]="
+                (kind() === 'party' ? 'context.form.sections.party' : 'context.form.sections.main')
+                  | transloco
+              "
+              [description]="
+                (kind() === 'party'
+                  ? 'context.form.sections.partyHint'
+                  : 'context.form.sections.mainHint'
+                ) | transloco
+              "
               [columns]="1"
             >
               <app-context-form-row
@@ -205,9 +213,61 @@ export function seededDraft(
                 [page]="page()"
                 [submitted]="submitted()"
                 [existingDocuments]="existingDocuments()"
+                [part]="kind() === 'party' ? 'basics' : 'all'"
                 (draftChange)="draft.set($event)"
               />
             </app-form-section>
+
+            @if (kind() === 'party') {
+              <app-form-section
+                [title]="'context.form.sections.partyNeeds' | transloco"
+                [description]="'context.form.sections.partyNeedsHint' | transloco"
+                [columns]="1"
+              >
+                <app-context-kind-fields
+                  kind="party"
+                  part="needs"
+                  [draft]="draft()"
+                  [editing]="editing()"
+                  [page]="page()"
+                  [submitted]="submitted()"
+                  [existingDocuments]="existingDocuments()"
+                  (draftChange)="draft.set($event)"
+                />
+              </app-form-section>
+              <app-form-section
+                [title]="'context.form.sections.partyPriority' | transloco"
+                [description]="'context.form.sections.partyPriorityHint' | transloco"
+                [columns]="1"
+              >
+                <app-context-kind-fields
+                  kind="party"
+                  part="priority"
+                  [draft]="draft()"
+                  [editing]="editing()"
+                  [page]="page()"
+                  [submitted]="submitted()"
+                  [existingDocuments]="existingDocuments()"
+                  (draftChange)="draft.set($event)"
+                />
+              </app-form-section>
+              <app-form-section
+                [title]="'context.form.sections.partyFollowUp' | transloco"
+                [description]="'context.form.sections.partyFollowUpHint' | transloco"
+                [columns]="1"
+              >
+                <app-context-kind-fields
+                  kind="party"
+                  part="followUp"
+                  [draft]="draft()"
+                  [editing]="editing()"
+                  [page]="page()"
+                  [submitted]="submitted()"
+                  [existingDocuments]="existingDocuments()"
+                  (draftChange)="draft.set($event)"
+                />
+              </app-form-section>
+            }
 
             <app-form-section
               [title]="'context.form.ownershipTitle' | transloco"

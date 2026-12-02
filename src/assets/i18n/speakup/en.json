@@ -68,7 +68,8 @@
       "toOverview": "To the overview",
       "again": "Report something else",
       "attached": "The picture is attached to the case.",
-      "attachFailed": "The picture was not attached. You can attach it from the case."
+      "attachFailed": "The picture was not attached. You can attach it from the case.",
+      "followMine": "Follow your cases →"
     }
   },
   "types": {

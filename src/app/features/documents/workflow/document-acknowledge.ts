@@ -108,7 +108,11 @@ export class DocumentAcknowledge {
       next: (response) => {
         this.saving.set(false);
         this.confirmOpen.set(false);
-        this.notifications.success('documents.ack.savedToast');
+        // Next step: the rest of the user's "Les og bekreft" queue.
+        this.notifications.success('documents.ack.savedToast', undefined, {
+          label: 'documents.ack.nextToRead',
+          link: '/my-work?tab=acknowledge',
+        });
         this.changed.emit(withAcknowledgement(this.document(), response));
       },
       error: (error: unknown) => {

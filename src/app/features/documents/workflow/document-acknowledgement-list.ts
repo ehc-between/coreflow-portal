@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -324,14 +325,31 @@ export class DocumentAcknowledgementList {
     return r ? ackRows(r, r.acknowledged.filter(this.matches)) : [];
   });
 
+  /**
+   * What the report depends on: the org, the document, its approved revision and my own
+   * confirmation. A string, so a document object that is re-emitted unchanged (the
+   * detail page refreshes it often) does not fetch the report again.
+   */
+  private readonly reportKey = computed(() => {
+    const orgId = this.selectedOrg.currentOrgId();
+    const doc = this.document();
+    if (!orgId || !this.showReport()) {
+      return null;
+    }
+    return [
+      orgId,
+      doc.id,
+      doc.current_revision?.id ?? '',
+      doc.acknowledgement?.acknowledged_at ?? '',
+    ].join('|');
+  });
+
   constructor() {
     effect(() => {
-      const orgId = this.selectedOrg.currentOrgId();
-      const doc = this.document();
-      // Re-fetch when the document, its approved revision or my own confirmation changes.
-      const version = `${doc.current_revision?.id}:${doc.acknowledgement?.acknowledged_at}`;
-      if (orgId && version && this.showReport()) {
-        this.load(orgId, doc.id);
+      const key = this.reportKey();
+      if (key) {
+        const [orgId, documentId] = key.split('|');
+        untracked(() => this.load(orgId, documentId));
       }
     });
   }

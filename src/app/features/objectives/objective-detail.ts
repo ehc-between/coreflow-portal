@@ -338,6 +338,7 @@ export function objectiveMissing(
           @let line = statusLine();
           <app-record-detail-layout
             [anatomy]="true"
+            [compactTools]="true"
             entityType="objective"
             [entityId]="o.id"
             [title]="o.title"

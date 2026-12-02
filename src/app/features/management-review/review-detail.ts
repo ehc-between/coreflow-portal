@@ -465,6 +465,7 @@ export function meetingChip(m: MeetingDetail): EntityChipRef {
         @if (review(); as r) {
           <app-record-detail-layout
             [anatomy]="true"
+            [compactTools]="true"
             entityType="management_review"
             [entityId]="r.id"
             [title]="r.title"

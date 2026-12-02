@@ -100,7 +100,7 @@ type State = 'loading' | 'error' | 'ready';
           <app-error-state (retry)="reload()" />
         }
         @default {
-          <div class="mb-[22px]">
+          <div class="mb-6">
             @if (readable()) {
               <app-hub-tiles [tiles]="tiles()" />
             }

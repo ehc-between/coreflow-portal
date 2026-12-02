@@ -58,6 +58,7 @@ import { FormSection } from '../../shared/ui/form-section/form-section';
 import { FormActions } from '../../shared/ui/form-actions/form-actions';
 import { DateInput } from '../../shared/ui/date-input/date-input';
 import { FieldHelp } from '../../shared/guidance/field-help';
+import { DateTimeInput } from '../../shared/ui/datetime-input/datetime-input';
 
 /** The standard agenda of a management review (ISO 9.3.2), as i18n keys. */
 export const STANDARD_AGENDA = [
@@ -180,6 +181,7 @@ let nextId = 0;
 @Component({
   selector: 'app-mr-review-editor',
   imports: [
+    DateTimeInput,
     TranslocoPipe,
     AskAbout,
     WhyItMatters,
@@ -355,11 +357,10 @@ let nextId = 0;
                 [label]="'managementReview.fields.scheduledAt' | transloco"
                 [inputId]="fid('when')"
               >
-                <input
-                  [id]="fid('when')"
-                  type="datetime-local"
+                <app-datetime-input
+                  [inputId]="fid('when')"
                   [value]="form().scheduled_at"
-                  (input)="set('scheduled_at', $any($event.target).value)"
+                  (valueChange)="set('scheduled_at', $event ?? '')"
                 />
               </app-form-field>
               <app-form-field

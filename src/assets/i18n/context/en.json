@@ -701,7 +701,15 @@
     },
     "sections": {
       "main": "Details",
-      "mainHint": "What this record says. Fields marked * are required."
+      "mainHint": "What this record says. Fields marked * are required.",
+      "party": "Interested party",
+      "partyHint": "Who they are and what kind of party they are.",
+      "partyNeeds": "Needs and expectations",
+      "partyNeedsHint": "What the party needs and expects from you, and what is binding.",
+      "partyPriority": "Influence and priority",
+      "partyPriorityHint": "How much the party affects you and cares about what you do.",
+      "partyFollowUp": "Follow-up",
+      "partyFollowUpHint": "How you meet their needs and keep an eye on them."
     }
   },
   "communicate": {

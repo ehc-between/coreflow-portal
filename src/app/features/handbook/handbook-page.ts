@@ -20,6 +20,7 @@ import { TasksApi } from '../../core/tasks/tasks-api';
 import { WorkItem } from '../../core/tasks/task.models';
 import { ReqPills } from '../../shared/requirement-links/req-pills';
 import { StarterSetup } from '../../shared/starter-setup/starter-setup';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { ErrorState } from '../../shared/ui/error-state/error-state';
 import { LoadingState } from '../../shared/ui/loading-state/loading-state';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
@@ -66,6 +67,7 @@ const TEXT_LINK = 'text-ui font-semibold text-accent hover:underline';
     NgTemplateOutlet,
     RouterLink,
     TranslocoPipe,
+    EmptyState,
     ErrorState,
     HandbookArrow,
     HandbookProcessBox,
@@ -76,7 +78,7 @@ const TEXT_LINK = 'text-ui font-semibold text-accent hover:underline';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto max-w-[1240px] px-4 py-7 sm:px-6">
+    <div class="mx-auto max-w-[1180px] px-4 pt-6 pb-12 sm:px-8 sm:pt-7">
       <app-page-header titleKey="handbook.title" descriptionKey="handbook.intro">
         @if (canWrite()) {
           <button
@@ -287,15 +289,11 @@ const TEXT_LINK = 'text-ui font-semibold text-accent hover:underline';
           } @else if (documents() === null) {
             <app-loading-state [rows]="5" />
           } @else if (groups().length === 0) {
-            <p
-              class="rounded-card border border-border bg-surface p-6 text-center text-body text-fg-muted"
-            >
-              {{ 'handbook.procedures.empty' | transloco }}
-            </p>
+            <app-empty-state titleKey="handbook.procedures.empty" />
           } @else {
             <div class="grid gap-4" data-testid="handbook-procedures">
               @for (g of groups(); track g.process?.id ?? 'none') {
-                <section class="rounded-card border border-border bg-surface p-4">
+                <section class="rounded-card border border-border bg-surface p-5">
                   <div class="mb-1 flex flex-wrap items-baseline justify-between gap-3">
                     <h2 class="font-display text-card font-bold text-fg">
                       @if (g.process; as p) {
@@ -340,17 +338,14 @@ const TEXT_LINK = 'text-ui font-semibold text-accent hover:underline';
           @if (waiting() === null) {
             <app-loading-state [rows]="3" />
           } @else if (waiting()!.length === 0) {
-            <p
-              class="rounded-card border border-border bg-surface p-6 text-center text-body text-fg-muted"
-            >
-              {{ 'handbook.waiting.empty' | transloco }}
-            </p>
+            <app-empty-state kind="cleared" titleKey="handbook.waiting.empty" />
           } @else {
-            <ul class="grid gap-2" data-testid="handbook-waiting">
+            <ul
+              class="divide-y divide-border rounded-card border border-border bg-surface"
+              data-testid="handbook-waiting"
+            >
               @for (w of waiting(); track w.id) {
-                <li
-                  class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[10px] border border-border bg-surface px-4 py-3"
-                >
+                <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3">
                   <span class="min-w-0">
                     <b class="block font-semibold [overflow-wrap:anywhere] text-fg">{{
                       w.title

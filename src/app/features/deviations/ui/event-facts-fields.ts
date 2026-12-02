@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AskAbout } from '../../../shared/ask/ask-about';
+import { DateTimeInput } from '../../../shared/ui/datetime-input/datetime-input';
 import { eventTimesErrorKey, nowLocal } from '../deviation-display';
 import { DeviationFormRow } from './form-row';
 
@@ -13,7 +14,7 @@ import { DeviationFormRow } from './form-row';
  */
 @Component({
   selector: 'app-deviation-event-facts',
-  imports: [TranslocoPipe, AskAbout, DeviationFormRow],
+  imports: [TranslocoPipe, AskAbout, DateTimeInput, DeviationFormRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   template: `
@@ -23,12 +24,11 @@ import { DeviationFormRow } from './form-row';
       [page]="page()"
       help="occurred_at"
     >
-      <input
-        [id]="idPrefix() + '-occurred'"
-        type="datetime-local"
+      <app-datetime-input
+        [inputId]="idPrefix() + '-occurred'"
         [max]="max"
         [value]="occurred()"
-        (change)="occurred.set($any($event.target).value)"
+        (valueChange)="occurred.set($event ?? '')"
       />
     </app-deviation-form-row>
     <app-deviation-form-row
@@ -38,12 +38,11 @@ import { DeviationFormRow } from './form-row';
       help="detected_at"
       hintKey="deviations.facts.detectedHint"
     >
-      <input
-        [id]="idPrefix() + '-detected'"
-        type="datetime-local"
+      <app-datetime-input
+        [inputId]="idPrefix() + '-detected'"
         [max]="max"
         [value]="detected()"
-        (change)="detected.set($any($event.target).value)"
+        (valueChange)="detected.set($event ?? '')"
       />
     </app-deviation-form-row>
     @if (timeError(); as key) {

@@ -18,6 +18,7 @@ import {
   Reply,
   ReplyChannel,
 } from '../data/feedback.models';
+import { DateInput } from '../../../shared/ui/date-input/date-input';
 
 /** The reply channel that matches how the feedback came in (phone in, phone back). */
 export function defaultReplyChannel(channel: FeedbackChannel): ReplyChannel {
@@ -42,7 +43,16 @@ let nextId = 0;
  */
 @Component({
   selector: 'app-feedback-replies',
-  imports: [TranslocoPipe, LocalDayPipe, AiAssistButton, Button, ConfirmDialog, FormField, Icon],
+  imports: [
+    DateInput,
+    TranslocoPipe,
+    LocalDayPipe,
+    AiAssistButton,
+    Button,
+    ConfirmDialog,
+    FormField,
+    Icon,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section [attr.aria-labelledby]="headingId" data-testid="feedback-replies">
@@ -110,13 +120,12 @@ let nextId = 0;
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <app-form-field [label]="'feedback.replies.sentOn' | transloco" [inputId]="dateId">
-              <input
-                [id]="dateId"
-                type="date"
+              <app-date-input
+                [inputId]="dateId"
                 [max]="today"
                 [value]="sentOn()"
-                (change)="sentOn.set($any($event.target).value)"
-                [attr.aria-invalid]="futureDate() || null"
+                (valueChange)="sentOn.set($event ?? '')"
+                [invalid]="futureDate()"
               />
             </app-form-field>
             @if (futureDate()) {

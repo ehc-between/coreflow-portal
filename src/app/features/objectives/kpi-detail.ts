@@ -97,6 +97,7 @@ import {
   isMissingRecord,
 } from './objectives-display';
 import { KPIS_CRUMB, OBJECTIVES_ROOT_CRUMB } from './objectives-nav';
+import { DateInput } from '../../shared/ui/date-input/date-input';
 
 const TABS: readonly RecordTab[] = [
   'details',
@@ -260,6 +261,7 @@ export function kpiMissing(
 @Component({
   selector: 'app-kpi-detail',
   imports: [
+    DateInput,
     RouterLink,
     TranslocoPipe,
     LocalDatePipe,
@@ -543,40 +545,42 @@ export function kpiMissing(
                 <app-kpi-chart [series]="series()" />
               </app-card>
 
-              <app-record-details
-                [columns]="3"
-                titleKey="objectives.kpi.definition"
-                [fillLink]="k.can_edit ? editLink() : null"
-              >
-                <app-field-item labelKey="objectives.kpiFields.description" [wide]="true">
-                  @if (k.description) {
-                    <div class="cf-markdown" [innerHTML]="k.description | appMarkdown"></div>
-                  }
-                </app-field-item>
-                <app-field-item
-                  labelKey="objectives.kpiFields.dataSource"
-                  [value]="k.data_source"
-                />
-                <app-field-item
-                  labelKey="objectives.kpiFields.frequency"
-                  [value]="'objectives.frequency.' + k.frequency | transloco"
-                />
-                <app-field-item
-                  labelKey="objectives.kpiFields.baseline"
-                  [value]="valueOrNull(k.baseline_value)"
-                />
-                <app-field-item
-                  labelKey="objectives.kpiFields.startDate"
-                  [value]="k.start_date | localDay"
-                />
-                <app-field-item
-                  labelKey="objectives.fields.managementSystem"
-                  [value]="
-                    k.management_system ? (systemKey(k.management_system) | transloco) : null
-                  "
-                />
-                <app-field-item labelKey="objectives.fields.department" [value]="department()" />
-              </app-record-details>
+              <app-card>
+                <app-record-details
+                  [columns]="3"
+                  titleKey="objectives.kpi.definition"
+                  [fillLink]="k.can_edit ? editLink() : null"
+                >
+                  <app-field-item labelKey="objectives.kpiFields.description" [wide]="true">
+                    @if (k.description) {
+                      <div class="cf-markdown" [innerHTML]="k.description | appMarkdown"></div>
+                    }
+                  </app-field-item>
+                  <app-field-item
+                    labelKey="objectives.kpiFields.dataSource"
+                    [value]="k.data_source"
+                  />
+                  <app-field-item
+                    labelKey="objectives.kpiFields.frequency"
+                    [value]="'objectives.frequency.' + k.frequency | transloco"
+                  />
+                  <app-field-item
+                    labelKey="objectives.kpiFields.baseline"
+                    [value]="valueOrNull(k.baseline_value)"
+                  />
+                  <app-field-item
+                    labelKey="objectives.kpiFields.startDate"
+                    [value]="k.start_date | localDay"
+                  />
+                  <app-field-item
+                    labelKey="objectives.fields.managementSystem"
+                    [value]="
+                      k.management_system ? (systemKey(k.management_system) | transloco) : null
+                    "
+                  />
+                  <app-field-item labelKey="objectives.fields.department" [value]="department()" />
+                </app-record-details>
+              </app-card>
 
               <app-card [padded]="false">
                 <h2 class="px-5 pt-4 pb-2 font-display text-card font-bold text-fg">
@@ -818,25 +822,23 @@ export function kpiMissing(
                         [label]="'objectives.measurement.periodStart' | transloco"
                         inputId="m-period-start"
                       >
-                        <input
-                          id="m-period-start"
-                          type="date"
+                        <app-date-input
+                          inputId="m-period-start"
                           [max]="d.period_end || today"
                           [value]="d.period_start"
-                          (change)="patchDraft({ period_start: $any($event.target).value })"
+                          (valueChange)="patchDraft({ period_start: $event ?? '' })"
                         />
                       </app-form-field>
                       <app-form-field
                         [label]="'objectives.measurement.periodEnd' | transloco"
                         inputId="m-period-end"
                       >
-                        <input
-                          id="m-period-end"
-                          type="date"
-                          required
+                        <app-date-input
+                          inputId="m-period-end"
+                          [required]="true"
                           [max]="today"
                           [value]="d.period_end"
-                          (change)="patchDraft({ period_end: $any($event.target).value })"
+                          (valueChange)="patchDraft({ period_end: $event ?? '' })"
                         />
                       </app-form-field>
                     </div>

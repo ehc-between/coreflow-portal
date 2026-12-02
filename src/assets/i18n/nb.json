@@ -342,7 +342,8 @@
     "sources": "Kilder",
     "proposal": {
       "added": "Utkast lagt til i gjennomgangslisten din",
-      "link": "Gå til gjennomgangslisten"
+      "link": "Gå til gjennomgangslisten",
+      "open": "Åpne utkastet"
     },
     "notConfigured": {
       "title": "Spør CoreFlow er ikke satt opp ennå",
@@ -594,6 +595,7 @@
       "confirmTitle": "Lest og forstått",
       "confirmBody": "Jeg bekrefter at jeg har lest og forstått «{{title}}», Rev {{rev}}.",
       "savedToast": "Takk – bekreftelsen din er registrert.",
+      "nextToRead": "Se hva mer du skal lese",
       "listTitle": "Lest og forstått",
       "progress": "{{done}} av {{total}}",
       "loadError": "Vi kunne ikke hente hvem som har bekreftet.",
@@ -1546,6 +1548,7 @@
   },
   "common": {
     "loading": "Laster …",
+    "unsavedLeave": "Du har endringer som ikke er lagret. Vil du gå fra siden og forkaste dem?",
     "dismiss": "Lukk",
     "cancel": "Avbryt",
     "save": "Lagre",

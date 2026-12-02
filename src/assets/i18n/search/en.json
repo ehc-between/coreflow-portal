@@ -78,7 +78,8 @@
   "assist": {
     "defaultLabel": "Suggest",
     "running": "Working… (click to stop)",
-    "failed": "That didn't work. Please try again."
+    "failed": "That didn't work. Please try again.",
+    "slow": "Still working ({{time}}). This can take a minute or two."
   },
   "timeline": {
     "aiAction": {

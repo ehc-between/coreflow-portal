@@ -83,7 +83,7 @@ export const MIN_EXTRACT_CHARS = 40;
       <app-help-strip scope="contracts" page="form" lesson="notice-and-renewal" />
       <app-flow-banner class="empty:hidden" [flow]="flow()" />
 
-      <div>
+      <div class="flex flex-col gap-3">
         <app-form-suggest
           [suggestKey]="suggestKey"
           labelKey="ask.formSuggest.labels.contract"
@@ -92,47 +92,57 @@ export const MIN_EXTRACT_CHARS = 40;
           [context]="{ from: 'contracts', text: extractText().slice(0, 24000) }"
           [titleOnly]="!!draft().title.trim() && !draft().description.trim()"
           (applied)="applySuggestion($event)"
-        />
-      </div>
-
-      <app-card>
-        <details [open]="extractOpen()" (toggle)="extractOpen.set($any($event.target).open)">
-          <summary
-            class="flex cursor-pointer items-center gap-2 text-body font-semibold text-fg"
+        >
+          <button
+            suggest-actions
+            type="button"
+            class="inline-flex h-8 items-center gap-2 rounded-tile border border-border bg-surface px-3 text-ui font-semibold whitespace-nowrap text-fg hover:border-border-strong hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
             data-testid="extract-toggle"
+            [attr.aria-expanded]="extractOpen()"
+            aria-controls="cf-extract-panel"
+            (click)="extractOpen.set(!extractOpen())"
           >
-            <app-icon name="spark" [size]="15" class="text-accent" />
+            <app-icon name="documents" [size]="14" />
             {{ 'contracts.extract.title' | transloco }}
-          </summary>
-          <div class="mt-3 flex flex-col gap-3">
-            <p class="text-ui text-fg-muted">{{ 'contracts.extract.intro' | transloco }}</p>
-            <app-form-field
-              [label]="'contracts.extract.textLabel' | transloco"
-              inputId="cf-extract-text"
-            >
-              <textarea
-                id="cf-extract-text"
-                rows="8"
-                maxlength="120000"
-                [value]="extractText()"
-                (input)="extractText.set($any($event.target).value)"
-              ></textarea>
-            </app-form-field>
-            <div class="flex flex-wrap items-center gap-2">
-              <app-ai-assist-button
-                assist="contracts.extract"
-                labelKey="contracts.extract.run"
-                [input]="{ text: extractText() }"
-                [disabled]="extractText().trim().length < minChars"
-                (result)="onExtracted($any($event))"
-              />
-              @if (extractText().trim().length > 0 && extractText().trim().length < minChars) {
-                <span class="text-meta text-fg-muted">
-                  {{ 'contracts.extract.tooShort' | transloco }}
-                </span>
-              }
+          </button>
+        </app-form-suggest>
+
+        @if (extractOpen()) {
+          <app-card id="cf-extract-panel">
+            <div class="flex flex-col gap-3">
+              <p class="text-ui text-fg-muted">{{ 'contracts.extract.intro' | transloco }}</p>
+              <app-form-field
+                [label]="'contracts.extract.textLabel' | transloco"
+                inputId="cf-extract-text"
+              >
+                <textarea
+                  id="cf-extract-text"
+                  rows="8"
+                  maxlength="120000"
+                  [value]="extractText()"
+                  (input)="extractText.set($any($event.target).value)"
+                ></textarea>
+              </app-form-field>
+              <div class="flex flex-wrap items-center gap-2">
+                <app-ai-assist-button
+                  assist="contracts.extract"
+                  labelKey="contracts.extract.run"
+                  [input]="{ text: extractText() }"
+                  [disabled]="extractText().trim().length < minChars"
+                  (result)="onExtracted($any($event))"
+                />
+                @if (extractText().trim().length > 0 && extractText().trim().length < minChars) {
+                  <span class="text-meta text-fg-muted">
+                    {{ 'contracts.extract.tooShort' | transloco }}
+                  </span>
+                }
+              </div>
             </div>
-            @if (extraction(); as x) {
+          </app-card>
+        }
+        @if (extraction(); as x) {
+          <app-card>
+            <div class="flex flex-col gap-3">
               <p class="text-ui font-semibold text-pass-ink" role="status">
                 {{ 'contracts.extract.applied' | transloco }}
               </p>
@@ -152,10 +162,10 @@ export const MIN_EXTRACT_CHARS = 40;
                   }}
                 </label>
               }
-            }
-          </div>
-        </details>
-      </app-card>
+            </div>
+          </app-card>
+        }
+      </div>
 
       <div>
         <app-contract-form

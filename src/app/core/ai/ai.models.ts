@@ -163,10 +163,59 @@ export interface AssistRequestBody {
   readonly entity_id?: string;
 }
 
+/**
+ * One question of a `needs_info` interview (`documents.draft` with `ask_first`).
+ * Texts are already in the requested language; `suggestions` come from the
+ * organisation's own data (e.g. people's names); `default` is a sensible answer
+ * to pre-fill (shown as a suggestion); critical questions come first.
+ */
+export interface DraftQuestion {
+  readonly id: string;
+  readonly question: string;
+  readonly why: string;
+  readonly suggestions: readonly string[];
+  readonly default: string | null;
+  readonly critical: boolean;
+}
+
+/**
+ * The draft needs facts the organisation's data does not give: answer the
+ * questions (resend with `answers`), draft anyway (`proceed: true`) or continue
+ * in the chat with `chat_seed` as the first user message.
+ */
+export interface DraftNeedsInfo {
+  readonly status: 'needs_info';
+  /** Blueprint key (`emergency_plan`, `policy`, ...); may be sent back as `document_kind`. */
+  readonly document_kind: string;
+  readonly title: string;
+  readonly questions: readonly DraftQuestion[];
+  readonly chat_seed: string;
+}
+
+/** `documents.draft` assist input (only non-empty values are sent). */
+export interface DocumentDraftInput {
+  readonly title?: string;
+  readonly document_type?: string;
+  readonly requirement_ref?: string;
+  readonly process_description?: string;
+  readonly template_id?: string;
+  readonly instructions?: string;
+  /** Force a blueprint (`emergency_plan`, ...). */
+  readonly document_kind?: string;
+  /** Interview mode: answer `needs_info` instead of a thin draft. */
+  readonly ask_first?: boolean;
+  /** Answers to a previous `needs_info` (`{question id: answer}`); never asks again. */
+  readonly answers?: Readonly<Record<string, string>>;
+  /** Draft now, skip the questions ("Draft anyway"). */
+  readonly proceed?: boolean;
+}
+
 /** A parsed assist stream event (text assists stream `delta`, JSON assists one `result`). */
 export type AssistEvent =
   | { readonly type: 'delta'; readonly text: string }
   | { readonly type: 'result'; readonly data: unknown }
+  /** `documents.draft` with `ask_first`: critical facts are missing (no draft follows). */
+  | ({ readonly type: 'needs_info' } & DraftNeedsInfo)
   /** Profile facts the draft needed but are empty (placeholders were left out). */
   | { readonly type: 'missing_facts'; readonly facts: readonly string[] }
   | { readonly type: 'sources'; readonly sources: readonly AskSource[] }
