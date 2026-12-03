@@ -97,6 +97,18 @@ export class EntityTypesService {
   }
 
   /**
+   * Plain name of a group of connected records of one type ("Tiltak", "Dokumenter",
+   * "Utstyr"): the kit's `kit.connections.groups.<type>` when it has one, else the
+   * type's own label.
+   */
+  groupLabel(entityType: string, labelKey?: string | null): string {
+    return (
+      this.firstTranslated([`kit.connections.groups.${entityType}`]) ??
+      this.label(entityType, labelKey)
+    );
+  }
+
+  /**
    * Display name of a record status: the owning module's `<module>.status.<s>`
    * label when loaded, else the global `common.status.<s>` names, else the kit's,
    * else humanized.

@@ -170,6 +170,7 @@ export const INSPECTION_FIELD_LABELS: Readonly<Record<string, string>> = {
         [anatomy]="true"
         [entityType]="entityType"
         [entityId]="ins.id"
+        [connectionsInBody]="showFindings() ? { inspection_finding: 'inspection-findings' } : {}"
         [title]="ins.title"
         [breadcrumbs]="[
           { labelKey: 'modules.names.inspections', link: '/inspections' },
@@ -386,7 +387,7 @@ export const INSPECTION_FIELD_LABELS: Readonly<Record<string, string>> = {
           }
 
           @if (showFindings()) {
-            <app-card>
+            <app-card id="inspection-findings" class="scroll-mt-20">
               <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-card font-bold text-fg">
                   {{ 'inspections.detail.findings' | transloco: { count: ins.findings.length } }}

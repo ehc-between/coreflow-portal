@@ -99,7 +99,11 @@
     "published": "Published",
     "evaluating": "Evaluating",
     "realised": "Realised",
-    "signed": "Signed"
+    "signed": "Signed",
+    "in_use": "In use",
+    "maintenance": "In maintenance",
+    "disposed": "Disposed of",
+    "quarantined": "Out of use (quarantined)"
   },
   "chip": {
     "open": "Open {{ type }} {{ title }}",
@@ -360,7 +364,7 @@
     "empty": "Not connected to other records yet.",
     "emptyEdit": "Not connected to other records yet. Link the documents, risks or deviations this record depends on.",
     "emptyShort": "No connections yet.",
-    "showAll": "Show all ({{ count }})",
+    "showAll": "Show all connections ({{ count }})",
     "showMap": "Show map",
     "askAbout": "Ask about the connections",
     "askPrompt": "What is this {{ type }} (record type {{ entity_type }}, id {{ entity_id }}) connected to, which requirements does it document, and what is missing? Link every record you mention.",
@@ -394,7 +398,92 @@
       "flowCreatedHint": "Created from this record."
     },
     "count": "Connected to {{ count }} records",
-    "countOne": "Connected to 1 record"
+    "countOne": "Connected to 1 record",
+    "shownAbove": "shown above",
+    "linkedAt": "Linked {{ date }}",
+    "groups": {
+      "deviation_action": "Actions",
+      "deviation": "Deviations",
+      "document": "Documents",
+      "asset": "Assets",
+      "audit_finding": "Audit findings",
+      "audit_plan": "Audits",
+      "audit_programme": "Audit programmes",
+      "risk": "Risks",
+      "risk_treatment": "Risk treatments",
+      "opportunity": "Opportunities",
+      "process": "Processes",
+      "task": "Tasks",
+      "inspection": "Inspections",
+      "inspection_finding": "Inspection findings",
+      "supplier": "Suppliers",
+      "supplier_evaluation": "Supplier evaluations",
+      "contract": "Contracts",
+      "compliance_obligation": "Obligations",
+      "obligation_duty": "Duties",
+      "objective": "Objectives",
+      "kpi": "KPIs",
+      "employee": "People",
+      "competence": "Competences",
+      "course": "Courses",
+      "training_assignment": "Training",
+      "training_record": "Training records",
+      "policy": "Policies",
+      "change_request": "Change requests",
+      "calibration": "Calibrations",
+      "management_review": "Management reviews",
+      "meeting": "Meetings",
+      "project": "Projects",
+      "customer": "Customers",
+      "customer_feedback": "Customer feedback",
+      "sja": "Safe job analyses",
+      "env_aspect": "Environmental aspects",
+      "env_measurement": "Measurements",
+      "soa_entry": "SoA entries",
+      "ai_system": "AI systems",
+      "data_breach": "Data breaches",
+      "ropa_entry": "Processing records",
+      "standard_requirement": "Requirements",
+      "external_document": "External documents",
+      "continuity_plan": "Continuity plans",
+      "bia": "Business impact analyses",
+      "interested_party": "Interested parties",
+      "access_review": "Access reviews"
+    },
+    "relation": {
+      "createdFrom": "Created from",
+      "createdHere": "Created from this",
+      "concerns": "Concerns",
+      "caused_by": {
+        "outgoing": "Caused by",
+        "incoming": "Led to"
+      },
+      "mitigates": {
+        "outgoing": "Mitigates",
+        "incoming": "Mitigates this"
+      },
+      "evidence_for": {
+        "outgoing": "Evidence for",
+        "incoming": "Evidence"
+      },
+      "supersedes": {
+        "outgoing": "Replaces",
+        "incoming": "Replaced by"
+      },
+      "implements": {
+        "outgoing": "Implements",
+        "incoming": "Actions"
+      },
+      "derived_from": {
+        "outgoing": "Created from",
+        "incoming": "Created from this"
+      },
+      "relates_to": {
+        "outgoing": "Related",
+        "incoming": "Related"
+      }
+    },
+    "moreTypes": "+ {{ types }} more types ({{ count }})"
   },
   "map": {
     "title": "Connection map",

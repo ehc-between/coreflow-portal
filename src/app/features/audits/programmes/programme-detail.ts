@@ -187,6 +187,7 @@ export function programmeMissing(
         [anatomy]="true"
         entityType="audit_programme"
         [entityId]="p.id"
+        [connectionsInBody]="{ audit_plan: 'programme-audits' }"
         [title]="p.title"
         [breadcrumbs]="[
           { labelKey: 'modules.names.audits', link: '/audits' },
@@ -313,7 +314,7 @@ export function programmeMissing(
             <app-field-item labelKey="audits.fields.frameworks" [value]="frameworkNames()" />
           </app-record-details>
 
-          <app-card data-testid="programme-audits">
+          <app-card id="programme-audits" class="scroll-mt-20" data-testid="programme-audits">
             <h2 class="mb-3 font-display text-section font-bold text-fg">
               {{ 'audits.programmes.audits' | transloco: { count: p.plans.length } }}
             </h2>

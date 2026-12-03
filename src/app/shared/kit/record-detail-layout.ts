@@ -34,6 +34,7 @@ import { Breadcrumb, PageHeader } from '../ui/page-header/page-header';
 import { Comments } from './comments';
 import { syncFollowUpCard } from './follow-up-visibility';
 import { ConnectionMap } from './connection-map';
+import { ConnectionsInBody } from './connection-groups';
 import { ConnectionsPanel } from './connections-panel';
 import { ConnectionsStore } from './connections-store';
 import { CreateFromHere } from './create-from-here';
@@ -558,7 +559,9 @@ let nextId = 0;
                     [compact]="true"
                     [variant]="anatomy() ? 'section' : 'card'"
                     [lastTypes]="connectionsLast()"
+                    [inBody]="connectionsInBody()"
                     (showAll)="showRelated()"
+                    (revealSection)="showDetails()"
                   />
                 }
               </ng-content>
@@ -625,6 +628,13 @@ export class RecordDetailLayout {
   readonly connectionsPanel = input(true);
   /** Entity types the connections part lists last (children such as measurements). */
   readonly connectionsLast = input<readonly string[]>([]);
+  /**
+   * Entity types this page already lists in its own body, as `entity_type → id of
+   * that section` (e.g. `{ deviation_action: 'deviation-actions' }`). The aside
+   * shows those groups as one line, "Tiltak (2) · vises over", that jumps to the
+   * section instead of repeating the rows. The Related tab still lists everything.
+   */
+  readonly connectionsInBody = input<ConnectionsInBody>({});
   /**
    * Use the detail-page anatomy (docs/ux-guide.md §2.7): `[record-lead]`
    * ("Hovedinformasjon") first, one "Oppfølging" card in the aside (what is
@@ -834,6 +844,13 @@ export class RecordDetailLayout {
         mutate.disconnect();
       });
     });
+  }
+
+  /** "Vises over" in the connections panel: the page body (details tab) holds that section. */
+  protected showDetails(): void {
+    if (this.visibleTabs().includes('details')) {
+      this.select('details');
+    }
   }
 
   /** "Show all" in the connections panel: open the Related tab and bring it into view. */

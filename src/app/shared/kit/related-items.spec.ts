@@ -138,9 +138,11 @@ describe('RelatedItems', () => {
     );
     await render(fixture);
     const headings = [...el.querySelectorAll('[data-testid="related-group"] h3')].map((h) =>
-      h.textContent?.trim(),
+      h.textContent?.replace(/\s+/g, ' ').trim(),
     );
-    expect(headings).toEqual(['Document · 2', 'Risk · 1']);
+    // Same plain headings as the aside; a relation the whole group shares is in the header.
+    expect(headings).toEqual(['Documents (2)', 'Risks (1) · Created from this']);
+    expect(el.querySelectorAll('[data-testid="connection-linked-at"]')).toHaveLength(3);
     expect(el.textContent).toContain('PR-7');
     expect(el.textContent).toContain('Approved');
     expect(el.querySelector('a[href="/documents/doc1"]')).not.toBeNull();

@@ -21,28 +21,31 @@ import { Alert } from '../ui/alert/alert';
 import { Button } from '../ui/button/button';
 import { ConfirmDialog } from '../ui/confirm-dialog/confirm-dialog';
 import { Icon } from '../ui/icon/icon';
+import { ConnectionGroupLabel, groupRelationText } from './connection-group-label';
+import { ConnectionView, connectionViews } from './connection-groups';
 import { ConnectionMap } from './connection-map';
+import { ConnectionRow } from './connection-row';
 import { ConnectionsStore, provideConnectionsStore } from './connections-store';
 import { EntityChip } from './entity-chip';
-import { linkTypeKey, suggestionReasonKey } from './kit-format';
+import { suggestionReasonKey } from './kit-format';
 import { provideKitScope } from './kit-scope';
 import { LinkPicker } from './link-picker';
-import { OriginBadge } from './origin-badge';
 
-/** Connections to one record type ("Risiko · 3"), records before tasks. */
-interface TypeGroup {
-  readonly key: string;
-  readonly label: string;
-  readonly kind: 'record' | 'task';
-  readonly count: number;
-  readonly items: readonly ConnectionItem[];
+/**
+ * A group of connections with its shared relation in words (in the header unless it
+ * only repeats the group name; never repeated on the rows).
+ */
+interface TypeGroup extends ConnectionView {
+  readonly relationText: string | null;
 }
 
 /**
  * Everything this record is connected to (P4 upgrade of the F8 related list):
- * grouped by record type, each connection with its relationship ("Caused by",
- * "Mitigated by", …) and how it came about ("Automatic", "Via field", "Source",
- * "AI suggestion"). Above the list: links the system suggests, to accept or
+ * grouped by record type under the same plain headings as the aside ("Tiltak (2)",
+ * with the relation in the header when the whole group shares it), each
+ * connection a {@link ConnectionRow}: title, code, status, its relationship
+ * ("Caused by", …) when the header does not say it, how it came about
+ * ("Automatic", "Source", "AI suggestion") and when it was linked. Above the list: links the system suggests, to accept or
  * dismiss. Editors link records of any searchable type (picker) and remove the
  * links people made; field relations are changed on the record itself.
  * `linkTypes` limits the list and the picker to some relationships.
@@ -56,9 +59,10 @@ interface TypeGroup {
     ConfirmDialog,
     Icon,
     EntityChip,
-    OriginBadge,
     LinkPicker,
     ConnectionMap,
+    ConnectionRow,
+    ConnectionGroupLabel,
   ],
   providers: [provideConnectionsStore()],
   viewProviders: [provideKitScope()],
@@ -190,52 +194,34 @@ interface TypeGroup {
             <p class="mt-1 text-meta text-fg-muted">{{ 'kit.related.emptyHint' | transloco }}</p>
           </div>
         } @else {
-          <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-5">
             @for (group of groups(); track group.key) {
-              <div data-testid="related-group">
-                <h3
-                  class="mb-1.5 text-micro font-semibold tracking-[0.04em] text-fg-subtle uppercase"
-                >
-                  {{ group.label }} · {{ group.count }}
+              <div data-testid="related-group" [attr.data-entity-type]="group.entityType">
+                <h3 class="mb-1.5 text-ui">
+                  <app-connection-group-label [group]="group" />
                 </h3>
                 <ul class="flex flex-col divide-y divide-border rounded-tile border border-border">
                   @for (item of group.items; track itemKey(item)) {
-                    <li
-                      class="flex items-center justify-between gap-3 px-3 py-2"
-                      data-testid="link"
-                    >
-                      <div class="min-w-0 flex-1">
-                        <app-entity-chip
-                          [ref]="item.other"
-                          [statusText]="true"
-                          [showType]="false"
-                        />
-                        @if (item.link_type !== 'relates_to' || item.origin !== 'user') {
-                          <p
-                            class="mt-0.5 flex flex-wrap items-center gap-1.5 text-micro text-fg-subtle"
+                    <li class="px-3 py-2" data-testid="link">
+                      <app-connection-row
+                        [item]="item"
+                        [detail]="true"
+                        [showRelation]="!group.relationKey"
+                      >
+                        @if (canEdit() && removable(item)) {
+                          <button
+                            type="button"
+                            class="flex flex-none rounded-tile p-1.5 text-fg-subtle hover:bg-surface-2 hover:text-fail disabled:opacity-60"
+                            [attr.aria-label]="
+                              'kit.related.removeNamed' | transloco: { title: item.other.title }
+                            "
+                            [disabled]="removingId() === item.link_id"
+                            (click)="confirmRemove.set(item)"
                           >
-                            @if (item.link_type !== 'relates_to') {
-                              <span data-testid="link-relation">{{
-                                relationKey(item) | transloco
-                              }}</span>
-                            }
-                            <app-origin-badge [item]="item" />
-                          </p>
+                            <app-icon name="trash" [size]="15" />
+                          </button>
                         }
-                      </div>
-                      @if (canEdit() && removable(item)) {
-                        <button
-                          type="button"
-                          class="flex flex-none rounded-tile p-1.5 text-fg-subtle hover:bg-surface-2 hover:text-fail disabled:opacity-60"
-                          [attr.aria-label]="
-                            'kit.related.removeNamed' | transloco: { title: item.other.title }
-                          "
-                          [disabled]="removingId() === item.link_id"
-                          (click)="confirmRemove.set(item)"
-                        >
-                          <app-icon name="trash" [size]="15" />
-                        </button>
-                      }
+                      </app-connection-row>
                     </li>
                   }
                 </ul>
@@ -317,24 +303,18 @@ export class RelatedItems {
     return only && only.length > 0 ? all.filter((s) => only.includes(s.link_type)) : all;
   });
 
-  protected readonly groups = computed<readonly TypeGroup[]>(() => {
-    const only = this.linkTypes();
-    const filtered = !!only && only.length > 0;
-    return this.store
-      .groups()
-      .map((g) => {
-        const items = filtered ? g.items.filter((i) => only.includes(i.link_type)) : g.items;
-        return {
-          key: g.entity_type,
-          label: this.entityTypes.label(g.entity_type, g.label_key),
-          kind: g.kind,
-          // With a filter the server total no longer applies.
-          count: filtered ? items.length : Math.max(g.count, items.length),
-          items,
-        };
-      })
-      .filter((g) => g.items.length > 0);
-  });
+  protected readonly groups = computed<readonly TypeGroup[]>(() =>
+    connectionViews(this.store.groups(), { linkTypes: this.linkTypes() })
+      .filter((g) => g.items.length > 0)
+      .map((g) => ({
+        ...g,
+        relationText: groupRelationText(
+          g,
+          this.entityTypes.groupLabel(g.entityType, g.labelKey),
+          this.language,
+        ),
+      })),
+  );
 
   protected readonly total = computed(() => this.groups().reduce((n, g) => n + g.count, 0));
   protected readonly requirementCount = computed(() => this.store.counts().requirements);
@@ -366,10 +346,6 @@ export class RelatedItems {
 
   protected itemKey(item: ConnectionItem): string {
     return item.link_id ?? `${item.origin}:${item.other.entity_type}:${item.other.entity_id}`;
-  }
-
-  protected relationKey(item: ConnectionItem): string {
-    return linkTypeKey(item.link_type, item.direction);
   }
 
   protected reasonKey(reason: string): string {

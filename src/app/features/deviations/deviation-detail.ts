@@ -274,6 +274,7 @@ interface ClauseChip {
         [compactTools]="true"
         entityType="deviation"
         [entityId]="dev.id"
+        [connectionsInBody]="{ deviation_action: 'dev-actions' }"
         [title]="dev.title"
         [breadcrumbs]="breadcrumbs()"
         [settingsLink]="isAdmin() ? '/settings/modules/deviations' : null"

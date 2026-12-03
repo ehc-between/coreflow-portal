@@ -8,7 +8,7 @@ export type BadgeTone = 'pass' | 'warn' | 'fail' | 'info' | 'accent' | 'neutral'
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span
-      class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-micro font-semibold whitespace-nowrap"
+      class="inline-flex items-center gap-1.5 rounded-full border text-micro font-semibold whitespace-nowrap"
       [class]="classes()"
     >
       <ng-content />
@@ -17,6 +17,8 @@ export type BadgeTone = 'pass' | 'warn' | 'fail' | 'info' | 'accent' | 'neutral'
 })
 export class Badge {
   readonly tone = input<BadgeTone>('neutral');
+  /** `sm`: a tighter chip for one-line rows (connections, compact lists). */
+  readonly size = input<'md' | 'sm'>('md');
 
   private readonly toneClasses: Record<BadgeTone, string> = {
     pass: 'border-transparent bg-pass-soft text-pass-ink',
@@ -27,5 +29,8 @@ export class Badge {
     neutral: 'border-border bg-surface-2 text-fg-muted',
   };
 
-  protected readonly classes = computed(() => this.toneClasses[this.tone()]);
+  protected readonly classes = computed(
+    () =>
+      `${this.toneClasses[this.tone()]} ${this.size() === 'sm' ? 'px-1.5 leading-4' : 'px-2.5 py-0.5'}`,
+  );
 }

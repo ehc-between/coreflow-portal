@@ -231,6 +231,69 @@ describe('ConnectionMap', () => {
   });
 });
 
+/** A deviation with two actions, two documents made from it, its asset and an audit finding. */
+function deviationResponse(): ConnectionsResponse {
+  const ref = (entity_type: string, id: string, code: string, status: string, module: string) => ({
+    entity_type,
+    entity_id: id,
+    title: `Title ${id}`,
+    code,
+    url: `/x/${id}`,
+    status,
+    module,
+    label_key: null,
+  });
+  const item = (
+    other: ReturnType<typeof ref>,
+    extra: Partial<{ link_type: string; direction: 'outgoing' | 'incoming'; origin: string }>,
+  ) => ({
+    link_id: extra.origin === 'structural' ? null : `l-${other.entity_id}`,
+    origin: extra.origin ?? 'user',
+    link_type: extra.link_type ?? 'relates_to',
+    direction: extra.direction ?? ('outgoing' as const),
+    flow_key: extra.origin === 'flow' ? 'deviation.to_document' : null,
+    created_at: '2026-11-01T10:00:00',
+    other,
+  });
+  const group = (entity_type: string, module: string, items: ReturnType<typeof item>[]) => ({
+    module,
+    entity_type,
+    label_key: null,
+    kind: 'record' as const,
+    count: items.length,
+    items,
+  });
+  return {
+    counts: { records: 6, requirements: 0, tasks: 0, suggestions: 0 },
+    groups: [
+      group('deviation_action', 'deviations', [
+        item(ref('deviation_action', 'a1', 'AVV-1.1', 'in_progress', 'deviations'), {
+          origin: 'structural',
+          link_type: 'implements',
+          direction: 'incoming',
+        }),
+        item(ref('deviation_action', 'a2', 'AVV-1.2', 'done', 'deviations'), {
+          origin: 'structural',
+          link_type: 'implements',
+          direction: 'incoming',
+        }),
+      ]),
+      group('document', 'documents', [
+        item(ref('document', 'doc1', 'PR-1', 'approved', 'documents'), { origin: 'flow' }),
+        item(ref('document', 'doc2', 'PR-2', 'draft', 'documents'), { origin: 'flow' }),
+      ]),
+      group('asset', 'assets', [
+        item(ref('asset', 'as6', 'AST-6', 'active', 'assets'), { origin: 'structural' }),
+      ]),
+      group('audit_finding', 'audits', [
+        item(ref('audit_finding', 'f1', 'REV-F1', 'open', 'audits'), {}),
+      ]),
+    ],
+    suggestions: [],
+    requirements: { confirmed: 0, suggested: 0 },
+  };
+}
+
 function panelResponse(): ConnectionsResponse {
   const other = {
     entity_type: 'risk',
@@ -299,7 +362,7 @@ describe('ConnectionsPanel', () => {
     return { ...kit, fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('summarises, shows the first five and how they came about', async () => {
+  it('summarises and shows five one-line rows under a plain heading', async () => {
     const { http, fixture, el } = await setup(false);
     http.expectOne((r) => r.url === kitUrl('connections')).flush(panelResponse());
     await render(fixture);
@@ -307,9 +370,23 @@ describe('ConnectionsPanel', () => {
       '7 records · 3 requirements · 2 suggested requirements · 1 task',
     );
     expect(el.querySelectorAll('[data-testid="connection-row"]')).toHaveLength(5);
-    expect(el.textContent).toContain('Automatic');
-    expect(el.textContent).toContain('Mitigates');
-    expect(el.querySelector('[data-testid="connections-show-all"]')?.textContent).toContain('8');
+    // One plain heading per type with its count; no per-row relation or origin text.
+    expect(el.querySelector('[data-testid="connection-group"] h3')?.textContent?.trim()).toBe(
+      'Risks (7)',
+    );
+    expect(el.textContent).not.toContain('Automatic');
+    expect(el.textContent).not.toContain('Mitigates');
+    const row = el.querySelector('[data-testid="connection-row"]')!;
+    expect(row.querySelector('[data-testid="connection-code"]')?.textContent?.trim()).toBe('RSK-0');
+    expect(row.querySelector('[data-testid="connection-status"]')?.textContent?.trim()).toBe(
+      'Open',
+    );
+    expect(row.querySelector('[data-testid="connection-title"]')?.getAttribute('title')).toBe(
+      'Loss of a key supplier',
+    );
+    expect(el.querySelector('[data-testid="connections-show-all"]')?.textContent?.trim()).toBe(
+      'Show all connections (8)',
+    );
     // Read-only: no suggestions to decide, no link button.
     expect(el.querySelector('[data-testid="connections-suggestions"]')).toBeNull();
     expect(el.querySelector('[data-testid="connections-link"]')).toBeNull();
@@ -333,6 +410,54 @@ describe('ConnectionsPanel', () => {
 
     el.querySelector<HTMLElement>('[data-testid="connections-ask"]')?.click();
     expect(ask.prompts.at(-1)).toContain('record type deviation, id d1');
+  });
+
+  it('groups by type under plain headings, relation in the header', async () => {
+    const { http, fixture, el } = await setup(false);
+    http.expectOne((r) => r.url === kitUrl('connections')).flush(deviationResponse());
+    await render(fixture);
+    const headings = [...el.querySelectorAll('[data-testid="connection-group"] h3')].map((h) =>
+      h.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    // "Actions" already says what implements means; the asset is what the deviation concerns.
+    expect(headings).toEqual([
+      'Actions (2)',
+      'Documents (2) · Created from this',
+      'Assets (1) · Concerns',
+      'Audit findings (1)',
+    ]);
+    // Five rows at most, every group gets its first row before any gets a second.
+    expect(el.querySelectorAll('[data-testid="connection-row"]')).toHaveLength(5);
+    const codes = [...el.querySelectorAll('[data-testid="connection-code"]')].map((c) =>
+      c.textContent?.trim(),
+    );
+    expect(codes).toEqual(['AVV-1.1', 'AVV-1.2', 'PR-1', 'AST-6', 'REV-F1']);
+  });
+
+  it('collapses the types the page already shows to one line', async () => {
+    const kit = configureKit(ConnectionsPanel);
+    const fixture = TestBed.createComponent(ConnectionsPanel);
+    fixture.componentRef.setInput('entityType', 'deviation');
+    fixture.componentRef.setInput('entityId', 'd1');
+    fixture.componentRef.setInput('compact', true);
+    fixture.componentRef.setInput('inBody', { deviation_action: 'dev-actions' });
+    const revealed: string[] = [];
+    fixture.componentInstance.revealSection.subscribe((id) => revealed.push(id));
+    await render(fixture);
+    kit.http.expectOne((r) => r.url === kitUrl('connections')).flush(deviationResponse());
+    await render(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const line = el.querySelector<HTMLElement>('[data-testid="connection-group-in-body"]')!;
+    expect(line.textContent?.replace(/\s+/g, ' ').trim()).toBe('Actions (2) · shown above');
+    const types = [...el.querySelectorAll('[data-testid="connection-row"]')].map((r) =>
+      r.closest('[data-testid="connection-group"]')?.getAttribute('data-entity-type'),
+    );
+    expect(types).not.toContain('deviation_action');
+    expect(types).toEqual(['document', 'document', 'asset', 'audit_finding']);
+    // The count of everything stays: the Related tab still lists the actions.
+    expect(el.querySelector('[data-testid="connections-show-all"]')?.textContent).toContain('6');
+    line.click();
+    expect(revealed).toEqual(['dev-actions']);
   });
 
   it('teaches when the record is not connected yet', async () => {

@@ -99,7 +99,11 @@
     "published": "Publisert",
     "evaluating": "Vurderes",
     "realised": "Realisert",
-    "signed": "Signert"
+    "signed": "Signert",
+    "in_use": "I bruk",
+    "maintenance": "Til vedlikehold",
+    "disposed": "Avhendet",
+    "quarantined": "Ute av bruk (karantene)"
   },
   "chip": {
     "open": "Åpne {{ type }} {{ title }}",
@@ -360,7 +364,7 @@
     "empty": "Ikke koblet til andre poster ennå.",
     "emptyEdit": "Ikke koblet til andre poster ennå. Koble til dokumentene, risikoene eller avvikene denne posten henger sammen med.",
     "emptyShort": "Ingen koblinger ennå.",
-    "showAll": "Vis alle ({{ count }})",
+    "showAll": "Se alle koblinger ({{ count }})",
     "showMap": "Vis kart",
     "askAbout": "Spør om koblingene",
     "askPrompt": "Hva er denne posten ({{ type }}, posttype {{ entity_type }}, id {{ entity_id }}) koblet til, hvilke krav dokumenterer den, og hva mangler? Lenk til alle postene du nevner.",
@@ -394,7 +398,92 @@
       "flowCreatedHint": "Laget med utgangspunkt i denne posten."
     },
     "count": "Koblet til {{ count }} poster",
-    "countOne": "Koblet til 1 post"
+    "countOne": "Koblet til 1 post",
+    "shownAbove": "vises over",
+    "linkedAt": "Koblet {{ date }}",
+    "groups": {
+      "deviation_action": "Tiltak",
+      "deviation": "Avvik",
+      "document": "Dokumenter",
+      "asset": "Utstyr",
+      "audit_finding": "Revisjonsfunn",
+      "audit_plan": "Revisjoner",
+      "audit_programme": "Revisjonsprogrammer",
+      "risk": "Risikoer",
+      "risk_treatment": "Risikotiltak",
+      "opportunity": "Muligheter",
+      "process": "Prosesser",
+      "task": "Oppgaver",
+      "inspection": "Inspeksjoner",
+      "inspection_finding": "Inspeksjonsfunn",
+      "supplier": "Leverandører",
+      "supplier_evaluation": "Leverandørvurderinger",
+      "contract": "Kontrakter",
+      "compliance_obligation": "Forpliktelser",
+      "obligation_duty": "Plikter",
+      "objective": "Mål",
+      "kpi": "KPI-er",
+      "employee": "Personer",
+      "competence": "Kompetanser",
+      "course": "Kurs",
+      "training_assignment": "Opplæring",
+      "training_record": "Opplæringsregistreringer",
+      "policy": "Policyer",
+      "change_request": "Endringsønsker",
+      "calibration": "Kalibreringer",
+      "management_review": "Ledelsens gjennomganger",
+      "meeting": "Møter",
+      "project": "Prosjekter",
+      "customer": "Kunder",
+      "customer_feedback": "Kundetilbakemeldinger",
+      "sja": "Sikre jobbanalyser",
+      "env_aspect": "Miljøaspekter",
+      "env_measurement": "Målinger",
+      "soa_entry": "SoA-oppføringer",
+      "ai_system": "KI-systemer",
+      "data_breach": "Personvernbrudd",
+      "ropa_entry": "Behandlingsaktiviteter",
+      "standard_requirement": "Krav",
+      "external_document": "Eksterne dokumenter",
+      "continuity_plan": "Kontinuitetsplaner",
+      "bia": "Konsekvensanalyser",
+      "interested_party": "Interessenter",
+      "access_review": "Tilgangsgjennomganger"
+    },
+    "relation": {
+      "createdFrom": "Opprettet fra",
+      "createdHere": "Opprettet herfra",
+      "concerns": "Gjelder",
+      "caused_by": {
+        "outgoing": "Forårsaket av",
+        "incoming": "Førte til"
+      },
+      "mitigates": {
+        "outgoing": "Reduserer",
+        "incoming": "Reduserer denne"
+      },
+      "evidence_for": {
+        "outgoing": "Dokumenterer",
+        "incoming": "Dokumentasjon"
+      },
+      "supersedes": {
+        "outgoing": "Erstatter",
+        "incoming": "Erstattet av"
+      },
+      "implements": {
+        "outgoing": "Implementerer",
+        "incoming": "Tiltak"
+      },
+      "derived_from": {
+        "outgoing": "Opprettet fra",
+        "incoming": "Opprettet herfra"
+      },
+      "relates_to": {
+        "outgoing": "Relatert",
+        "incoming": "Relatert"
+      }
+    },
+    "moreTypes": "+ {{ types }} typer til ({{ count }})"
   },
   "map": {
     "title": "Koblingskart",

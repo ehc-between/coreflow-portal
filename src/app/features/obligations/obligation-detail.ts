@@ -194,6 +194,7 @@ const SECTIONS = {
             [compactTools]="true"
             [entityType]="entityType"
             [entityId]="o.id"
+            [connectionsInBody]="{ obligation_duty: 'obligation-duties' }"
             [title]="o.title"
             [breadcrumbs]="[
               { labelKey: 'modules.names.obligations', link: '/obligations' },
@@ -481,7 +482,7 @@ const SECTIONS = {
                   </app-record-details>
                 </app-card>
               }
-              <app-card class="scroll-mt-20">
+              <app-card id="obligation-duties" class="scroll-mt-20">
                 <app-obligation-duties
                   [obligation]="o"
                   [canEdit]="o.can_edit && o.status !== 'retired'"

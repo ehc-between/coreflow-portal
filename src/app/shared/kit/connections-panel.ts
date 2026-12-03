@@ -1,6 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -19,45 +22,53 @@ import { kitErrorKey } from '../../core/kit/kit-errors';
 import { LinkItem } from '../../core/kit/kit.models';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { Icon } from '../ui/icon/icon';
+import { ConnectionGroupLabel } from './connection-group-label';
+import {
+  ConnectionsInBody,
+  CompactList,
+  compactGroups,
+  connectionViews,
+} from './connection-groups';
 import { ConnectionMap } from './connection-map';
+import { ConnectionRow } from './connection-row';
 import { ConnectionsStore, provideConnectionsStore } from './connections-store';
 import { EntityChip } from './entity-chip';
-import { linkTypeKey, suggestionReasonKey } from './kit-format';
+import { suggestionReasonKey } from './kit-format';
 import { provideKitScope } from './kit-scope';
 import { LinkPicker } from './link-picker';
-import { OriginBadge } from './origin-badge';
 
-/** Items shown in the aside before "Show all". */
+/** Rows shown in the aside before "Show all connections" (spread over the groups). */
 export const PANEL_TOP = 5;
-/** Items shown by the compact panel of a record page (U29). */
-export const PANEL_TOP_COMPACT = 3;
+/** Rows shown by the compact panel of a record page (U29). */
+export const PANEL_TOP_COMPACT = 5;
 /** Suggestions shown in the aside before "Show all". */
 const PANEL_SUGGESTIONS = 3;
 
-interface PanelRow {
-  readonly groupKey: string;
-  readonly groupLabel: string;
-  readonly groupCount: number;
-  /** First row of its group (renders the group heading). */
-  readonly first: boolean;
-  readonly item: ConnectionItem;
-}
-
 /**
  * "Connected to" summary in a record's aside (P4): how many records,
- * requirements and tasks the record is connected to, the first five
- * connections grouped by type (with how each came about), the links the system
+ * requirements and tasks the record is connected to, the connections grouped by
+ * type under plain headings ("Tiltak (2)") with at most five one-line rows in all
+ * (title, code, status; {@link ConnectionRow}), the links the system
  * suggests (accept / dismiss), "Link to…", "Show map" and "Show all" (the
  * Related tab). Shares its data with the Related tab through
  * {@link ConnectionsStore}.
  *
- * `compact` (record pages, U29): the first three connections, "Link to…" and
- * "Show all" only. The record page offers the map and "Ask about the
+ * `compact` (record pages, U29): the grouped rows, "Link to…" and "Show all" only.
+ * Types the page already lists in its body (`inBody`, e.g. a deviation's actions)
+ * collapse to one line, "Tiltak (2) · vises over", that jumps to that section. The record page offers the map and "Ask about the
  * connections" in its "Mer ⋯" menu and the suggestions in "Hva mangler".
  */
 @Component({
   selector: 'app-connections-panel',
-  imports: [TranslocoPipe, Icon, EntityChip, OriginBadge, LinkPicker, ConnectionMap],
+  imports: [
+    TranslocoPipe,
+    Icon,
+    EntityChip,
+    LinkPicker,
+    ConnectionMap,
+    ConnectionRow,
+    ConnectionGroupLabel,
+  ],
   providers: [provideConnectionsStore()],
   viewProviders: [provideKitScope()],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -175,7 +186,7 @@ interface PanelRow {
           </div>
         }
 
-        @if (rows().length === 0) {
+        @if (list().groups.length === 0 && list().more.length === 0) {
           <p
             class="text-meta text-fg-muted"
             [class.mt-3]="variant() !== 'section'"
@@ -191,17 +202,67 @@ interface PanelRow {
             }}
           </p>
         } @else {
-          <ul class="mt-3 flex flex-col gap-2.5" data-testid="connections-top">
-            @for (row of rows(); track row.groupKey + ':' + row.item.other.entity_id) {
-              <li class="flex min-w-0 flex-col gap-0.5" data-testid="connection-row">
-                <app-entity-chip [ref]="row.item.other" [stacked]="true" />
-                @if (hasDetail(row.item)) {
-                  <span class="flex flex-wrap items-center gap-1.5 text-micro text-fg-subtle">
-                    @if (row.item.link_type !== 'relates_to') {
-                      {{ relationKey(row.item) | transloco }}
-                    }
-                    <app-origin-badge [item]="row.item" />
-                  </span>
+          <ul class="mt-3 flex flex-col gap-3" data-testid="connections-top">
+            @for (cg of list().groups; track cg.group.key) {
+              <li
+                class="min-w-0"
+                data-testid="connection-group"
+                [attr.data-entity-type]="cg.group.entityType"
+              >
+                @if (cg.group.inBody; as anchor) {
+                  <button
+                    type="button"
+                    class="group/inbody text-left text-meta hover:underline"
+                    (click)="jumpTo(anchor)"
+                    data-testid="connection-group-in-body"
+                  >
+                    <app-connection-group-label [group]="cg.group" />
+                    <span class="text-accent group-hover/inbody:underline">
+                      · {{ 'kit.connections.shownAbove' | transloco }}</span
+                    >
+                  </button>
+                } @else {
+                  <h3 class="truncate text-meta">
+                    <app-connection-group-label [group]="cg.group" />
+                  </h3>
+                  @if (cg.rows.length > 0) {
+                    <ul class="mt-1 flex flex-col gap-1">
+                      @for (row of cg.rows; track rowKey(row)) {
+                        <li data-testid="connection-row">
+                          <app-connection-row [item]="row" />
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              </li>
+            }
+            @if (list().more.length > 0) {
+              <li>
+                @if (relatedTab()) {
+                  <button
+                    type="button"
+                    class="text-left text-meta text-fg-muted hover:text-accent hover:underline"
+                    [title]="moreNames()"
+                    (click)="showAll.emit()"
+                    data-testid="connections-more-types"
+                  >
+                    {{
+                      'kit.connections.moreTypes'
+                        | transloco: { types: list().more.length, count: list().moreCount }
+                    }}
+                  </button>
+                } @else {
+                  <p
+                    class="text-meta text-fg-muted"
+                    [title]="moreNames()"
+                    data-testid="connections-more-types"
+                  >
+                    {{
+                      'kit.connections.moreTypes'
+                        | transloco: { types: list().more.length, count: list().moreCount }
+                    }}
+                  </p>
                 }
               </li>
             }
@@ -277,6 +338,8 @@ export class ConnectionsPanel {
   private readonly language = inject(LanguageService);
   private readonly ai = inject(AiAvailability);
   private readonly ask = inject(AskPanelService);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
 
   readonly entityType = input.required<string>();
   readonly entityId = input.required<string>();
@@ -294,8 +357,12 @@ export class ConnectionsPanel {
   readonly variant = input<'card' | 'section'>('card');
   /** Entity types listed after the others in the top rows (e.g. an indicator's measurements). */
   readonly lastTypes = input<readonly string[]>([]);
+  /** Entity types the page lists in its own body, as `type → section id` (shown as one line). */
+  readonly inBody = input<ConnectionsInBody>({});
   /** "Show all" / "more suggestions": open the Related tab. */
   readonly showAll = output<void>();
+  /** A "shown above" line was used: the page should show the section with this id. */
+  readonly revealSection = output<string>();
 
   protected readonly headingId = `cf-connections-${Math.random().toString(36).slice(2, 9)}`;
   protected readonly pickerOpen = signal(false);
@@ -336,31 +403,20 @@ export class ConnectionsPanel {
     return parts.join(' · ');
   });
 
-  /** The first {@link PANEL_TOP} connections, records before tasks, with group headings. */
-  protected readonly rows = computed<readonly PanelRow[]>(() => {
-    const top = this.compact() ? PANEL_TOP_COMPACT : PANEL_TOP;
-    const out: PanelRow[] = [];
-    const last = this.lastTypes();
-    const groups = [...this.store.groups()].sort(
-      (a, b) => Number(last.includes(a.entity_type)) - Number(last.includes(b.entity_type)),
-    );
-    for (const group of groups) {
-      if (out.length >= top) {
-        break;
-      }
-      const label = this.entityTypes.label(group.entity_type, group.label_key);
-      group.items.slice(0, top - out.length).forEach((item, index) =>
-        out.push({
-          groupKey: group.entity_type,
-          groupLabel: label,
-          groupCount: group.count,
-          first: index === 0,
-          item,
-        }),
-      );
-    }
-    return out;
-  });
+  /** Connections grouped by type, at most {@link PANEL_TOP} rows spread over the groups. */
+  protected readonly list = computed<CompactList>(() =>
+    compactGroups(
+      connectionViews(this.store.groups(), { lastTypes: this.lastTypes(), inBody: this.inBody() }),
+      this.compact() ? PANEL_TOP_COMPACT : PANEL_TOP,
+    ),
+  );
+
+  /** The folded types by name, for the "+ N more types" line's tooltip. */
+  protected readonly moreNames = computed(() =>
+    this.list()
+      .more.map((g) => `${this.entityTypes.groupLabel(g.entityType, g.labelKey)} (${g.count})`)
+      .join(', '),
+  );
 
   /** User links in the picker's shape, so it can mark already-linked results. */
   protected readonly existingLinks = computed<readonly LinkItem[]>(() =>
@@ -400,13 +456,24 @@ export class ConnectionsPanel {
     );
   }
 
-  /** Whether a row needs its second line (a specific relationship or an origin badge). */
-  protected hasDetail(item: ConnectionItem): boolean {
-    return item.link_type !== 'relates_to' || (!!item.origin && item.origin !== 'user');
+  protected rowKey(item: ConnectionItem): string {
+    return item.link_id ?? `${item.origin}:${item.other.entity_type}:${item.other.entity_id}`;
   }
 
-  protected relationKey(item: ConnectionItem): string {
-    return linkTypeKey(item.link_type, item.direction);
+  /** "Tiltak (2) · vises over": let the page show its section, then scroll to it. */
+  protected jumpTo(sectionId: string): void {
+    this.revealSection.emit(sectionId);
+    afterNextRender(
+      () => {
+        const target = this.document.getElementById(sectionId);
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (target && !target.hasAttribute('tabindex')) {
+          target.setAttribute('tabindex', '-1');
+        }
+        target?.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
   protected reasonKey(reason: string): string {
