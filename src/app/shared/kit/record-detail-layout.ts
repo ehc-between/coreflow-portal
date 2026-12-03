@@ -65,29 +65,17 @@ export const DEFAULT_RECORD_TABS: readonly RecordTab[] = [
 
 const KNOWN_TABS = new Set<string>([...DEFAULT_RECORD_TABS, 'revisions', 'tasks']);
 
-/** Tabs that always sit in the tab row (U29): Detaljer · Relatert · Aktivitet. */
-const ROW_TABS = new Set<RecordTab>(['details', 'related', 'activity']);
-/** Tabs in the row before the rest go under "Mer ▾". */
-export const RECORD_ROW_TABS = 3;
-
 /**
- * Split a page's tabs into the tab row and "Mer ▾" (U29: one row of at most
- * four: Detaljer · Relatert · Aktivitet · Mer). Details, related and activity
- * stay in the row; when a page has fewer of them, the next tabs fill the row.
- * A single leftover tab is shown in the row rather than alone under "Mer".
+ * Every tab sits in the tab row; none is hidden under "Mer" (product decision
+ * 2026-12-03: important pages must never hide behind a "more" menu). The row
+ * scrolls sideways on narrow screens. Kept as a function so callers and tests
+ * have one place that decides the row.
  */
 export function splitRecordTabs(tabs: readonly RecordTab[]): {
   row: RecordTab[];
   more: RecordTab[];
 } {
-  const row = tabs.filter((t) => ROW_TABS.has(t)).slice(0, RECORD_ROW_TABS);
-  for (const tab of tabs) {
-    if (row.length >= RECORD_ROW_TABS) break;
-    if (!row.includes(tab)) row.push(tab);
-  }
-  const ordered = tabs.filter((t) => row.includes(t));
-  const more = tabs.filter((t) => !row.includes(t));
-  return more.length === 1 ? { row: [...ordered, ...more], more: [] } : { row: ordered, more };
+  return { row: [...tabs], more: [] };
 }
 
 let nextId = 0;
@@ -99,8 +87,8 @@ let nextId = 0;
  *   app-page-header — breadcrumbs, h1 (`title` / `titleKey`), `[meta]` line
  *   (code · type · status), `[primary]` / `[secondary]` / `[overflow]` actions,
  *   the module's `settingsLink` gear and the page's "?" (help);
- *   one tab row: Detaljer · Relatert · Aktivitet · Mer ▾ (comments,
- *   attachments, revisions, tasks), with count badges (`counts`);
+ *   one tab row with every tab (Detaljer · Relatert · Aktivitet · Kommentarer ·
+ *   Vedlegg · Historikk · Oppgaver), with count badges (`counts`);
  *   an aside with ordered slots: "Hva mangler" (`missing` plus what the kit
  *   knows is waiting: suggested requirements and links), `[aside-requirements]`
  *   (Krav dette dokumenterer; with `requirementsPanel` the default

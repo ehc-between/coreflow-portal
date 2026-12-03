@@ -131,22 +131,12 @@ function connections(n: number, suggestions = 0) {
 }
 
 describe('splitRecordTabs', () => {
-  it('keeps details, related and activity in the row and the rest under "Mer"', () => {
+  it('keeps every tab in the row and nothing under "Mer"', () => {
     expect(
       splitRecordTabs(['details', 'related', 'activity', 'comments', 'attachments', 'revisions']),
     ).toEqual({
-      row: ['details', 'related', 'activity'],
-      more: ['comments', 'attachments', 'revisions'],
-    });
-    // A single leftover tab stays in the row (four tabs, no menu).
-    expect(splitRecordTabs(['details', 'related', 'activity', 'tasks'])).toEqual({
-      row: ['details', 'related', 'activity', 'tasks'],
+      row: ['details', 'related', 'activity', 'comments', 'attachments', 'revisions'],
       more: [],
-    });
-    // Fewer standard tabs: the next ones fill the row, in the page's order.
-    expect(splitRecordTabs(['details', 'tasks', 'comments', 'attachments', 'revisions'])).toEqual({
-      row: ['details', 'tasks', 'comments'],
-      more: ['attachments', 'revisions'],
     });
   });
 });
@@ -164,14 +154,18 @@ describe('RecordDetailLayout', () => {
     await render(fixture);
     const el = fixture.nativeElement as HTMLElement;
     const tabs = el.querySelectorAll<HTMLElement>('[role="tab"]');
-    expect([...tabs].map((t) => t.textContent?.trim())).toEqual(['Details', 'Related', 'Activity']);
-    const more = el.querySelector<HTMLElement>('[data-testid="tab-more"]')!;
-    expect(more.querySelector('[data-testid="overflow-trigger"]')?.textContent?.trim()).toBe(
-      'More',
-    );
-    expect(
-      [...more.querySelectorAll('[role="menuitem"]')].map((t) => t.textContent?.trim()),
-    ).toEqual(['Comments', 'Attachments', 'History', 'Tasks']);
+    expect([...tabs].map((t) => t.textContent?.trim())).toEqual([
+      'Details',
+      'Related',
+      'Activity',
+      'Comments',
+      'Attachments',
+      'History',
+      'Tasks',
+    ]);
+    // No tab hides under a "Mer" menu.
+    expect(el.querySelector('[data-testid="tab-more"]')).toBeNull();
+    const more = el;
     expect(el.querySelector('h1')?.textContent?.trim()).toBe('Details');
     expect(el.querySelector('[data-testid="details-slot"]')?.closest('[hidden]')).toBeNull();
     expect(el.querySelector('[data-testid="tasks-slot"]')?.closest('[hidden]')).not.toBeNull();
@@ -215,13 +209,10 @@ describe('RecordDetailLayout', () => {
     http.expectOne((r) => r.url === kitUrl('timeline')).flush({ items: [], next_before: null });
     expect(tabs[2].getAttribute('aria-selected')).toBe('true');
 
-    // Tabs under "Mer": the trigger shows the open one.
+    // The other tabs sit in the same row.
     more.querySelector<HTMLElement>('[data-testid="tab-tasks"]')!.click();
     await render(fixture);
     expect(el.querySelector('[data-testid="tasks-slot"]')?.closest('[hidden]')).toBeNull();
-    expect(more.querySelector('[data-testid="overflow-trigger"]')?.textContent?.trim()).toBe(
-      'Tasks',
-    );
     expect(TestBed.inject(Router).url).toBe('/?tab=tasks');
 
     more.querySelector<HTMLElement>('[data-testid="tab-revisions"]')!.click();
