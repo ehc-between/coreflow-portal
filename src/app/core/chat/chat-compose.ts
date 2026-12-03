@@ -8,6 +8,9 @@ import { EntityLinkRef } from './chat.models';
  *   `@Kari Nordmann` → `[@Kari Nordmann](cf:user/<id>)`
  *   `@HMS`           → `[@HMS](cf:team/<id>)`
  *   record chips     → `[](cf:record/<type>/<id>)` (a final paragraph of cards)
+ *   `/` references   → the readable text ("AVV-1 Totalstasjon …") becomes, in place,
+ *                      `[](cf:record/<type>/<id>)` (an inline chip) or, for a page,
+ *                      `[Risikoregister](cf:page/risks)` (an in-app link chip)
  */
 
 export interface ChosenMention {
@@ -16,10 +19,17 @@ export interface ChosenMention {
   readonly name: string;
 }
 
+/** A `/` reference picked inline: its readable text in the textarea and what it sends. */
+export type InlineReference =
+  | { readonly kind: 'record'; readonly text: string; readonly ref: EntityLinkRef }
+  | { readonly kind: 'page'; readonly text: string; readonly url: string };
+
 export interface ComposerDraft {
   readonly text: string;
   readonly mentions: readonly ChosenMention[];
   readonly records: readonly EntityLinkRef[];
+  /** `/` references; each one still present in the text is sent as a token in place. */
+  readonly inline?: readonly InlineReference[];
 }
 
 const UUID = '[0-9a-fA-F-]{8,36}';
@@ -35,7 +45,9 @@ function cleanLabel(name: string): string {
 
 /** Build the body to send from the composer state. */
 export function encodeBody(draft: ComposerDraft): string {
-  let text = draft.text;
+  // `/` references first, as placeholders the mention pass cannot touch.
+  const placed = placeInline(draft.text, draft.inline ?? []);
+  let text = placed.text;
   const mentions = [...draft.mentions]
     .filter((m, i, all) => all.findIndex((o) => o.id === m.id) === i)
     .sort((a, b) => b.name.length - a.name.length);
@@ -58,12 +70,61 @@ export function encodeBody(draft: ComposerDraft): string {
       return `[@${label}](cf:${mention.type}/${mention.id})`;
     });
   }
-  const refs = uniqueRefs(draft.records);
+  text = text.replace(/\uE000(\d+)\uE000/g, (_whole, index: string) => placed.tokens[+index]);
+  const inlineKeys = new Set(placed.records.map((r) => `${r.entity_type}:${r.entity_id}`));
+  const refs = uniqueRefs(draft.records).filter(
+    (r) => !inlineKeys.has(`${r.entity_type}:${r.entity_id}`),
+  );
   if (refs.length) {
     const cards = refs.map((r) => `[](cf:record/${r.entity_type}/${r.entity_id})`).join(' ');
     text = text.trim() ? `${text.trimEnd()}\n\n${cards}` : cards;
   }
   return text.trim();
+}
+
+/**
+ * Swap the readable text of each `/` reference still in the text (first unused
+ * occurrence, longest first) for a numbered placeholder; returns the tokens.
+ */
+function placeInline(
+  text: string,
+  inline: readonly InlineReference[],
+): { text: string; tokens: string[]; records: EntityLinkRef[] } {
+  const tokens: string[] = [];
+  const records: EntityLinkRef[] = [];
+  const sorted = [...inline].filter((r) => r.text).sort((a, b) => b.text.length - a.text.length);
+  for (const item of sorted) {
+    const at = text.indexOf(item.text);
+    if (at < 0) {
+      continue; // Deleted from the text: not sent.
+    }
+    const token =
+      item.kind === 'record'
+        ? `[](cf:record/${item.ref.entity_type}/${item.ref.entity_id})`
+        : pageToken(item.text, item.url);
+    if (!token) {
+      continue;
+    }
+    if (item.kind === 'record') {
+      records.push(item.ref);
+    }
+    text = `${text.slice(0, at)}\uE000${tokens.length}\uE000${text.slice(at + item.text.length)}`;
+    tokens.push(token);
+  }
+  return { text, tokens, records };
+}
+
+/** In-app path (+ query) a `cf:page/` link may carry: no `..`, no scheme, no spaces. */
+const PAGE_TARGET = /^[A-Za-z0-9][A-Za-z0-9/_.~-]*(?:\?[A-Za-z0-9_.~%=&+-]*)?$/;
+
+/** `[Label](cf:page/<path>)` for an in-app url like `/risks?x=1`, or null when unsafe. */
+export function pageToken(label: string, url: string): string | null {
+  const target = url.replace(/^\/+/, '');
+  if (!PAGE_TARGET.test(target) || /(^|\/)\.\.(\/|$|\?)/.test(target)) {
+    return null;
+  }
+  const clean = label.replace(/[[\]\n\r]/g, ' ').trim();
+  return `[${clean || target}](cf:page/${target})`;
 }
 
 /** Split a stored body back into composer state (for editing). */
@@ -79,6 +140,14 @@ export function decodeBody(body: string): ComposerDraft {
       return `@${label}`;
     },
   );
+  const inline: InlineReference[] = [];
+  text = text.replace(
+    /\[([^\]\n]*)\]\(cf:page\/([^)\s]+)\)/g,
+    (_whole, label: string, target: string) => {
+      inline.push({ kind: 'page', text: label, url: `/${target}` });
+      return label;
+    },
+  );
   text = text.replace(
     new RegExp(`\\[[^\\]]*\\]\\(cf:record/([a-z][a-z0-9_]{0,31})/(${UUID})\\)`, 'g'),
     (_whole, type: string, id: string) => {
@@ -90,7 +159,7 @@ export function decodeBody(body: string): ComposerDraft {
     .replace(/[ \t]+$/gm, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
-  return { text, mentions, records: uniqueRefs(records) };
+  return { text, mentions, records: uniqueRefs(records), inline };
 }
 
 export function uniqueRefs(refs: readonly EntityLinkRef[]): EntityLinkRef[] {
@@ -116,6 +185,61 @@ export function activeTag(
     return null;
   }
   return { start: before.length - match[2].length - 1, query: match[2] };
+}
+
+/** Longest `/` query the reference menu keeps matching (titles may contain spaces). */
+const MAX_SLASH_QUERY = 60;
+
+/**
+ * The `/reference` being typed at `caret`, if any: a `/` at the start of the
+ * text or after whitespace (never inside a URL or after another `/`), followed
+ * by a query that starts with a letter or digit, has no line break, no second
+ * `/` (a path like `/usr/bin`) and no double space. `"Se /totals|"` →
+ * `{ start: 3, query: 'totals' }`; a bare `/` gives an empty query.
+ */
+export function activeSlash(
+  text: string,
+  caret: number,
+): { readonly start: number; readonly query: string } | null {
+  const before = text.slice(0, caret);
+  const at = before.lastIndexOf('/');
+  if (at < 0 || (at > 0 && !/\s/.test(before.charAt(at - 1)))) {
+    return null;
+  }
+  const query = before.slice(at + 1);
+  if (
+    query.length > MAX_SLASH_QUERY ||
+    /^\s/.test(query) ||
+    /[\n\r]/.test(query) ||
+    /\s{2,}/.test(query)
+  ) {
+    return null;
+  }
+  return { start: at, query };
+}
+
+/** The readable text a picked record leaves in the textarea: "AVV-1 Totalstasjon …". */
+export function referenceText(title: string, code?: string | null): string {
+  const clean = (value: string) =>
+    value
+      .replace(/[[\]\n\r]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  return [clean(code ?? ''), clean(title)].filter(Boolean).join(' ');
+}
+
+/**
+ * Extra search texts for a code typed loosely: `AST-12`, `ast12` → `AST-0012`
+ * (codes are zero-padded to four digits). Empty when the query is not a code.
+ */
+export function codeVariants(query: string): string[] {
+  const match = /^([A-Za-z]{2,6})[-\s]?(\d{1,4})$/.exec(query.trim());
+  if (!match) {
+    return [];
+  }
+  const padded = `${match[1].toUpperCase()}-${match[2].padStart(4, '0')}`;
+  const plain = `${match[1].toUpperCase()}-${match[2].replace(/^0+(?=\d)/, '')}`;
+  return [...new Set([padded, plain])].filter((v) => v !== query.trim());
 }
 
 /** Replace the active `#query` with `#tag `. */

@@ -121,6 +121,12 @@ describe('place index', () => {
     expect(searchPlaces(PLACES, 'eksport', 3).map((p) => p.url)).toContain('/library');
   });
 
+  it('includes the top-menu areas and their dropdown items', () => {
+    expect(searchPlaces(PLACES, 'årshjul', 3).map((p) => p.url)).toContain('/annual-cycle');
+    const audits = PLACES.find((p) => p.url === '/audits');
+    expect(audits?.area).toBe('Årshjul');
+  });
+
   it('answers in well under 300 ms', () => {
     const start = performance.now();
     for (const [query] of NB_QUERIES) {

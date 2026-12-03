@@ -16,7 +16,14 @@ export type Inline =
   | { readonly kind: 'br' }
   | { readonly kind: 'link'; readonly href: string; readonly children: readonly Inline[] }
   | { readonly kind: 'user' | 'team'; readonly id: string; readonly label: string }
-  | { readonly kind: 'record'; readonly ref: EntityLinkRef };
+  | { readonly kind: 'record'; readonly ref: EntityLinkRef }
+  | {
+      /** An in-app place (`[Risikoregister](cf:page/risks)`), opened with the router. */
+      readonly kind: 'page';
+      readonly path: string;
+      readonly queryParams: Readonly<Record<string, string>> | null;
+      readonly label: string;
+    };
 
 export type Block =
   | { readonly kind: 'paragraph'; readonly inline: readonly Inline[] }
@@ -37,6 +44,8 @@ const UUID = '[0-9a-fA-F-]{8,36}';
 const USER_HREF = new RegExp(`^cf:user/(${UUID})$`);
 const TEAM_HREF = new RegExp(`^cf:team/(${UUID})$`);
 const RECORD_HREF = new RegExp(`^cf:record/([a-z][a-z0-9_]{0,31})/(${UUID})$`);
+/** `cf:page/<path>[?query]`: a relative in-app path, no `..` segments. */
+const PAGE_HREF = /^cf:page\/([A-Za-z0-9][A-Za-z0-9/_.~-]*)(?:\?([A-Za-z0-9_.~%=&+-]*))?$/;
 const SAFE_HREF = /^(https?:\/\/|mailto:)/i;
 
 /** Lists nest at most this deep; deeper lists render as plain paragraphs. */
@@ -176,6 +185,10 @@ function link(token: Tokens.Link, inLink: boolean): Inline[] {
   if (match) {
     return [{ kind: 'record', ref: { entity_type: match[1], entity_id: match[2] } }];
   }
+  match = PAGE_HREF.exec(href);
+  if (match && !inLink && !/(^|\/)\.\.(\/|$)/.test(match[1])) {
+    return [{ kind: 'page', path: `/${match[1]}`, queryParams: pageQuery(match[2]), label }];
+  }
   const children = inlines(token.tokens ?? [], true);
   if (!inLink && SAFE_HREF.test(href)) {
     return [
@@ -184,6 +197,18 @@ function link(token: Tokens.Link, inLink: boolean): Inline[] {
   }
   // Any other scheme (javascript:, data:, cf:unknown…) is shown as its text only.
   return children.length ? children : [{ kind: 'text', text: label || href }];
+}
+
+function pageQuery(query: string | undefined): Record<string, string> | null {
+  if (!query) {
+    return null;
+  }
+  try {
+    const params = Object.fromEntries(new URLSearchParams(query));
+    return Object.keys(params).length ? params : null;
+  } catch {
+    return null;
+  }
 }
 
 function stripAt(label: string): string {
@@ -237,9 +262,10 @@ export function recordRefs(body: string): EntityLinkRef[] {
   return refs;
 }
 
-/** Plain text of a body for edit pre-fill: tokens become `@Name`, record links stay out. */
+/** Plain text of a body for edit pre-fill: tokens become `@Name`, record links stay out, pages keep their label. */
 export function bodyToPlain(body: string): string {
   return body
+    .replace(/\[([^\]\n]*)\]\(cf:page\/[^)\s]+\)/g, '$1')
     .replace(new RegExp(`\\[@?([^\\]]*)\\]\\(cf:(?:user|team)/${UUID}\\)`, 'g'), '@$1')
     .replace(new RegExp(`\\[[^\\]]*\\]\\(cf:record/[a-z0-9_]+/${UUID}\\)`, 'g'), '')
     .replace(/[ \t]+\n/g, '\n')

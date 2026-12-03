@@ -7,6 +7,7 @@ import { ModuleService } from '../../core/modules/module.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { OutputsApi } from '../../core/outputs/outputs-api';
 import { Output } from '../../core/outputs/outputs.models';
+import { AREAS } from '../../layout/areas';
 import { MODULE_NAV_ITEMS, SETTINGS_NAV_ITEM } from '../../layout/nav';
 import { REGISTER_SYNONYMS, normalise, splitLabel } from '../registers/register-groups';
 import { moduleIcon } from '../ask/ask-icons';
@@ -393,6 +394,40 @@ export function buildPlaces(sources: PlaceSources): Place[] {
       byUrl,
       place(`/${item.path}`, item.kind, t(item.labelKey), null, item.icon, item.words, description),
     );
+  }
+  // The top menu (IA v2): each area's overview and its dropdown items ("Årshjul").
+  const gateOpen = (gate: {
+    readonly module?: string | readonly string[];
+    readonly permission?: string | readonly string[];
+    readonly superuser?: boolean;
+  }) => {
+    if (gate.superuser) {
+      return false;
+    }
+    const modules: readonly (string | undefined)[] =
+      typeof gate.module === 'string' || gate.module === undefined ? [gate.module] : gate.module;
+    return modules.some((module) => allowed({ module, permission: gate.permission }));
+  };
+  for (const area of AREAS) {
+    const areaTitle = t(area.labelKey);
+    if (!area.overview || gateOpen(area.overview)) {
+      addPlace(byUrl, place(area.path, 'page', areaTitle, null, 'grid', '', ''));
+    }
+    for (const link of area.items.filter(gateOpen)) {
+      const module = typeof link.module === 'string' ? link.module : link.module?.[0];
+      addPlace(
+        byUrl,
+        place(
+          link.path,
+          'page',
+          t(link.labelKey),
+          areaTitle,
+          moduleIcon(module) ?? 'grid',
+          areaTitle,
+          t(link.hintKey),
+        ),
+      );
+    }
   }
   for (const item of MODULE_NAV_ITEMS.filter(allowed)) {
     addPlace(byUrl, place(`/${item.path}`, 'page', t(item.labelKey), null, item.icon, '', ''));

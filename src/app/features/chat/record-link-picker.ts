@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject, debounceTime, distinctUntilChanged, of, switchMap, catchError } from 'rxjs';
@@ -16,6 +18,12 @@ import { SearchApi } from '../../core/search/search-api';
 import { SearchItem } from '../../core/search/search.models';
 import { EntityChip } from '../../shared/kit/entity-chip';
 import { SlideOver } from '../../shared/ui/slide-over/slide-over';
+
+/** A picked record: its ref plus what the composer shows as readable text. */
+export interface PickedRecord extends EntityLinkRef {
+  readonly title?: string;
+  readonly code?: string | null;
+}
 
 /**
  * "Koble til post": finds records through the global search API (only
@@ -82,7 +90,9 @@ export class RecordLinkPicker {
   private readonly store = inject(ChatStore);
 
   readonly open = input(false);
-  readonly picked = output<EntityLinkRef>();
+  /** Search text to start with (the composer's "/" menu: "Vis alle treff"). */
+  readonly initialQuery = input('');
+  readonly picked = output<PickedRecord>();
   readonly closed = output<void>();
 
   protected readonly query = signal('');
@@ -109,6 +119,15 @@ export class RecordLinkPicker {
         this.results.set(res.items.filter((i) => !i.entity_type.startsWith('chat_'))),
       );
     inject(DestroyRef).onDestroy(() => sub.unsubscribe());
+    effect(() => {
+      const start = this.initialQuery();
+      if (this.open() && start) {
+        untracked(() => {
+          this.query.set(start);
+          this.input$.next(start);
+        });
+      }
+    });
   }
 
   protected onInput(event: Event): void {
@@ -122,7 +141,12 @@ export class RecordLinkPicker {
   }
 
   protected choose(item: SearchItem): void {
-    this.picked.emit({ entity_type: item.entity_type, entity_id: item.entity_id });
+    this.picked.emit({
+      entity_type: item.entity_type,
+      entity_id: item.entity_id,
+      title: item.title,
+      code: item.code,
+    });
     this.query.set('');
     this.results.set([]);
   }

@@ -11,19 +11,35 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Subject, Subscription, catchError, debounceTime, map, of, switchMap } from 'rxjs';
+import {
+  Observable,
+  Subject,
+  Subscription,
+  catchError,
+  debounce,
+  forkJoin,
+  map,
+  of,
+  startWith,
+  switchMap,
+  timer,
+} from 'rxjs';
 import { AttachmentUploadError, AttachmentsApi } from '../../core/attachments/attachments-api';
 import { Attachment } from '../../core/attachments/attachment.models';
 import { preCheckFile, uploadErrorKey } from '../../core/attachments/attachment-utils';
 import { ChatApi } from '../../core/chat/chat-api';
 import {
   ChosenMention,
+  InlineReference,
+  activeSlash,
   activeTag,
+  codeVariants,
   decodeBody,
   encodeBody,
   insertLink,
   insertTag,
   prefixLines,
+  referenceText,
   uniqueRefs,
   wrapSelection,
 } from '../../core/chat/chat-compose';
@@ -38,27 +54,45 @@ import {
   MessageWarning,
 } from '../../core/chat/chat.models';
 import { LanguageService } from '../../core/i18n/language.service';
+import { EntityTypesService } from '../../core/kit/entity-types.service';
 import { internalLink } from '../../core/search/internal-link';
+import { SearchApi } from '../../core/search/search-api';
+import { SearchItem } from '../../core/search/search.models';
 import { activeMention, insertMention } from '../../shared/kit/mentions';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PromptDialog } from '../../shared/ui/prompt-dialog/prompt-dialog';
 import { EmojiPicker } from './emoji-picker';
 import { RecordCard } from './record-card';
-import { RecordLinkPicker } from './record-link-picker';
+import { recordIcon } from '../ask/ask-icons';
+import { Place, PlaceIndexService, searchPlaces } from '../command-palette/place-index';
+import { PickedRecord, RecordLinkPicker } from './record-link-picker';
 
 interface Suggestion {
   readonly key: string;
-  readonly kind: 'user' | 'team' | 'tag';
+  readonly kind: 'user' | 'team' | 'tag' | 'record' | 'page' | 'more';
   readonly id: string;
   readonly label: string;
   readonly detail: string;
+  /** `/` menu: heading shown above this option (first of its type). */
+  readonly group?: string;
+  readonly icon?: string;
+  readonly code?: string | null;
+  /** Accessible name when the visible text leaves out the type. */
+  readonly aria?: string;
+  readonly ref?: EntityLinkRef;
+  readonly url?: string;
 }
 
 interface SuggestState {
-  readonly mode: 'mention' | 'tag';
+  readonly mode: 'mention' | 'tag' | 'record';
   readonly start: number;
   readonly query: string;
 }
+
+/** Records the `/` menu lists per search (the server caps at 50). */
+const SLASH_RECORDS = 15;
+/** Pages the `/` menu lists above the records. */
+const SLASH_PAGES = 5;
 
 interface Upload {
   readonly key: string;
@@ -240,45 +274,133 @@ let nextId = 0;
           data-testid="chat-composer-input"
           class="block max-h-[calc(8*1.55em+16px)] min-h-[44px] w-full resize-none bg-transparent px-3 py-2.5 text-body text-fg outline-none placeholder:text-fg-placeholder disabled:cursor-not-allowed"
         ></textarea>
-        <span [id]="hintId" class="sr-only">{{ 'chat.composer.sendHint' | transloco }}</span>
+        <span [id]="hintId" class="sr-only"
+          >{{ 'chat.composer.sendHint' | transloco }} ·
+          {{ 'chat.composer.triggerHint' | transloco }}</span
+        >
 
         @if (suggestOpen()) {
+          @let st = suggest();
+          @let slash = st?.mode === 'record';
           <ul
             [id]="listboxId"
             role="listbox"
             data-testid="chat-suggestions"
-            class="absolute bottom-full left-2 z-30 mb-1 max-h-[260px] w-[min(340px,calc(100%-16px))] overflow-y-auto rounded-card border border-border bg-surface p-1 shadow-pop"
+            class="absolute bottom-full left-2 z-30 mb-1 overflow-y-auto rounded-card border border-border bg-surface p-1 shadow-pop"
+            [class]="
+              slash
+                ? 'max-h-[min(380px,60vh)] w-[min(460px,calc(100%-16px))]'
+                : 'max-h-[260px] w-[min(340px,calc(100%-16px))]'
+            "
             [attr.aria-label]="
-              (suggest()?.mode === 'tag'
-                ? 'chat.composer.suggest.tags'
-                : 'chat.composer.suggest.people'
+              (slash
+                ? 'chat.composer.slash.label'
+                : st?.mode === 'tag'
+                  ? 'chat.composer.suggest.tags'
+                  : 'chat.composer.suggest.people'
               ) | transloco
             "
           >
+            @if (slash) {
+              @switch (slashStatus()) {
+                @case ('hint') {
+                  <li role="presentation" class="px-2.5 py-2 text-meta text-fg-muted">
+                    {{ 'chat.composer.slash.hint' | transloco }}
+                  </li>
+                }
+                @case ('loading') {
+                  <li
+                    role="presentation"
+                    class="flex items-center gap-2 px-2.5 py-1.5 text-micro text-fg-subtle"
+                    data-testid="chat-slash-loading"
+                  >
+                    <span
+                      class="h-3 w-3 animate-spin rounded-full border-2 border-border border-t-accent motion-reduce:animate-none"
+                      aria-hidden="true"
+                    ></span>
+                    {{ 'chat.composer.slash.loading' | transloco }}
+                  </li>
+                }
+                @case ('done') {
+                  @if (!suggestions().length) {
+                    <li
+                      role="presentation"
+                      class="px-2.5 py-2 text-meta text-fg-muted"
+                      data-testid="chat-slash-empty"
+                    >
+                      {{ 'chat.composer.slash.empty' | transloco: { query: slashQuery() } }}
+                    </li>
+                  }
+                }
+              }
+            }
             @for (s of suggestions(); track s.key; let i = $index) {
+              @if (s.group) {
+                <li
+                  role="presentation"
+                  class="px-2.5 pt-2 pb-0.5 text-micro font-bold tracking-[0.06em] text-fg-subtle uppercase"
+                >
+                  {{ s.group }}
+                </li>
+              }
               <li
                 [id]="optionId(i)"
                 role="option"
                 [attr.aria-selected]="i === activeIndex()"
+                [attr.aria-label]="s.aria ?? null"
                 class="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-ui"
                 [class]="
                   i === activeIndex() ? 'bg-accent-soft text-accent' : 'text-fg hover:bg-surface-2'
                 "
+                [attr.data-testid]="slash ? 'chat-slash-option' : null"
                 (mousedown)="$event.preventDefault(); choose(s)"
               >
-                <app-icon
-                  [name]="s.kind === 'tag' ? 'flag' : s.kind === 'team' ? 'people' : 'smile'"
-                  [size]="15"
-                />
-                <span class="min-w-0 flex-1 truncate font-semibold"
-                  >{{ s.kind === 'tag' ? '#' : '@' }}{{ s.label }}</span
-                >
-                @if (s.detail) {
-                  <span class="flex-none truncate text-micro text-fg-subtle">{{ s.detail }}</span>
+                @switch (s.kind) {
+                  @case ('record') {
+                    <app-icon class="flex-none" [name]="s.icon ?? 'link'" [size]="15" />
+                    @if (s.code) {
+                      <span class="flex-none font-mono text-meta text-fg-muted">{{ s.code }}</span>
+                    }
+                    <span class="min-w-0 flex-1 truncate font-semibold">{{ s.label }}</span>
+                  }
+                  @case ('page') {
+                    <app-icon class="flex-none" [name]="s.icon ?? 'grid'" [size]="15" />
+                    <span class="min-w-0 flex-1 truncate font-semibold">{{ s.label }}</span>
+                    @if (s.detail) {
+                      <span class="flex-none truncate text-micro text-fg-subtle">{{
+                        s.detail
+                      }}</span>
+                    }
+                  }
+                  @case ('more') {
+                    <app-icon class="flex-none" name="search" [size]="15" />
+                    <span class="min-w-0 flex-1 truncate font-semibold">{{
+                      'chat.composer.slash.showAll' | transloco: { query: slashQuery() }
+                    }}</span>
+                  }
+                  @default {
+                    <app-icon
+                      [name]="s.kind === 'tag' ? 'flag' : s.kind === 'team' ? 'people' : 'smile'"
+                      [size]="15"
+                    />
+                    <span class="min-w-0 flex-1 truncate font-semibold"
+                      >{{ s.kind === 'tag' ? '#' : '@' }}{{ s.label }}</span
+                    >
+                    @if (s.detail) {
+                      <span class="flex-none truncate text-micro text-fg-subtle">{{
+                        s.detail
+                      }}</span>
+                    }
+                  }
                 }
               </li>
             }
           </ul>
+        }
+        @if (suggest()?.mode === 'record') {
+          <span class="sr-only" role="status" aria-live="polite">{{
+            slashAnnouncement() | transloco: { query: slashQuery(), count: slashCount() }
+          }}</span>
         }
       </div>
 
@@ -351,7 +473,13 @@ let nextId = 0;
             }
           </span>
         </div>
-        <span class="flex-1"></span>
+        <span
+          class="hidden min-w-0 flex-1 truncate px-2 text-micro text-fg-subtle @2xl:block"
+          aria-hidden="true"
+          data-testid="chat-trigger-hint"
+          >{{ 'chat.composer.triggerHint' | transloco }}</span
+        >
+        <span class="flex-1 @2xl:hidden"></span>
         @if (editing()) {
           <button
             type="button"
@@ -410,8 +538,9 @@ let nextId = 0;
 
     <app-chat-record-link-picker
       [open]="pickerOpen()"
-      (picked)="addRecord($event)"
-      (closed)="pickerOpen.set(false)"
+      [initialQuery]="pickerQuery()"
+      (picked)="onPicked($event)"
+      (closed)="closePicker()"
     />
     <app-prompt-dialog
       [open]="linkPromptOpen()"
@@ -433,6 +562,9 @@ export class Composer {
   private readonly attachmentsApi = inject(AttachmentsApi);
   private readonly language = inject(LanguageService);
   private readonly document = inject(DOCUMENT);
+  private readonly searchApi = inject(SearchApi);
+  private readonly placeIndex = inject(PlaceIndexService);
+  private readonly entityTypes = inject(EntityTypesService);
 
   readonly conversation = input.required<ConversationSummary>();
   /** Thread root when this composer replies in a thread. */
@@ -451,6 +583,11 @@ export class Composer {
   protected readonly text = signal('');
   protected readonly mentions = signal<readonly ChosenMention[]>([]);
   protected readonly records = signal<readonly EntityLinkRef[]>([]);
+  /** `/` references picked into the text (sent as tokens in place). */
+  protected readonly inline = signal<readonly InlineReference[]>([]);
+  /** `/` menu: what the list area shows besides the options. */
+  protected readonly slashStatus = signal<'hint' | 'loading' | 'done'>('hint');
+  protected readonly pickerQuery = signal('');
   protected readonly uploads = signal<readonly Upload[]>([]);
   protected readonly editing = signal<ChatMessage | null>(null);
   protected readonly suggest = signal<SuggestState | null>(null);
@@ -467,6 +604,12 @@ export class Composer {
   private selection = { start: 0, end: 0 };
   private readonly uploadSubs = new Map<string, Subscription>();
   private readonly query$ = new Subject<SuggestState | null>();
+  /** A `/` the user dismissed (Esc, or a space after no matches): left as plain text. */
+  private dismissedSlash: number | null = null;
+  /** The last finished `/` search: its start, trimmed query and number of options. */
+  private lastSlash: { start: number; query: string; count: number } | null = null;
+  /** The `/query` the full picker was opened for ("Vis alle treff"). */
+  private pendingSlash: { start: number; end: number } | null = null;
 
   protected readonly tools = [
     { key: 'bold', glyph: 'B' },
@@ -481,9 +624,24 @@ export class Composer {
     return !c.can_post || !!c.archived_at;
   });
 
-  protected readonly suggestOpen = computed(
-    () => this.suggest() !== null && this.suggestions().length > 0,
+  protected readonly suggestOpen = computed(() => {
+    const state = this.suggest();
+    return state !== null && (state.mode === 'record' || this.suggestions().length > 0);
+  });
+  protected readonly slashQuery = computed(() => this.suggest()?.query.trim() ?? '');
+  protected readonly slashCount = computed(
+    () => this.suggestions().filter((s) => s.kind === 'record' || s.kind === 'page').length,
   );
+  protected readonly slashAnnouncement = computed(() => {
+    const status = this.slashStatus();
+    if (status === 'hint') {
+      return 'chat.composer.slash.hint';
+    }
+    if (status === 'loading') {
+      return 'chat.composer.slash.loading';
+    }
+    return this.slashCount() ? 'chat.composer.slash.count' : 'chat.composer.slash.empty';
+  });
   protected readonly activeSuggestion = computed(
     () => this.suggestions()[this.activeIndex()] ?? null,
   );
@@ -503,58 +661,30 @@ export class Composer {
   constructor() {
     const sub = this.query$
       .pipe(
-        debounceTime(120),
+        debounce((state) => timer(state?.mode === 'record' ? 200 : 120)),
         switchMap((state) => {
           const orgId = this.store.orgId();
-          if (!state || !orgId) {
-            return of([] as Suggestion[]);
+          if (state?.mode === 'record' && orgId) {
+            return this.slashSearch(orgId, state);
           }
-          if (state.mode === 'tag') {
-            return this.api.tags(orgId, state.query.toLowerCase(), 8).pipe(
-              map((res) =>
-                res.items.map(
-                  (t): Suggestion => ({
-                    key: `tag:${t.name}`,
-                    kind: 'tag',
-                    id: t.name,
-                    label: t.display || t.name,
-                    detail: '',
-                  }),
-                ),
-              ),
-              catchError(() => of([] as Suggestion[])),
-            );
-          }
-          if (!state.query.trim()) {
-            return of([] as Suggestion[]);
-          }
-          const me = this.store.meId();
-          return this.api.directory(orgId, state.query.trim(), 8).pipe(
-            map((res) =>
-              res.items
-                .filter((e) => e.id !== me)
-                .map(
-                  (e): Suggestion => ({
-                    key: `${e.type}:${e.id}`,
-                    kind: e.type,
-                    id: e.id,
-                    label: e.name,
-                    detail:
-                      e.type === 'team' && /^\d+$/.test(e.detail)
-                        ? this.language.translate('chat.composer.suggest.teamDetail', {
-                            count: e.detail,
-                          })
-                        : e.detail,
-                  }),
-                ),
-            ),
-            catchError(() => of([] as Suggestion[])),
-          );
+          return this.peopleOrTags(orgId, state).pipe(map((items) => ({ items, done: true })));
         }),
       )
-      .subscribe((items) => {
-        this.suggestions.set(this.suggest() ? items : []);
-        this.activeIndex.set(0);
+      .subscribe(({ items, done }) => {
+        const state = this.suggest();
+        // Keep the highlighted option when the records arrive after the pages.
+        const kept = this.activeSuggestion()?.key;
+        this.suggestions.set(state ? items : []);
+        const index = items.findIndex((s) => s.key === kept);
+        this.activeIndex.set(state?.mode === 'record' && index > 0 ? index : 0);
+        if (state?.mode === 'record' && done) {
+          this.slashStatus.set(state.query.trim() ? 'done' : 'hint');
+          this.lastSlash = {
+            start: state.start,
+            query: state.query.trim(),
+            count: items.filter((s) => s.kind !== 'more').length,
+          };
+        }
       });
     inject(DestroyRef).onDestroy(() => {
       sub.unsubscribe();
@@ -565,6 +695,54 @@ export class Composer {
         this.revoke(up);
       }
     });
+  }
+
+  /** `@` and `#` suggestions (the directory and the tag list). */
+  private peopleOrTags(orgId: string | null, state: SuggestState | null): Observable<Suggestion[]> {
+    if (!state || !orgId) {
+      return of([]);
+    }
+    if (state.mode === 'tag') {
+      return this.api.tags(orgId, state.query.toLowerCase(), 8).pipe(
+        map((res) =>
+          res.items.map(
+            (t): Suggestion => ({
+              key: `tag:${t.name}`,
+              kind: 'tag',
+              id: t.name,
+              label: t.display || t.name,
+              detail: '',
+            }),
+          ),
+        ),
+        catchError(() => of([] as Suggestion[])),
+      );
+    }
+    if (!state.query.trim()) {
+      return of([] as Suggestion[]);
+    }
+    const me = this.store.meId();
+    return this.api.directory(orgId, state.query.trim(), 8).pipe(
+      map((res) =>
+        res.items
+          .filter((e) => e.id !== me)
+          .map(
+            (e): Suggestion => ({
+              key: `${e.type}:${e.id}`,
+              kind: e.type,
+              id: e.id,
+              label: e.name,
+              detail:
+                e.type === 'team' && /^\d+$/.test(e.detail)
+                  ? this.language.translate('chat.composer.suggest.teamDetail', {
+                      count: e.detail,
+                    })
+                  : e.detail,
+            }),
+          ),
+      ),
+      catchError(() => of([] as Suggestion[])),
+    );
   }
 
   /** Focus the textarea (after opening a conversation or a thread). */
@@ -578,6 +756,7 @@ export class Composer {
     this.editing.set(message);
     this.mentions.set(draft.mentions);
     this.records.set(draft.records);
+    this.inline.set(draft.inline ?? []);
     this.setText(draft.text, draft.text.length);
     this.errorKey.set(null);
     this.focus();
@@ -609,16 +788,181 @@ export class Composer {
     const caret = el.selectionStart ?? el.value.length;
     const mention = activeMention(el.value, caret);
     const tag = mention ? null : activeTag(el.value, caret);
+    const slash = mention || tag ? null : this.liveSlash(el.value, caret);
     const state: SuggestState | null = mention
       ? { mode: 'mention', start: mention.start, query: mention.query }
       : tag
         ? { mode: 'tag', start: tag.start, query: tag.query }
-        : null;
+        : slash
+          ? { mode: 'record', start: slash.start, query: slash.query }
+          : null;
+    const previous = this.suggest();
     this.suggest.set(state);
     if (!state) {
       this.suggestions.set([]);
     }
+    if (state?.mode === 'record') {
+      this.placeIndex.ensure();
+      const query = state.query.trim();
+      if (!query) {
+        this.suggestions.set([]);
+        this.slashStatus.set('hint');
+      } else if (
+        previous?.mode !== 'record' ||
+        previous.start !== state.start ||
+        previous.query.trim() !== query
+      ) {
+        if (previous?.mode !== 'record') {
+          this.suggestions.set([]);
+        }
+        this.slashStatus.set('loading');
+      }
+    }
     this.query$.next(state);
+  }
+
+  /**
+   * The `/query` at the caret unless the user dismissed it: Esc, or a space typed
+   * right after a search with no matches ("/home is …" stays prose).
+   */
+  private liveSlash(text: string, caret: number): { start: number; query: string } | null {
+    const slash = activeSlash(text, caret);
+    if (!slash) {
+      this.dismissedSlash = null;
+      return null;
+    }
+    if (slash.start === this.dismissedSlash) {
+      return null;
+    }
+    this.dismissedSlash = null;
+    const last = this.lastSlash;
+    if (
+      /\s$/.test(slash.query) &&
+      last &&
+      last.start === slash.start &&
+      last.count === 0 &&
+      last.query === slash.query.trim() &&
+      this.slashStatus() === 'done'
+    ) {
+      this.dismissedSlash = slash.start;
+      return null;
+    }
+    return slash;
+  }
+
+  /**
+   * `/` menu results: matching pages, then records grouped by type, then "Vis alle
+   * treff". Pages answer at once (client-side index); records follow from the server.
+   */
+  private slashSearch(
+    orgId: string,
+    state: SuggestState,
+  ): Observable<{ items: Suggestion[]; done: boolean }> {
+    const query = state.query.trim();
+    if (!query) {
+      return of({ items: [], done: true });
+    }
+    const pages = this.matchingPlaces(query);
+    const empty = { items: [] as SearchItem[], counts: {} };
+    const texts = [query, ...codeVariants(query)];
+    return forkJoin(
+      texts.map((text) =>
+        this.searchApi
+          .search(orgId, text, { limit: SLASH_RECORDS })
+          .pipe(catchError(() => of(empty))),
+      ),
+    ).pipe(
+      map((responses) => ({ items: this.slashSuggestions(query, pages, responses), done: true })),
+      startWith({ items: this.slashSuggestions(query, pages, [], false), done: false }),
+    );
+  }
+
+  /** Pages for the query; Nordic letters typed plainly ("arshjul") still match. */
+  private matchingPlaces(query: string): Place[] {
+    if (codeVariants(query).length) {
+      return []; // "AST-12" is a record code, not a page.
+    }
+    const places = this.placeIndex.places();
+    const hits = searchPlaces(places, query, SLASH_PAGES);
+    if (hits.length) {
+      return hits;
+    }
+    const folded = foldNordic(query);
+    const plain = places.map((p) => ({
+      ...p,
+      search: p.search.map(foldNordic) as unknown as Place['search'],
+    }));
+    const byUrl = new Map(places.map((p) => [p.url, p]));
+    return searchPlaces(plain, folded, SLASH_PAGES)
+      .map((p) => byUrl.get(p.url))
+      .filter((p): p is Place => !!p);
+  }
+
+  private slashSuggestions(
+    query: string,
+    pages: readonly Place[],
+    responses: readonly { items: readonly SearchItem[] }[],
+    withMore = true,
+  ): Suggestion[] {
+    const t = (key: string, params?: Record<string, unknown>) =>
+      this.language.translate(key, params);
+    const out: Suggestion[] = pages.map((place, i) => ({
+      key: `page:${place.url}`,
+      kind: 'page',
+      id: place.url,
+      label: place.title,
+      detail: place.area ?? '',
+      icon: place.icon,
+      url: place.url,
+      group: i === 0 ? t('chat.composer.slash.pages') : undefined,
+    }));
+    // Merge the searches, an exact code match first; chat itself is not linkable.
+    const codes = new Set([query, ...codeVariants(query)].map((c) => c.toUpperCase()));
+    const seen = new Set<string>();
+    const items: SearchItem[] = [];
+    for (const item of responses.flatMap((r) => r.items)) {
+      const key = `${item.entity_type}:${item.entity_id}`;
+      if (seen.has(key) || item.entity_type.startsWith('chat_')) {
+        continue;
+      }
+      seen.add(key);
+      items.push(item);
+    }
+    items.sort(
+      (a, b) =>
+        Number(codes.has((b.code ?? '').toUpperCase())) -
+        Number(codes.has((a.code ?? '').toUpperCase())),
+    );
+    const groups = new Map<string, SearchItem[]>();
+    for (const item of items.slice(0, SLASH_RECORDS)) {
+      const list = groups.get(item.entity_type) ?? [];
+      list.push(item);
+      groups.set(item.entity_type, list);
+    }
+    for (const [type, list] of groups) {
+      const typeLabel = this.entityTypes.label(type, list[0].label_key);
+      list.forEach((item, i) => {
+        out.push({
+          key: `record:${type}:${item.entity_id}`,
+          kind: 'record',
+          id: item.entity_id,
+          label: item.title,
+          detail: '',
+          code: item.code,
+          icon: recordIcon(type, item.module),
+          ref: { entity_type: type, entity_id: item.entity_id },
+          group: i === 0 ? typeLabel : undefined,
+          aria: t('chat.composer.slash.option', {
+            type: typeLabel,
+            title: referenceText(item.title, item.code),
+          }),
+        });
+      });
+    }
+    if (out.length && withMore) {
+      out.push({ key: 'more', kind: 'more', id: query, label: query, detail: '' });
+    }
+    return out;
   }
 
   protected onBlur(): void {
@@ -646,7 +990,23 @@ export class Composer {
       return;
     }
     const caret = el.selectionStart ?? el.value.length;
-    if (s.kind === 'tag') {
+    if (s.kind === 'more') {
+      this.pendingSlash = { start: state.start, end: caret };
+      this.pickerQuery.set(state.query.trim());
+      this.pickerOpen.set(true);
+    } else if (s.kind === 'record' && s.ref) {
+      this.insertReference(state.start, caret, {
+        kind: 'record',
+        text: referenceText(s.label, s.code),
+        ref: s.ref,
+      });
+    } else if (s.kind === 'page' && s.url) {
+      this.insertReference(state.start, caret, {
+        kind: 'page',
+        text: referenceText(s.label),
+        url: s.url,
+      });
+    } else if (s.kind === 'tag') {
       const next = insertTag(el.value, state.start, caret, s.id);
       this.setText(next.text, next.caret);
     } else {
@@ -669,7 +1029,7 @@ export class Composer {
   protected onKeydown(event: KeyboardEvent): void {
     if (this.suggestOpen()) {
       const count = this.suggestions().length;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && count > 0) {
         event.preventDefault();
         const delta = event.key === 'ArrowDown' ? 1 : -1;
         this.activeIndex.set((this.activeIndex() + delta + count) % count);
@@ -682,10 +1042,23 @@ export class Composer {
           this.choose(s);
           return;
         }
+        // A "/" search still running: never send the half-typed reference.
+        if (
+          event.key === 'Enter' &&
+          this.suggest()?.mode === 'record' &&
+          this.slashStatus() === 'loading'
+        ) {
+          event.preventDefault();
+          return;
+        }
       }
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
+        const state = this.suggest();
+        if (state?.mode === 'record') {
+          this.dismissedSlash = state.start;
+        }
         this.suggest.set(null);
         this.suggestions.set([]);
         return;
@@ -757,10 +1130,56 @@ export class Composer {
     this.focus();
   }
 
+  /** Replace `/query` (start..end) with the reference's readable text and remember it. */
+  private insertReference(start: number, end: number, item: InlineReference): boolean {
+    if (item.kind === 'record' && this.linkedRefs([item.ref]).length > CHAT_LIMITS.links) {
+      this.showError('chat.composer.tooManyLinks', { max: CHAT_LIMITS.links });
+      return false;
+    }
+    const value = this.text();
+    const inserted = `${item.text} `;
+    this.inline.update((list) => [...list, item]);
+    this.setText(value.slice(0, start) + inserted + value.slice(end), start + inserted.length);
+    this.errorKey.set(null);
+    return true;
+  }
+
+  /** Every record the message links (cards and `/` references still in the text), unique. */
+  private linkedRefs(extra: readonly EntityLinkRef[] = []): EntityLinkRef[] {
+    const text = this.text();
+    const inline = this.inline()
+      .filter((r) => r.kind === 'record' && text.includes(r.text))
+      .map((r) => (r as Extract<InlineReference, { kind: 'record' }>).ref);
+    return uniqueRefs([...this.records(), ...inline, ...extra]);
+  }
+
+  protected onPicked(picked: PickedRecord): void {
+    const pending = this.pendingSlash;
+    const ref = { entity_type: picked.entity_type, entity_id: picked.entity_id };
+    this.pendingSlash = null;
+    this.pickerQuery.set('');
+    if (pending && picked.title && this.text().charAt(pending.start) === '/') {
+      this.pickerOpen.set(false);
+      this.insertReference(pending.start, pending.end, {
+        kind: 'record',
+        text: referenceText(picked.title, picked.code),
+        ref,
+      });
+      return;
+    }
+    this.addRecord(ref);
+  }
+
+  protected closePicker(): void {
+    this.pickerOpen.set(false);
+    this.pickerQuery.set('');
+    this.pendingSlash = null;
+  }
+
   protected addRecord(ref: EntityLinkRef): void {
     this.pickerOpen.set(false);
     const next = uniqueRefs([...this.records(), ref]);
-    if (next.length > CHAT_LIMITS.links) {
+    if (this.linkedRefs([ref]).length > CHAT_LIMITS.links) {
       this.showError('chat.composer.tooManyLinks', { max: CHAT_LIMITS.links });
       return;
     }
@@ -950,10 +1369,15 @@ export class Composer {
     if (!this.canSend() || this.sending) {
       return;
     }
+    if (this.linkedRefs().length > CHAT_LIMITS.links) {
+      this.showError('chat.composer.tooManyLinks', { max: CHAT_LIMITS.links });
+      return;
+    }
     const body = encodeBody({
       text: this.text(),
       mentions: this.mentions(),
       records: this.records(),
+      inline: this.inline(),
     });
     if (body.length > CHAT_LIMITS.body) {
       this.showError('chat.composer.tooLong', { count: body.length, max: CHAT_LIMITS.body });
@@ -1054,6 +1478,7 @@ export class Composer {
   private clear(): void {
     this.mentions.set([]);
     this.records.set([]);
+    this.inline.set([]);
     this.setText('', 0);
     this.suggest.set(null);
     this.suggestions.set([]);
@@ -1074,6 +1499,11 @@ export class Composer {
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
   }
+}
+
+/** `årshjul` → `arshjul`, `møte` → `mote`, `kæ` → `kae`: for plainly typed queries. */
+function foldNordic(text: string): string {
+  return text.replace(/å/g, 'a').replace(/ø/g, 'o').replace(/æ/g, 'ae');
 }
 
 const KNOWN_SEND_ERRORS = new Set([

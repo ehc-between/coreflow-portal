@@ -225,6 +225,17 @@
       "invalid_mentions": "En av personene du nevnte, er ikke i organisasjonen.",
       "invalid_attachments": "En av filene kan ikke legges ved. Fjern den og prøv igjen.",
       "rate_limited": "Du sender mye akkurat nå. Vent litt og prøv igjen."
+    },
+    "triggerHint": "@ for personer, # for emner, / for å lenke til noe i systemet",
+    "slash": {
+      "label": "Lenk til noe i systemet",
+      "hint": "Skriv for å søke i alt: poster, registre og sider.",
+      "loading": "Søker …",
+      "empty": "Ingen treff for «{{query}}»",
+      "count": "{{count}} treff for «{{query}}»",
+      "pages": "Sider",
+      "showAll": "Vis alle treff for «{{query}}»",
+      "option": "{{type}}: {{title}}"
     }
   },
   "picker": {

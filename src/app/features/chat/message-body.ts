@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Block, Inline, parseBody } from '../../core/chat/chat-body';
 import { provideChatScope } from '../../core/chat/chat-scope';
+import { Icon } from '../../shared/ui/icon/icon';
 import { RecordCard } from './record-card';
 
 /**
@@ -14,7 +15,7 @@ import { RecordCard } from './record-card';
  */
 @Component({
   selector: 'app-chat-message-body',
-  imports: [NgTemplateOutlet, RouterLink, TranslocoPipe, RecordCard],
+  imports: [NgTemplateOutlet, RouterLink, TranslocoPipe, RecordCard, Icon],
   viewProviders: [provideChatScope()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0 text-ui leading-relaxed text-fg [overflow-wrap:anywhere]' },
@@ -139,6 +140,15 @@ import { RecordCard } from './record-card';
           @case ('record') {
             <app-chat-record-card [ref]="refOf(node)" [inline]="true" />
           }
+          @case ('page') {
+            <a
+              [routerLink]="pageOf(node).path"
+              [queryParams]="pageOf(node).queryParams"
+              class="inline-flex items-baseline gap-1 rounded bg-accent-soft px-1 font-medium text-accent hover:underline focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+              data-testid="chat-page-link"
+              ><app-icon class="self-center" name="link" [size]="12" />{{ pageOf(node).label }}</a
+            >
+          }
         }
       }
     </ng-template>
@@ -193,6 +203,9 @@ export class MessageBody {
   }
   protected tagOf(node: Inline): string {
     return (node as Extract<Inline, { kind: 'tag' }>).tag;
+  }
+  protected pageOf(node: Inline) {
+    return node as Extract<Inline, { kind: 'page' }>;
   }
   protected refOf(node: Inline) {
     return (node as Extract<Inline, { kind: 'record' }>).ref;

@@ -225,6 +225,17 @@
       "invalid_mentions": "One of the mentioned people is not in the organisation.",
       "invalid_attachments": "One of the files can’t be attached. Remove it and try again.",
       "rate_limited": "You are sending a lot right now. Wait a moment and try again."
+    },
+    "triggerHint": "@ for people, # for topics, / to link to anything in the system",
+    "slash": {
+      "label": "Link to anything in the system",
+      "hint": "Type to search everything: records, registers and pages.",
+      "loading": "Searching…",
+      "empty": "No matches for “{{query}}”",
+      "count": "{{count}} matches for “{{query}}”",
+      "pages": "Pages",
+      "showAll": "Show all matches for “{{query}}”",
+      "option": "{{type}}: {{title}}"
     }
   },
   "picker": {
