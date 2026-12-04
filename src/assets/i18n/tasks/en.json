@@ -312,7 +312,8 @@
     "deleted": "Task deleted.",
     "seriesPaused": "Recurring task paused.",
     "seriesResumed": "Recurring task resumed.",
-    "seriesDeleted": "Recurring task deleted."
+    "seriesDeleted": "Recurring task deleted.",
+    "undo": "Undo"
   },
   "errors": {
     "title_required": "Give the task a title.",
@@ -505,5 +506,12 @@
     "titles": {
       "requirementSuggestions": "Confirm suggested requirements ({{ count }})"
     }
+  },
+  "aside": {
+    "title": "Tasks",
+    "empty": "No open tasks",
+    "done": "{{ count }} done",
+    "showAll": "See all tasks ({{ count }})",
+    "new": "+ New task"
   }
 }

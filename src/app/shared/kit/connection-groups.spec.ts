@@ -65,11 +65,9 @@ describe('connection groups', () => {
     expect(groupRelationText(view, 'Tasks', language)).toBe('Actions');
   });
 
-  it('orders records before tasks with last types after the other records', () => {
-    const views = connectionViews([group('task', 1, 'task'), group('kpi', 2), group('risk', 1)], {
-      lastTypes: ['kpi'],
-    });
-    expect(views.map((v) => v.key)).toEqual(['risk', 'kpi', 'task']);
+  it('orders records before tasks', () => {
+    const views = connectionViews([group('task', 1, 'task'), group('kpi', 2), group('risk', 1)]);
+    expect(views.map((v) => v.key)).toEqual(['kpi', 'risk', 'task']);
   });
 
   it('keeps the server total and filters by link type', () => {
@@ -92,16 +90,5 @@ describe('connection groups', () => {
     expect(many.groups.map((g) => g.rows.length)).toEqual([1, 1, 1, 1, 1]);
     expect(many.more.map((g) => g.key)).toEqual(['f', 'g']);
     expect(many.moreCount).toBe(4);
-  });
-
-  it('de-duplicates the types the page already shows', () => {
-    const views = connectionViews([group('deviation_action', 2), group('asset', 1)], {
-      inBody: { deviation_action: 'dev-actions' },
-    });
-    expect(views[0].inBody).toBe('dev-actions');
-    const shown = compactGroups(views, 5).groups;
-    expect(shown[0].rows).toEqual([]);
-    expect(shown[0].group.count).toBe(2);
-    expect(shown[1].rows).toHaveLength(1);
   });
 });

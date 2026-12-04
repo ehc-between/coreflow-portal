@@ -128,7 +128,7 @@ describe('Detail-page anatomy (docs/ux-guide.md §2.7)', () => {
       'Not filled in: Needs, How · Fill in',
     );
 
-    // One "Oppfølging" card: what is missing, requirements, connections, metadata.
+    // One "Oppfølging" card: what is missing, requirements, tasks, metadata.
     const card = el.querySelector('[data-testid="record-follow-up"]')!;
     expect(text(card.querySelector('h2'))).toBe('Follow-up');
     const part = fixture.debugElement.query(By.directive(FakeRequirements))
@@ -151,11 +151,8 @@ describe('Detail-page anatomy (docs/ux-guide.md §2.7)', () => {
     await render(fixture);
     expect(card.querySelector('[data-testid="record-confirm-requirements"]')).toBeNull();
 
-    // Connections: no zero counts, no requirement counts, a short empty state.
-    expect(card.querySelector('[data-testid="connections-summary"]')).toBeNull();
-    expect(text(card.querySelector('[data-testid="connections-empty"]'))).toBe(
-      'No connections yet.',
-    );
+    // Connections are in the Relatert tab, not in the card (owner decision 2026-12-04).
+    expect(card.querySelector('[data-testid="connections-panel"]')).toBeNull();
 
     // Metadata: unset values hidden, except the next review with its action.
     const meta = [...card.querySelectorAll<HTMLElement>('[data-testid="record-meta"] > *')];

@@ -152,14 +152,32 @@ Use `app-record-detail-layout`:
 app-page-header   breadcrumbs; h1 = record title ([title]); [meta] = code · type · status badge
                   [primary] [secondary] [overflow] (Delete here); settingsLink
 [nav] [help]
-tabs              Detaljer · Relatert (count) · Aktivitet · Kommentarer · Vedlegg (count) · …
-                  counts = { related: n, attachments: n }
+tabs              Detaljer · Relatert (count) · Kommentarer · Vedlegg (count) · Oppgaver · Historikk (count)
+                  counts = { related: n, attachments: n, history: n }
 details tab       app-field-list > app-field-item … (label above value; empty → "Ikke satt")
 aside             1 [aside-requirements]  Krav dette dokumenterer (requirementsPanel → default panel)
-                  2 [aside-connections]   Koblinger (P4 fills the default)
+                  2 Oppgaver              the record's open tasks (pages with a Tasks tab)
                   3 [aside]               module summary ("Kort oppsummert")
                   4 [aside-learn]         one link list, never full lessons
 ```
+
+**Historikk (one tab, owner decision 2026-12-04).** Aktivitet and Historikk are one tab,
+"Historikk" (en "History"), always last in the row; no "Mer" menu. It is one timeline,
+newest first, of what happened to the record: status changes, field changes, links,
+workflow steps. **Comments are not in it** (they have their own tab). A change that saved a
+revision expands to "Versjon 3 → 4" with before / after per field (`app-revision-diff`);
+the first version expands to its contents; a revision without a matching event is a row of
+its own ("Ola lagret versjon 4"). At the top: "Sammenlign versjoner" (pick any two) and, for
+`audit:read`, "Ta med endringsloggen"; "Forklar endringene" sits on each diff. The badge
+counts the rows (`counts.history` until the tab has loaded). Pages may still list
+`activity` / `revisions` in `tabs` (both become `history`), and `?tab=activity` /
+`?tab=revisions` links open it. A module with its own case history passes it as
+`[historyEvents]` (`HistoryEvent[]`, e.g. the deviation's case events); the versions are
+merged in the same way.
+
+**Connections are not in the aside** (owner decision 2026-12-04): they are in the Relatert
+tab (with its count) and wherever the page shows them in its body. The aside shows the
+record's open **Oppgaver** instead (§2.7).
 
 - Meta line: `<span class="font-mono">RSK-0001</span> · Type · <app-status-badge …>`.
 - Pages that still render their own h1 in `[header]` keep working; set `title` and move
@@ -399,12 +417,16 @@ move other record pages over as they are touched.
                 status sentence ("Håndtert – behovene og forventningene deres er ivaretatt.")
                 the 2-4 fields that matter most for the record type, large
                 "Ikke fylt ut: Hva de trenger, Slik ivaretar vi dem · Fyll ut"
-3 Tabs          Detaljer · Relatert · Aktivitet · Mer ▾
+3 Tabs          Detaljer · Relatert · Kommentarer · Vedlegg · Oppgaver · Historikk (no "Mer")
   Flere detaljer  secondary fields; empty ones hidden; "3 felt er ikke fylt ut · Fyll ut"
 4 Oppfølging    ONE card in the aside:
                 · what is missing (actionable lines, each a link or a button)
                 · Krav dette dokumenterer (compact chips, "Endre", "Bekreft 2 forslag →")
-                · Koblet til (counts > 0 only, top 3, "Koble til…", "Ingen koblinger ennå.")
+                · Oppgaver: open tasks, soonest due first, max 5 rows (tick box, title →
+                  the task, assignee initials, due date; overdue in the warning colour),
+                  "Se alle oppgaver (N)" → Tasks tab, "2 fullført", "+ Ny oppgave";
+                  empty: "Ingen åpne oppgaver" + "+ Ny oppgave". Hidden without a Tasks
+                  tab or `tasks:read`. Connections are in the Relatert tab, not here.
                 · metadata block: Eier · Gjennomgås · Neste gjennomgang · Sist endret
 5 Phones        header → Hovedinformasjon → Oppfølging → tabs and details. Nothing is cut.
 ```
@@ -432,7 +454,9 @@ move other record pages over as they are touched.
    lovkrav eller forpliktelser organisasjonen må oppfylle: Nei". A boolean that is "no" and
    changes nothing is not shown.
 7. **One "Oppfølging" card**, not four boxes. Show a count only when it is above 0, never the
-   requirement count twice, one "Koble til…" action, and a one-line empty state.
+   requirement count twice, and one-line empty states. The tasks part reads the same data as
+   the Tasks tab (`RecordTasksStore`, one request); completing a task in either place updates
+   both, with "Angre" in the toast.
 8. **Metadata is small and last.** Unset values are hidden, except "Neste gjennomgang",
    which shows "Ikke planlagt · Planlegg" (a review date is a to-do, not optional data).
 9. The header meta line holds code · type · status (and "Gjennomgang forfalt" when overdue).
@@ -450,9 +474,9 @@ move other record pages over as they are touched.
 | `app-record-details`                        | The secondary fields in the Details tab. Inputs: `fillLink`, `columns` (1-3), `titleKey`; slot `[after]` for extra panels.                                                                       |
 | `app-record-meta` (`follow-up-meta`)        | The compact metadata block at the bottom of the card; holds `app-field-item layout="inline"`.                                                                                                    |
 | `[aside-requirements]`                      | Requirements panel (default `app-supports-requirements` with `requirementsPanel`).                                                                                                               |
-| `[follow-up-connections]`                   | Record-type extras under "Koblet til" (e.g. "Åpne lover og forskrifter →").                                                                                                                      |
+| `[follow-up-connections]`                   | Record-type extras in the card above "Oppgaver" (e.g. "Åpne lover og forskrifter →").                                                                                                            |
 | `app-field-item`                            | New inputs: `size="lead"`, `layout="inline"`, `keepEmpty`, `emptyKey`, `emptyLink`, `emptyActionKey`. Inside a lead / details / meta section empty items hide themselves (`FieldGroup`).         |
-| `app-connections-panel variant="section"`   | The card's connections part (set by the layout).                                                                                                                                                 |
+| `app-record-tasks-card`                     | The card's "Oppgaver" part (set by the layout on pages whose Tasks tab holds `app-entity-tasks`).                                                                                                |
 
 ```html
 <app-record-detail-layout

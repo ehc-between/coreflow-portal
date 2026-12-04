@@ -1,9 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DOCUMENT,
-  Injector,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -23,12 +20,7 @@ import { LinkItem } from '../../core/kit/kit.models';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { Icon } from '../ui/icon/icon';
 import { ConnectionGroupLabel } from './connection-group-label';
-import {
-  ConnectionsInBody,
-  CompactList,
-  compactGroups,
-  connectionViews,
-} from './connection-groups';
+import { CompactList, compactGroups, connectionViews } from './connection-groups';
 import { ConnectionMap } from './connection-map';
 import { ConnectionRow } from './connection-row';
 import { ConnectionsStore, provideConnectionsStore } from './connections-store';
@@ -53,10 +45,9 @@ const PANEL_SUGGESTIONS = 3;
  * Related tab). Shares its data with the Related tab through
  * {@link ConnectionsStore}.
  *
- * `compact` (record pages, U29): the grouped rows, "Link to…" and "Show all" only.
- * Types the page already lists in its body (`inBody`, e.g. a deviation's actions)
- * collapse to one line, "Tiltak (2) · vises over", that jumps to that section. The record page offers the map and "Ask about the
- * connections" in its "Mer ⋯" menu and the suggestions in "Hva mangler".
+ * `compact` (U29): the grouped rows, "Link to…" and "Show all" only. Record pages
+ * no longer show this panel in their aside (owner decision 2026-12-04: connections
+ * live in the Relatert tab); the inspection finding panel still does.
  */
 @Component({
   selector: 'app-connections-panel',
@@ -209,31 +200,17 @@ const PANEL_SUGGESTIONS = 3;
                 data-testid="connection-group"
                 [attr.data-entity-type]="cg.group.entityType"
               >
-                @if (cg.group.inBody; as anchor) {
-                  <button
-                    type="button"
-                    class="group/inbody text-left text-meta hover:underline"
-                    (click)="jumpTo(anchor)"
-                    data-testid="connection-group-in-body"
-                  >
-                    <app-connection-group-label [group]="cg.group" />
-                    <span class="text-accent group-hover/inbody:underline">
-                      · {{ 'kit.connections.shownAbove' | transloco }}</span
-                    >
-                  </button>
-                } @else {
-                  <h3 class="truncate text-meta">
-                    <app-connection-group-label [group]="cg.group" />
-                  </h3>
-                  @if (cg.rows.length > 0) {
-                    <ul class="mt-1 flex flex-col gap-1">
-                      @for (row of cg.rows; track rowKey(row)) {
-                        <li data-testid="connection-row">
-                          <app-connection-row [item]="row" />
-                        </li>
-                      }
-                    </ul>
-                  }
+                <h3 class="truncate text-meta">
+                  <app-connection-group-label [group]="cg.group" />
+                </h3>
+                @if (cg.rows.length > 0) {
+                  <ul class="mt-1 flex flex-col gap-1">
+                    @for (row of cg.rows; track rowKey(row)) {
+                      <li data-testid="connection-row">
+                        <app-connection-row [item]="row" />
+                      </li>
+                    }
+                  </ul>
                 }
               </li>
             }
@@ -338,8 +315,6 @@ export class ConnectionsPanel {
   private readonly language = inject(LanguageService);
   private readonly ai = inject(AiAvailability);
   private readonly ask = inject(AskPanelService);
-  private readonly document = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
 
   readonly entityType = input.required<string>();
   readonly entityId = input.required<string>();
@@ -355,14 +330,8 @@ export class ConnectionsPanel {
    * (the card lists the requirements right above) and a short empty state.
    */
   readonly variant = input<'card' | 'section'>('card');
-  /** Entity types listed after the others in the top rows (e.g. an indicator's measurements). */
-  readonly lastTypes = input<readonly string[]>([]);
-  /** Entity types the page lists in its own body, as `type → section id` (shown as one line). */
-  readonly inBody = input<ConnectionsInBody>({});
   /** "Show all" / "more suggestions": open the Related tab. */
   readonly showAll = output<void>();
-  /** A "shown above" line was used: the page should show the section with this id. */
-  readonly revealSection = output<string>();
 
   protected readonly headingId = `cf-connections-${Math.random().toString(36).slice(2, 9)}`;
   protected readonly pickerOpen = signal(false);
@@ -406,7 +375,7 @@ export class ConnectionsPanel {
   /** Connections grouped by type, at most {@link PANEL_TOP} rows spread over the groups. */
   protected readonly list = computed<CompactList>(() =>
     compactGroups(
-      connectionViews(this.store.groups(), { lastTypes: this.lastTypes(), inBody: this.inBody() }),
+      connectionViews(this.store.groups()),
       this.compact() ? PANEL_TOP_COMPACT : PANEL_TOP,
     ),
   );
@@ -458,22 +427,6 @@ export class ConnectionsPanel {
 
   protected rowKey(item: ConnectionItem): string {
     return item.link_id ?? `${item.origin}:${item.other.entity_type}:${item.other.entity_id}`;
-  }
-
-  /** "Tiltak (2) · vises over": let the page show its section, then scroll to it. */
-  protected jumpTo(sectionId: string): void {
-    this.revealSection.emit(sectionId);
-    afterNextRender(
-      () => {
-        const target = this.document.getElementById(sectionId);
-        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (target && !target.hasAttribute('tabindex')) {
-          target.setAttribute('tabindex', '-1');
-        }
-        target?.focus({ preventScroll: true });
-      },
-      { injector: this.injector },
-    );
   }
 
   protected reasonKey(reason: string): string {

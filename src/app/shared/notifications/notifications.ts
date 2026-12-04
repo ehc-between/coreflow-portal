@@ -39,14 +39,23 @@ export const TOAST_NAVIGATION_GRACE_MS = 1500;
         >
           <span class="min-w-0 text-ui font-medium">
             {{ n.message | transloco: n.params }}
-            @if (n.action; as action) {
+            @if (n.action?.run; as run) {
+              <button
+                type="button"
+                class="mt-1 block font-semibold underline underline-offset-2 hover:no-underline"
+                (click)="notifications.dismiss(n.id); run()"
+                data-testid="toast-action"
+              >
+                {{ n.action?.label ?? '' | transloco }}
+              </button>
+            } @else if (n.action?.link; as link) {
               <a
                 class="mt-1 block font-semibold underline underline-offset-2 hover:no-underline"
-                [routerLink]="linkPath(action.link)"
-                [queryParams]="linkQuery(action.link)"
+                [routerLink]="linkPath(link)"
+                [queryParams]="linkQuery(link)"
                 (click)="notifications.dismiss(n.id)"
                 data-testid="toast-action"
-                >{{ action.label | transloco }} →</a
+                >{{ n.action?.label ?? '' | transloco }} →</a
               >
             }
           </span>

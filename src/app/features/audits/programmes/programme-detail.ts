@@ -187,7 +187,6 @@ export function programmeMissing(
         [anatomy]="true"
         entityType="audit_programme"
         [entityId]="p.id"
-        [connectionsInBody]="{ audit_plan: 'programme-audits' }"
         [title]="p.title"
         [breadcrumbs]="[
           { labelKey: 'modules.names.audits', link: '/audits' },

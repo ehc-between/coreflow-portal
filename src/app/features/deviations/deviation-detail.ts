@@ -68,6 +68,7 @@ import {
   StatusLineTone,
 } from '../../shared/kit/record-sections';
 import { formatLocalDate, formatLocalDay } from '../../shared/locale/locale-pipes';
+import { HistoryEvent } from '../../shared/kit/timeline';
 import { MarkdownPipe } from '../../shared/markdown/markdown.pipe';
 import { DynamicForm } from '../../shared/records/dynamic-form';
 import { parseClause } from '../../shared/requirement-links/clause-picker';
@@ -92,7 +93,6 @@ import { StatusBadge } from '../../shared/ui/status-badge/status-badge';
 import { DeviationAccessEditor } from './access/deviation-access-editor';
 import { DeviationActions } from './actions/deviation-actions';
 import { DeviationClassificationFields } from './classification-fields';
-import { DeviationCaseHistory, HistoryRow } from './detail/case-history';
 import { STATE_TONE, deviationMissing, deviationState } from './detail/deviation-follow-up';
 import { DeviationReporting, ReportingSave } from './detail/reporting-panel';
 import {
@@ -253,7 +253,6 @@ interface ClauseChip {
     DeviationActions,
     DeviationAccessEditor,
     DeviationClassificationFields,
-    DeviationCaseHistory,
     DeviationEventFacts,
     DeviationFormRow,
     DeviationReporting,
@@ -274,7 +273,6 @@ interface ClauseChip {
         [compactTools]="true"
         entityType="deviation"
         [entityId]="dev.id"
-        [connectionsInBody]="{ deviation_action: 'dev-actions' }"
         [title]="dev.title"
         [breadcrumbs]="breadcrumbs()"
         [settingsLink]="isAdmin() ? '/settings/modules/deviations' : null"
@@ -282,8 +280,8 @@ interface ClauseChip {
         [canEdit]="canEditThis()"
         [canComment]="canWrite()"
         [fieldLabels]="fieldLabels"
-        [customActivity]="true"
-        [counts]="{ activity: events().length }"
+        [historyEvents]="historyEvents()"
+        [counts]="{ history: historyEvents().length }"
         [missing]="missing()"
       >
         <ng-container ngProjectAs="[meta]">
@@ -1147,9 +1145,6 @@ interface ClauseChip {
         <div aside-learn>
           <app-why-it-matters scope="deviations" page="detail" [frameworks]="whyFrameworks()" />
         </div>
-        <div activity>
-          <app-deviation-case-history [rows]="history()" />
-        </div>
 
         <div tasks>
           <app-entity-tasks
@@ -1408,8 +1403,13 @@ export class DeviationDetail {
   );
 
   /** The case history, newest first, localised (re-evaluates on language switch). */
-  protected readonly history = computed<readonly HistoryRow[]>(() => {
-    this.language.active();
+  /**
+   * The case's own history (registered, edits, status changes with their reasons,
+   * actions, analyses, notifications) for the record page's "Historikk", which merges
+   * in the saved versions. Newest first.
+   */
+  protected readonly historyEvents = computed<readonly HistoryEvent[]>(() => {
+    const locale = this.language.locale();
     const t = (key: string, params?: Record<string, unknown>) =>
       this.language.translate(key, params);
     const owners = this.owners();
@@ -1418,7 +1418,21 @@ export class DeviationDetail {
       (type === 'department' ? departments : owners).find((s) => s.id === id)?.name;
     return [...this.events()]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map((event) => ({ event, text: describeEvent(event, t, subjectName) }));
+      .map((event) => {
+        const text = describeEvent(event, t, subjectName);
+        const date = formatLocalDate(event.created_at, 'mediumDate', locale);
+        return {
+          id: event.id,
+          created_at: event.created_at,
+          summary: text.summary,
+          detail: text.detail,
+          actor_user_id: event.actor_user_id ?? null,
+          actor_name: event.actor_name ?? null,
+          byline: event.actor_name
+            ? t('deviations.events.byline', { actor: event.actor_name, date })
+            : date,
+        };
+      });
   });
 
   /** Open authority notifications (shown first on the page when any). */

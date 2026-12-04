@@ -194,7 +194,6 @@ const SECTIONS = {
             [compactTools]="true"
             [entityType]="entityType"
             [entityId]="o.id"
-            [connectionsInBody]="{ obligation_duty: 'obligation-duties' }"
             [title]="o.title"
             [breadcrumbs]="[
               { labelKey: 'modules.names.obligations', link: '/obligations' },

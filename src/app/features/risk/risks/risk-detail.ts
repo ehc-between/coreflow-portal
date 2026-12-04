@@ -245,7 +245,6 @@ type RiskAssist = 'controls' | 'plan';
         [anatomy]="true"
         entityType="risk"
         [entityId]="r.id"
-        [connectionsInBody]="{ risk_treatment: 'risk-treatments' }"
         [title]="r.title"
         [breadcrumbs]="[
           { labelKey: 'modules.names.risk', link: '/risk' },

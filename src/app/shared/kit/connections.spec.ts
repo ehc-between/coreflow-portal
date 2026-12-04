@@ -434,32 +434,6 @@ describe('ConnectionsPanel', () => {
     expect(codes).toEqual(['AVV-1.1', 'AVV-1.2', 'PR-1', 'AST-6', 'REV-F1']);
   });
 
-  it('collapses the types the page already shows to one line', async () => {
-    const kit = configureKit(ConnectionsPanel);
-    const fixture = TestBed.createComponent(ConnectionsPanel);
-    fixture.componentRef.setInput('entityType', 'deviation');
-    fixture.componentRef.setInput('entityId', 'd1');
-    fixture.componentRef.setInput('compact', true);
-    fixture.componentRef.setInput('inBody', { deviation_action: 'dev-actions' });
-    const revealed: string[] = [];
-    fixture.componentInstance.revealSection.subscribe((id) => revealed.push(id));
-    await render(fixture);
-    kit.http.expectOne((r) => r.url === kitUrl('connections')).flush(deviationResponse());
-    await render(fixture);
-    const el = fixture.nativeElement as HTMLElement;
-    const line = el.querySelector<HTMLElement>('[data-testid="connection-group-in-body"]')!;
-    expect(line.textContent?.replace(/\s+/g, ' ').trim()).toBe('Actions (2) · shown above');
-    const types = [...el.querySelectorAll('[data-testid="connection-row"]')].map((r) =>
-      r.closest('[data-testid="connection-group"]')?.getAttribute('data-entity-type'),
-    );
-    expect(types).not.toContain('deviation_action');
-    expect(types).toEqual(['document', 'document', 'asset', 'audit_finding']);
-    // The count of everything stays: the Related tab still lists the actions.
-    expect(el.querySelector('[data-testid="connections-show-all"]')?.textContent).toContain('6');
-    line.click();
-    expect(revealed).toEqual(['dev-actions']);
-  });
-
   it('teaches when the record is not connected yet', async () => {
     const { http, fixture, el } = await setup(true);
     http

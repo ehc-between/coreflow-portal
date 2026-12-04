@@ -233,6 +233,20 @@
       "changed": "endret"
     }
   },
+  "history": {
+    "title": "Historikk",
+    "empty": "Ingenting har skjedd ennå.",
+    "emptyHint": "Statusendringer, endringer, koblinger og arbeidsflyt-steg vises her, nyeste først. Kommentarer har sin egen fane.",
+    "loadMore": "Vis eldre historikk",
+    "compare": "Sammenlign versjoner",
+    "compareFrom": "Fra versjon",
+    "compareTo": "Til versjon",
+    "version": "Versjon {{ no }}",
+    "versionStep": "Versjon {{ from }} → {{ to }}",
+    "showVersion": "Vis versjon {{ no }}",
+    "savedVersion": "{{ actor }} lagret versjon {{ no }}",
+    "firstVersion": "{{ actor }} lagret første versjon"
+  },
   "notifications": {
     "commentCreated": "{{ actor_name }} kommenterte en post du følger",
     "commentMentioned": "{{ actor_name }} nevnte deg i en kommentar",
@@ -267,7 +281,8 @@
       "comments": "Kommentarer",
       "attachments": "Vedlegg",
       "revisions": "Historikk",
-      "tasks": "Oppgaver"
+      "tasks": "Oppgaver",
+      "history": "Historikk"
     },
     "more": "Mer",
     "findRequirements": "Foreslå flere krav",
@@ -399,7 +414,6 @@
     },
     "count": "Koblet til {{ count }} poster",
     "countOne": "Koblet til 1 post",
-    "shownAbove": "vises over",
     "linkedAt": "Koblet {{ date }}",
     "groups": {
       "deviation_action": "Tiltak",

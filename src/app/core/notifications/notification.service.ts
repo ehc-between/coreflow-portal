@@ -22,7 +22,12 @@ export interface NotificationAction {
   /** i18n key of the link text. */
   readonly label: string;
   /** Router URL (may carry a query string), e.g. `/tasks/<id>` or `/my-work?tab=review`. */
-  readonly link: string;
+  readonly link?: string;
+  /**
+   * Instead of a link: run this when the user picks the action (e.g. "Angre" after
+   * completing a task). The toast closes first.
+   */
+  readonly run?: () => void;
 }
 
 /**

@@ -5,7 +5,12 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { configureKit, flushEntityTypes, kitUrl, tick } from './kit.testing';
 import { WatchButton } from '../activity/watch-button';
-import { RecordDetailLayout, RecordTab, splitRecordTabs } from './record-detail-layout';
+import {
+  RecordDetailLayout,
+  RecordTab,
+  recordTabRow,
+  splitRecordTabs,
+} from './record-detail-layout';
 import { RecordMissingItem, RecordPageContext } from './record-page-context';
 import { RecordListPage } from './record-list-page';
 import { SavedView, SavedViewsService, savedViewsKey } from './saved-views.service';
@@ -132,12 +137,33 @@ function connections(n: number, suggestions = 0) {
 
 describe('splitRecordTabs', () => {
   it('keeps every tab in the row and nothing under "Mer"', () => {
-    expect(
-      splitRecordTabs(['details', 'related', 'activity', 'comments', 'attachments', 'revisions']),
-    ).toEqual({
-      row: ['details', 'related', 'activity', 'comments', 'attachments', 'revisions'],
+    expect(splitRecordTabs(['details', 'related', 'comments', 'attachments', 'history'])).toEqual({
+      row: ['details', 'related', 'comments', 'attachments', 'history'],
       more: [],
     });
+  });
+});
+
+describe('recordTabRow', () => {
+  it('merges Aktivitet and Historikk into one "Historikk" placed last', () => {
+    expect(
+      recordTabRow([
+        'details',
+        'related',
+        'activity',
+        'comments',
+        'attachments',
+        'revisions',
+        'tasks',
+      ]),
+    ).toEqual(['details', 'related', 'comments', 'attachments', 'tasks', 'history']);
+    expect(recordTabRow(['details', 'tasks', 'related', 'activity'])).toEqual([
+      'details',
+      'tasks',
+      'related',
+      'history',
+    ]);
+    expect(recordTabRow(['details', 'related'])).toEqual(['details', 'related']);
   });
 });
 
@@ -148,7 +174,7 @@ describe('RecordDetailLayout', () => {
     http.verify();
   });
 
-  it('shows one tab row (Details · Related · Activity · More) and opens kit tabs on demand', async () => {
+  it('shows one tab row (… · Tasks · History) and opens kit tabs on demand', async () => {
     const { http } = configureKit(DetailHost);
     const fixture = TestBed.createComponent(DetailHost);
     await render(fixture);
@@ -157,11 +183,10 @@ describe('RecordDetailLayout', () => {
     expect([...tabs].map((t) => t.textContent?.trim())).toEqual([
       'Details',
       'Related',
-      'Activity',
       'Comments',
       'Attachments',
-      'History',
       'Tasks',
+      'History',
     ]);
     // No tab hides under a "Mer" menu.
     expect(el.querySelector('[data-testid="tab-more"]')).toBeNull();
@@ -171,7 +196,7 @@ describe('RecordDetailLayout', () => {
     expect(el.querySelector('[data-testid="tasks-slot"]')?.closest('[hidden]')).not.toBeNull();
     // No module sub-navigation on a record page.
     expect(el.querySelector('[data-testid="module-nav"]')).toBeNull();
-    // The connections (aside panel + Related count) load once; other kit tabs on demand.
+    // The connections (Related count) load once; other kit tabs on demand.
     http.expectOne((r) => r.url === kitUrl('connections')).flush(connections(3));
     http.expectOne((r) => r.url === kitUrl('create-flows')).flush({ items: [] });
     // One follow state: the menu's, not the page's own button.
@@ -183,11 +208,8 @@ describe('RecordDetailLayout', () => {
     expect(el.querySelector('[data-testid="watch-button"]')).toBeNull();
     expect(el.querySelector('[data-testid="watch-menu-item"]')?.textContent).toContain('Follow');
     expect(el.querySelector('[data-testid="tab-count-related"]')?.textContent?.trim()).toBe('3');
-    const panel = el.querySelector('[data-testid="connections-panel"]')!;
-    expect(panel.textContent).toContain('3 records');
-    // Compact panel: map and "ask" live in the header's "Mer" menu.
-    expect(panel.querySelector('[data-testid="connections-map"]')).toBeNull();
-    expect(panel.querySelector('[data-testid="connections-ask"]')).toBeNull();
+    // Owner decision 2026-12-04: no "Koblet til" in the aside; map and "ask" are in "Mer".
+    expect(el.querySelector('[data-testid="connections-panel"]')).toBeNull();
     const header = el.querySelector('[data-testid="page-actions"]')!;
     expect(header.querySelector('[data-testid="record-show-map"]')).not.toBeNull();
     expect(header.querySelector('[data-testid="record-ask"]')).not.toBeNull();
@@ -206,8 +228,9 @@ describe('RecordDetailLayout', () => {
     // Arrow keys move between the row's tabs.
     tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     await render(fixture);
-    http.expectOne((r) => r.url === kitUrl('timeline')).flush({ items: [], next_before: null });
     expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+    http.expectOne((r) => r.url === kitUrl('comments')).flush({ items: [] });
+    http.expectOne(kitUrl('access-subjects')).flush({ users: [], departments: [] });
 
     // The other tabs sit in the same row.
     more.querySelector<HTMLElement>('[data-testid="tab-tasks"]')!.click();
@@ -215,14 +238,12 @@ describe('RecordDetailLayout', () => {
     expect(el.querySelector('[data-testid="tasks-slot"]')?.closest('[hidden]')).toBeNull();
     expect(TestBed.inject(Router).url).toBe('/?tab=tasks');
 
-    more.querySelector<HTMLElement>('[data-testid="tab-revisions"]')!.click();
+    // One "Historikk": the events and the saved versions, loaded when opened.
+    more.querySelector<HTMLElement>('[data-testid="tab-history"]')!.click();
     await render(fixture);
+    http.expectOne((r) => r.url === kitUrl('timeline')).flush({ items: [], next_before: null });
     http.expectOne((r) => r.url === kitUrl('revisions')).flush({ items: [] });
-
-    more.querySelector<HTMLElement>('[data-testid="tab-comments"]')!.click();
-    await render(fixture);
-    http.expectOne((r) => r.url === kitUrl('comments')).flush({ items: [] });
-    http.expectOne(kitUrl('access-subjects')).flush({ users: [], departments: [] });
+    expect(TestBed.inject(Router).url).toBe('/?tab=history');
 
     more.querySelector<HTMLElement>('[data-testid="tab-attachments"]')!.click();
     await render(fixture);
@@ -231,7 +252,7 @@ describe('RecordDetailLayout', () => {
     att.flush([]);
   });
 
-  it('offers create-from-here flows in "Mer" and opens the Related tab from the panel', async () => {
+  it('offers create-from-here flows in "Mer"', async () => {
     const { http, ask } = configureKit(DetailHost);
     const fixture = TestBed.createComponent(DetailHost);
     await render(fixture);
@@ -271,7 +292,7 @@ describe('RecordDetailLayout', () => {
     expect(ask.prompts).toHaveLength(1);
     expect(ask.prompts[0]).toContain('d1');
 
-    el.querySelector<HTMLElement>('[data-testid="connections-show-all"]')!.click();
+    el.querySelector<HTMLElement>('[data-testid="tab-related"]')!.click();
     await render(fixture);
     expect(TestBed.inject(Router).url).toBe('/?tab=related');
     expect(el.querySelectorAll('[data-testid="link"]')).toHaveLength(1);

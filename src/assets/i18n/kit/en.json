@@ -233,6 +233,20 @@
       "changed": "changed"
     }
   },
+  "history": {
+    "title": "History",
+    "empty": "Nothing has happened yet.",
+    "emptyHint": "Status changes, edits, links and workflow steps appear here, newest first. Comments have their own tab.",
+    "loadMore": "Show older history",
+    "compare": "Compare versions",
+    "compareFrom": "From version",
+    "compareTo": "To version",
+    "version": "Version {{ no }}",
+    "versionStep": "Version {{ from }} → {{ to }}",
+    "showVersion": "Show version {{ no }}",
+    "savedVersion": "{{ actor }} saved version {{ no }}",
+    "firstVersion": "{{ actor }} saved the first version"
+  },
   "notifications": {
     "commentCreated": "{{ actor_name }} commented on a record you follow",
     "commentMentioned": "{{ actor_name }} mentioned you in a comment",
@@ -267,7 +281,8 @@
       "comments": "Comments",
       "attachments": "Attachments",
       "revisions": "History",
-      "tasks": "Tasks"
+      "tasks": "Tasks",
+      "history": "History"
     },
     "more": "More",
     "findRequirements": "Suggest more requirements",
@@ -399,7 +414,6 @@
     },
     "count": "Connected to {{ count }} records",
     "countOne": "Connected to 1 record",
-    "shownAbove": "shown above",
     "linkedAt": "Linked {{ date }}",
     "groups": {
       "deviation_action": "Actions",

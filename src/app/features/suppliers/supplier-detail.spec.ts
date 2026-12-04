@@ -176,7 +176,7 @@ describe('SupplierDetailPage', () => {
 
   it('opens "Start evaluation" from the header on any tab, with the recommended kind', async () => {
     const { root, render, api } = await setup();
-    root.querySelector<HTMLButtonElement>('[data-testid="tab-activity"]')!.click();
+    root.querySelector<HTMLButtonElement>('[data-testid="tab-history"]')!.click();
     await render();
     root.querySelector<HTMLElement>('[data-testid="header-start-evaluation"] button')!.click();
     await render();

@@ -281,7 +281,6 @@ export function metricMissing(m: Metric, actions: MetricMissingActions): RecordM
             [canEdit]="perms.write()"
             [fieldLabels]="fieldLabels"
             [missing]="missing()"
-            [connectionsLast]="connectionsLast"
           >
             <ng-container ngProjectAs="[meta]">
               <span class="font-mono">{{ m.code }}</span>
@@ -777,8 +776,6 @@ export class MetricDetail {
   protected readonly fieldLabels = METRIC_FIELD_LABELS;
   protected readonly frameworks = ENV_FRAMEWORKS;
   protected readonly buckets = TREND_BUCKETS;
-  /** Measurements are connections too; list the records they serve first. */
-  protected readonly connectionsLast: readonly string[] = [ENTITY_MEASUREMENT];
   protected readonly pageSize = MEASUREMENTS_PAGE;
   protected readonly displayUnit = displayUnit;
   protected readonly targetValue = targetBadgeValue;

@@ -312,7 +312,8 @@
     "deleted": "Oppgaven er slettet.",
     "seriesPaused": "Den gjentakende oppgaven er satt på pause.",
     "seriesResumed": "Den gjentakende oppgaven er gjenopptatt.",
-    "seriesDeleted": "Den gjentakende oppgaven er slettet."
+    "seriesDeleted": "Den gjentakende oppgaven er slettet.",
+    "undo": "Angre"
   },
   "errors": {
     "title_required": "Gi oppgaven en tittel.",
@@ -505,5 +506,12 @@
     "titles": {
       "requirementSuggestions": "Bekreft foreslåtte krav ({{ count }})"
     }
+  },
+  "aside": {
+    "title": "Oppgaver",
+    "empty": "Ingen åpne oppgaver",
+    "done": "{{ count }} fullført",
+    "showAll": "Se alle oppgaver ({{ count }})",
+    "new": "+ Ny oppgave"
   }
 }

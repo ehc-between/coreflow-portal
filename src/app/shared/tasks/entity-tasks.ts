@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   effect,
   inject,
@@ -11,12 +10,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Subscription } from 'rxjs';
-import { NotificationService } from '../../core/notifications/notification.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
-import { taskErrorKey } from '../../core/tasks/task-errors';
-import { AssigneeIn, Task } from '../../core/tasks/task.models';
-import { TasksApi } from '../../core/tasks/tasks-api';
+import { AssigneeIn } from '../../core/tasks/task.models';
+import { RecordPageContext } from '../kit/record-page-context';
 import { LocalizedTitlePipe } from '../i18n/localized-title.pipe';
 import { LocalDayPipe } from '../locale/locale-pipes';
 import { Badge } from '../ui/badge/badge';
@@ -26,16 +22,8 @@ import { SlideOver } from '../ui/slide-over/slide-over';
 import { AssigneeLabel } from './assignee-label';
 import { TaskForm, TaskFormResult, TaskFormValue } from './task-form';
 import { provideSharedScope } from '../../core/i18n/shared-scope';
-import {
-  isClosedStatus,
-  taskPriorityKey,
-  taskPriorityTone,
-  taskStatusKey,
-  taskStatusTone,
-} from './task-display';
-
-/** Tasks fetched per record (the API's page cap). */
-const LIMIT = 200;
+import { RecordTasksStore } from './record-tasks-store';
+import { taskPriorityKey, taskPriorityTone, taskStatusKey, taskStatusTone } from './task-display';
 
 /**
  * The tasks on one record (deviation, risk, audit …), for record detail pages:
@@ -43,6 +31,10 @@ const LIMIT = 200;
  * form in a side panel, and closed tasks behind a toggle. Reads need
  * `tasks:read` (and read access to the record); `canCreate` should reflect the
  * caller's edit right on the record plus `tasks:write`.
+ *
+ * On a record page (inside `app-record-detail-layout`) the tasks of the page's own
+ * record live in the layout's {@link RecordTasksStore}, shared with the aside's
+ * "Oppgaver" card (one request; completing in either place updates both).
  *
  *   <app-entity-tasks entityType="deviation" [entityId]="id" [canCreate]="canEdit()" />
  */
@@ -68,31 +60,31 @@ const LIMIT = 200;
         <h3 class="font-display text-[15px] font-bold text-fg">
           {{ 'tasks.entity.title' | transloco }}
         </h3>
-        @if (state() === 'ready') {
-          <app-badge tone="neutral">{{ openTasks().length }}</app-badge>
+        @if (store().state() === 'ready') {
+          <app-badge tone="neutral">{{ store().openTasks().length }}</app-badge>
         }
       </div>
 
-      @if (state() === 'loading') {
+      @if (store().state() === 'loading') {
         <p class="text-[13px] text-fg-muted">{{ 'tasks.common.loading' | transloco }}</p>
-      } @else if (state() === 'error') {
+      } @else if (store().state() === 'error') {
         <p class="text-[13px] text-fail">{{ 'tasks.common.loadFailed' | transloco }}</p>
-      } @else if (state() === 'ready') {
-        @if (openTasks().length === 0) {
+      } @else if (store().state() === 'ready') {
+        @if (store().openTasks().length === 0) {
           <p class="text-[13px] text-fg-muted">{{ 'tasks.entity.empty' | transloco }}</p>
         } @else {
           <ul class="divide-y divide-border rounded-card border border-border bg-surface">
-            @for (task of openTasks(); track task.id) {
+            @for (task of store().openTasks(); track task.id) {
               <li class="flex items-center gap-3 px-3 py-2.5" [class.bg-fail-soft]="task.overdue">
                 <input
                   type="checkbox"
                   class="h-4 w-4 flex-none"
-                  [checked]="busyId() === task.id"
-                  [disabled]="busyId() === task.id"
+                  [checked]="store().busyId() === task.id"
+                  [disabled]="store().busyId() === task.id"
                   [attr.aria-label]="
                     'tasks.entity.complete' | transloco: { title: (task | localizedTitle) }
                   "
-                  (change)="complete(task)"
+                  (change)="store().complete(task)"
                 />
                 <a
                   [routerLink]="['/tasks', task.id]"
@@ -155,7 +147,7 @@ const LIMIT = 200;
           </form>
         }
 
-        @if (closedTasks().length) {
+        @if (store().closedTasks().length) {
           <button
             type="button"
             class="self-start text-[12.5px] font-semibold text-accent hover:underline"
@@ -164,12 +156,12 @@ const LIMIT = 200;
           >
             {{
               (showClosed() ? 'tasks.entity.hideClosed' : 'tasks.entity.showClosed')
-                | transloco: { count: closedTasks().length }
+                | transloco: { count: store().closedTasks().length }
             }}
           </button>
           @if (showClosed()) {
             <ul class="divide-y divide-border rounded-card border border-border bg-surface">
-              @for (task of closedTasks(); track task.id) {
+              @for (task of store().closedTasks(); track task.id) {
                 <li class="flex items-center gap-3 px-3 py-2">
                   <app-icon
                     [name]="task.status === 'done' ? 'checkcircle' : 'x'"
@@ -211,9 +203,10 @@ const LIMIT = 200;
   `,
 })
 export class EntityTasks {
-  private readonly api = inject(TasksApi);
   private readonly selectedOrg = inject(SelectedOrgService);
-  private readonly notifications = inject(NotificationService);
+  private readonly page = inject(RecordPageContext, { optional: true });
+  private readonly shared = inject(RecordTasksStore, { optional: true });
+  private readonly local = new RecordTasksStore();
 
   readonly entityType = input.required<string>();
   readonly entityId = input.required<string>();
@@ -227,18 +220,11 @@ export class EntityTasks {
   protected readonly priorityKey = taskPriorityKey;
   protected readonly priorityTone = taskPriorityTone;
 
-  protected readonly state = signal<'idle' | 'loading' | 'error' | 'ready'>('idle');
-  private readonly tasks = signal<readonly Task[]>([]);
-  protected readonly openTasks = computed(() =>
-    this.tasks().filter((t) => !isClosedStatus(t.status)),
-  );
-  protected readonly closedTasks = computed(() =>
-    this.tasks().filter((t) => isClosedStatus(t.status)),
-  );
+  /** The page's shared store when this lists the page's own record, else a local one. */
+  protected readonly store = signal<RecordTasksStore>(this.local);
   protected readonly showClosed = signal(false);
   protected readonly quickTitle = signal('');
   protected readonly adding = signal(false);
-  protected readonly busyId = signal<string | null>(null);
   protected readonly formOpen = signal(false);
   protected readonly formValue = computed<TaskFormValue>(() => ({
     entityType: this.entityType(),
@@ -247,108 +233,60 @@ export class EntityTasks {
     assignee: this.defaultAssignee(),
   }));
 
-  private request = new Subscription();
-
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.request.unsubscribe());
     effect(() => {
       const orgId = this.selectedOrg.currentOrgId();
       const entityType = this.entityType();
       const entityId = this.entityId();
-      untracked(() => this.load(orgId, entityType, entityId));
+      const pageType = this.page?.entityType() ?? '';
+      const pageId = this.page?.entityId() ?? '';
+      untracked(() => {
+        if (this.shared && this.page) {
+          if (!pageId) {
+            return; // the layout has not said which record the page shows yet
+          }
+          if (pageType === entityType && pageId === entityId) {
+            this.store.set(this.shared);
+            this.shared.ensure(orgId, entityType, entityId);
+            return;
+          }
+        }
+        this.store.set(this.local);
+        this.local.load(orgId, entityType, entityId);
+      });
+    });
+    // Hand the aside what it needs to offer "+ Ny oppgave" for this record.
+    effect(() => {
+      const store = this.store();
+      const canCreate = this.canCreate();
+      const value = this.formValue();
+      untracked(() => {
+        store.canCreate.set(canCreate);
+        store.formValue.set(value);
+      });
     });
   }
 
   protected quickAdd(): void {
-    const orgId = this.selectedOrg.currentOrgId();
     const title = this.quickTitle().trim();
-    if (!orgId || !title || this.adding()) {
+    if (!title || this.adding()) {
       return;
     }
     this.adding.set(true);
-    this.api
-      .create(orgId, {
-        title,
-        entity_type: this.entityType(),
-        entity_id: this.entityId(),
-        assignee: this.defaultAssignee(),
-      })
-      .subscribe({
-        next: (task) => {
-          this.adding.set(false);
-          this.quickTitle.set('');
-          this.tasks.update((tasks) => sortTasks([...tasks, task]));
-        },
-        error: (error: unknown) => {
-          this.adding.set(false);
-          this.notifications.error(taskErrorKey(error));
-        },
-      });
-  }
-
-  protected complete(task: Task): void {
-    const orgId = this.selectedOrg.currentOrgId();
-    if (!orgId) {
-      return;
-    }
-    this.busyId.set(task.id);
-    this.api.complete(orgId, task.id).subscribe({
-      next: (done) => {
-        this.busyId.set(null);
-        this.replace(done);
-        this.notifications.success('tasks.notices.completed');
-        // A recurring task may have spawned its next occurrence.
-        if (done.recurrence_id) {
-          this.load(orgId, this.entityType(), this.entityId(), false);
-        }
-      },
-      error: (error: unknown) => {
-        this.busyId.set(null);
-        this.notifications.error(taskErrorKey(error));
-      },
+    this.store().create({ title, assignee: this.defaultAssignee() }, (ok) => {
+      this.adding.set(false);
+      if (ok) {
+        this.quickTitle.set('');
+      }
     });
   }
 
   protected onSaved(result: TaskFormResult): void {
     this.formOpen.set(false);
     if (result.task) {
-      this.replace(result.task);
+      this.store().replace(result.task);
     }
-  }
-
-  private replace(task: Task): void {
-    this.tasks.update((tasks) => {
-      const exists = tasks.some((t) => t.id === task.id);
-      return sortTasks(exists ? tasks.map((t) => (t.id === task.id ? task : t)) : [...tasks, task]);
-    });
-  }
-
-  private load(orgId: string | null, entityType: string, entityId: string, spinner = true): void {
-    this.request.unsubscribe();
-    if (!orgId || !entityType || !entityId) {
-      this.state.set('idle');
-      return;
-    }
-    if (spinner) {
-      this.state.set('loading');
-    }
-    this.request = this.api
-      .list(orgId, { entity_type: entityType, entity_id: entityId, sort: 'due_at', limit: LIMIT })
-      .subscribe({
-        next: (page) => {
-          this.tasks.set(sortTasks(page.items));
-          this.state.set('ready');
-        },
-        error: () => this.state.set('error'),
-      });
   }
 }
 
-/** Soonest due first, undated last, then by title. */
-export function sortTasks(tasks: readonly Task[]): Task[] {
-  return [...tasks].sort((a, b) => {
-    const ad = a.due_at ?? '￿';
-    const bd = b.due_at ?? '￿';
-    return ad === bd ? a.title.localeCompare(b.title) : ad < bd ? -1 : 1;
-  });
-}
+export { sortTasks } from './record-tasks-store';

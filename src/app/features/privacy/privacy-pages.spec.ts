@@ -301,7 +301,7 @@ describe('PrivacyRegisterDetail', () => {
     await render(fixture);
     flushSide(http);
     expect(el.querySelector('[data-testid="breach-clock"] app-status-badge')).toBeTruthy();
-    expect(el.querySelector('[data-testid="tab-revisions"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="tab-history"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="breach-decide"]')).toBeTruthy();
   });
 

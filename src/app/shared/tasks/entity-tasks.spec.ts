@@ -80,7 +80,10 @@ describe('EntityTasks', () => {
     );
     fixture.detectChanges();
     expect(api.complete).toHaveBeenCalledWith('org-1', 'b');
-    expect(toasts.success).toHaveBeenCalledWith('tasks.notices.completed');
+    expect(toasts.success).toHaveBeenCalledWith('tasks.notices.completed', undefined, {
+      label: 'tasks.notices.undo',
+      run: expect.any(Function),
+    });
     expect(titles()).toEqual(['Later']);
   });
 

@@ -3,8 +3,8 @@ import { LINK_TYPES } from '../../core/kit/kit.models';
 import { flowSourceType } from './kit-format';
 
 /**
- * How a record page's connections are grouped (aside "Koblet til" and the Related
- * tab share this, docs/ux-guide.md §2.7): one group per record type, with a plain
+ * How a record's connections are grouped (the Related tab and the finding panel's
+ * "Koblet til" share this, docs/ux-guide.md §2.7): one group per record type, with a plain
  * group name ("Tiltak", "Dokumenter"), its count and, when every connection in the
  * group has the same meaningful relation, that relation in the header
  * ("Opprettet fra", "Gjelder") instead of on each row.
@@ -19,8 +19,6 @@ export interface ConnectionView {
   readonly items: readonly ConnectionItem[];
   /** `kit` key of the group's shared relation ("Opprettet fra"), or null. */
   readonly relationKey: string | null;
-  /** Element id of the page section that already lists these (de-duplicated in the aside). */
-  readonly inBody: string | null;
 }
 
 /** One row of the compact aside list. */
@@ -29,13 +27,6 @@ export interface CompactGroup {
   /** The first rows of the group shown in the aside (may be empty: header line only). */
   readonly rows: readonly ConnectionItem[];
 }
-
-/**
- * Entity types a page already lists in its own body, as `entity_type → section id`
- * (e.g. `{ deviation_action: 'deviation-actions' }`). The aside then shows those
- * groups as one line, "Tiltak (2) · vises over", linking to the section.
- */
-export type ConnectionsInBody = Readonly<Record<string, string>>;
 
 /** `kit` key of a relation as a group header, or null when it says nothing new. */
 export function relationHeaderKey(item: ConnectionItem): string | null {
@@ -65,22 +56,16 @@ export function sharedRelationKey(items: readonly ConnectionItem[]): string | nu
 }
 
 /**
- * The server's groups in display order: records before tasks, `lastTypes` after the
- * other records, otherwise as the server sorted them (biggest first). `linkTypes`
- * limits the items to some relationships (the server totals then no longer apply).
+ * The server's groups in display order: records before tasks, otherwise as the
+ * server sorted them (biggest first). `linkTypes` limits the items to some
+ * relationships (the server totals then no longer apply).
  */
 export function connectionViews(
   groups: readonly ConnectionGroup[],
-  options: {
-    readonly lastTypes?: readonly string[];
-    readonly inBody?: ConnectionsInBody;
-    readonly linkTypes?: readonly string[];
-  } = {},
+  options: { readonly linkTypes?: readonly string[] } = {},
 ): ConnectionView[] {
-  const last = options.lastTypes ?? [];
   const only = options.linkTypes && options.linkTypes.length > 0 ? options.linkTypes : null;
-  const rank = (g: ConnectionGroup) =>
-    g.kind === 'task' ? 2 : last.includes(g.entity_type) ? 1 : 0;
+  const rank = (g: ConnectionGroup) => (g.kind === 'task' ? 1 : 0);
   return [...groups]
     .map((g, index) => ({ g, index }))
     .sort((a, b) => rank(a.g) - rank(b.g) || a.index - b.index)
@@ -94,7 +79,6 @@ export function connectionViews(
         count: only ? items.length : Math.max(g.count, items.length),
         items,
         relationKey: sharedRelationKey(items),
-        inBody: options.inBody?.[g.entity_type] ?? null,
       };
     })
     .filter((g) => g.items.length > 0 || (!only && g.count > 0));
@@ -111,9 +95,9 @@ export interface CompactList {
 
 /**
  * The compact aside list: at most `limit` rows in all, spread over the groups (every
- * group gets its first row before any group gets a second). Groups the page already
- * shows get no rows (a single "shown above" line); groups past the budget fold into
- * one "+ N more types" line, so the aside stays short and every count stays known.
+ * group gets its first row before any group gets a second). Groups past the budget
+ * fold into one "+ N more types" line, so the list stays short and every count
+ * stays known.
  */
 export function compactGroups(views: readonly ConnectionView[], limit: number): CompactList {
   const shown = new Map<string, number>();
@@ -125,7 +109,7 @@ export function compactGroups(views: readonly ConnectionView[], limit: number): 
       if (budget === 0) {
         break;
       }
-      if (view.inBody || view.items.length <= round) {
+      if (view.items.length <= round) {
         continue;
       }
       shown.set(view.key, round + 1);
@@ -136,9 +120,7 @@ export function compactGroups(views: readonly ConnectionView[], limit: number): 
   const groups: CompactGroup[] = [];
   const more: ConnectionView[] = [];
   for (const group of views) {
-    if (group.inBody) {
-      groups.push({ group, rows: [] });
-    } else if (shown.has(group.key)) {
+    if (shown.has(group.key)) {
       groups.push({ group, rows: group.items.slice(0, shown.get(group.key)) });
     } else {
       more.push(group);

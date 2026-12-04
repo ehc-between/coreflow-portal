@@ -2,42 +2,25 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  computed,
   effect,
   inject,
   input,
   signal,
   untracked,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
-import { AiAvailability } from '../../core/ai/ai-availability';
 import { LanguageService } from '../../core/i18n/language.service';
-import { EntityTypesService } from '../../core/kit/entity-types.service';
 import { KitApi } from '../../core/kit/kit-api';
 import { kitErrorKey } from '../../core/kit/kit-errors';
-import { RevisionCompare, RevisionDetail, RevisionSummary } from '../../core/kit/kit.models';
+import { RevisionSummary } from '../../core/kit/kit.models';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
-import { AskPanelService } from '../../features/ask/ask-panel.service';
 import { LocalDatePipe } from '../locale/locale-pipes';
 import { Alert } from '../ui/alert/alert';
 import { Button } from '../ui/button/button';
-import { Icon } from '../ui/icon/icon';
-import { DisplayValue, displayValue, fieldLabel } from './kit-format';
+import { fieldLabel } from './kit-format';
+import { RevisionDiff, RevisionView } from './revision-diff';
 import { provideKitScope } from './kit-scope';
-
-/** What the detail panel shows: a comparison, or one revision's contents. */
-type RevisionView =
-  | { readonly kind: 'compare'; readonly data: RevisionCompare }
-  | { readonly kind: 'snapshot'; readonly data: RevisionDetail };
-
-interface ViewRow {
-  readonly field: string;
-  readonly label: string;
-  readonly before: DisplayValue | null;
-  readonly after: DisplayValue;
-}
 
 /**
  * Revision history of a controlled record (F8 revisions): who changed which
@@ -48,7 +31,7 @@ interface ViewRow {
  */
 @Component({
   selector: 'app-revision-history',
-  imports: [NgTemplateOutlet, TranslocoPipe, LocalDatePipe, Alert, Button, Icon],
+  imports: [TranslocoPipe, LocalDatePipe, Alert, Button, RevisionDiff],
   viewProviders: [provideKitScope()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -162,113 +145,23 @@ interface ViewRow {
         @if (viewLoading()) {
           <p class="mt-3 text-[13px] text-fg-muted">{{ 'common.loading' | transloco }}</p>
         } @else if (view(); as v) {
-          <div
-            class="mt-4 rounded-[10px] border border-border bg-surface-2/40"
-            data-testid="revision-view"
-            aria-live="polite"
-          >
-            <div
-              class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2"
-            >
-              <h3 class="text-[13.5px] font-semibold text-fg">
-                @if (v.kind === 'compare') {
-                  {{
-                    'kit.revisions.comparing'
-                      | transloco: { from: v.data.from.revision_no, to: v.data.to.revision_no }
-                  }}
-                } @else {
-                  {{ 'kit.revisions.snapshotTitle' | transloco: { no: v.data.revision_no } }}
-                }
-              </h3>
-              <div class="flex items-center gap-2">
-                @if (v.kind === 'compare' && aiAvailable() && v.data.changes.length > 0) {
-                  <app-button size="sm" variant="ghost" (click)="explain(v.data)">
-                    <app-icon name="spark" [size]="14" />
-                    {{ 'kit.revisions.explain' | transloco }}
-                  </app-button>
-                }
-                <app-button size="sm" variant="ghost" (click)="view.set(null)">
-                  {{ 'kit.revisions.hide' | transloco }}
-                </app-button>
-              </div>
-            </div>
-            @if (rows().length === 0) {
-              <p class="px-3 py-3 text-[13px] text-fg-muted">
-                {{ 'kit.revisions.noChanges' | transloco }}
-              </p>
-            } @else {
-              <div class="overflow-x-auto">
-                <table class="w-full min-w-[480px] text-left text-[12.5px]">
-                  <thead>
-                    <tr class="text-[11.5px] tracking-[0.04em] text-fg-subtle uppercase">
-                      <th scope="col" class="w-[24%] px-3 py-2 font-semibold">
-                        {{ 'kit.revisions.field' | transloco }}
-                      </th>
-                      @if (v.kind === 'compare') {
-                        <th scope="col" class="px-3 py-2 font-semibold">
-                          {{ 'kit.revisions.before' | transloco: { no: v.data.from.revision_no } }}
-                        </th>
-                        <th scope="col" class="px-3 py-2 font-semibold">
-                          {{ 'kit.revisions.after' | transloco: { no: v.data.to.revision_no } }}
-                        </th>
-                      } @else {
-                        <th scope="col" class="px-3 py-2 font-semibold">
-                          {{ 'kit.revisions.value' | transloco }}
-                        </th>
-                      }
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-border">
-                    @for (row of rows(); track row.field) {
-                      <tr class="align-top" data-testid="revision-row">
-                        <th scope="row" class="px-3 py-2 font-semibold text-fg">{{ row.label }}</th>
-                        @if (v.kind === 'compare') {
-                          <td class="bg-fail-soft/40 px-3 py-2 text-fg">
-                            <ng-container
-                              *ngTemplateOutlet="valueTpl; context: { $implicit: row.before }"
-                            />
-                          </td>
-                        }
-                        <td
-                          [class]="
-                            v.kind === 'compare'
-                              ? 'bg-pass-soft/40 px-3 py-2 text-fg'
-                              : 'px-3 py-2 text-fg'
-                          "
-                        >
-                          <ng-container
-                            *ngTemplateOutlet="valueTpl; context: { $implicit: row.after }"
-                          />
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            }
-          </div>
+          <app-revision-diff
+            class="mt-4 block"
+            [view]="v"
+            [entityType]="entityType()"
+            [entityId]="entityId()"
+            [fieldLabels]="fieldLabels()"
+            (hide)="view.set(null)"
+          />
         }
       }
     </section>
-
-    <ng-template #valueTpl let-value>
-      @if (!value || value.empty) {
-        <span class="text-fg-subtle italic">{{ 'kit.revisions.emptyValue' | transloco }}</span>
-      } @else if (value.block) {
-        <pre class="font-sans break-words whitespace-pre-wrap">{{ value.text }}</pre>
-      } @else {
-        <span class="break-words">{{ value.text }}</span>
-      }
-    </ng-template>
   `,
 })
 export class RevisionHistory {
   private readonly api = inject(KitApi);
   private readonly selectedOrg = inject(SelectedOrgService);
   private readonly language = inject(LanguageService);
-  private readonly entityTypes = inject(EntityTypesService);
-  private readonly ai = inject(AiAvailability);
-  private readonly ask = inject(AskPanelService);
 
   readonly entityType = input.required<string>();
   readonly entityId = input.required<string>();
@@ -283,31 +176,6 @@ export class RevisionHistory {
   protected readonly view = signal<RevisionView | null>(null);
   protected readonly viewLoading = signal(false);
   protected readonly viewErrorKey = signal<string | null>(null);
-
-  protected readonly aiAvailable = computed(() => !this.ai.unavailable());
-
-  protected readonly rows = computed<readonly ViewRow[]>(() => {
-    const view = this.view();
-    if (!view) {
-      return [];
-    }
-    const yes = this.language.translate('kit.revisions.yes');
-    const no = this.language.translate('kit.revisions.no');
-    if (view.kind === 'compare') {
-      return view.data.changes.map((change) => ({
-        field: change.field,
-        label: this.label(change.field),
-        before: displayValue(change.before, yes, no),
-        after: displayValue(change.after, yes, no),
-      }));
-    }
-    return Object.entries(view.data.snapshot).map(([field, value]) => ({
-      field,
-      label: this.label(field),
-      before: null,
-      after: displayValue(value, yes, no),
-    }));
-  });
 
   private loadSub: Subscription | null = null;
   private viewSub: Subscription | null = null;
@@ -381,18 +249,6 @@ export class RevisionHistory {
       next: (data) => this.finishView({ kind: 'snapshot', data }),
       error: (error: unknown) => this.failView(error),
     });
-  }
-
-  protected explain(data: RevisionCompare): void {
-    this.ask.showWith(
-      this.language.translate('kit.ai.explainRevisions', {
-        from: data.from.revision_no,
-        to: data.to.revision_no,
-        type: this.entityTypes.label(this.entityType()),
-        entity_type: this.entityType(),
-        entity_id: this.entityId(),
-      }),
-    );
   }
 
   private compare(fromId: string, toId: string): void {

@@ -34,19 +34,22 @@ import { Breadcrumb, PageHeader } from '../ui/page-header/page-header';
 import { Comments } from './comments';
 import { syncFollowUpCard } from './follow-up-visibility';
 import { ConnectionMap } from './connection-map';
-import { ConnectionsInBody } from './connection-groups';
-import { ConnectionsPanel } from './connections-panel';
 import { ConnectionsStore } from './connections-store';
 import { CreateFromHere } from './create-from-here';
 import { provideKitScope } from './kit-scope';
 import { RecordMissingItem, RecordPageContext } from './record-page-context';
 import { RelatedItems } from './related-items';
-import { RevisionHistory } from './revision-history';
-import { Timeline } from './timeline';
+import { HistoryEvent, Timeline } from './timeline';
+import { RecordTasksCard } from '../tasks/record-tasks-card';
+import { RecordTasksStore } from '../tasks/record-tasks-store';
 
 export type { RecordMissingItem } from './record-page-context';
 
-/** The sections a record detail page can show. */
+/**
+ * The sections a record detail page can show. `activity` and `revisions` are the
+ * old names of `history` (owner decision 2026-12-04: one "Historikk" tab); pages
+ * may still list them and `?tab=activity` / `?tab=revisions` open `history`.
+ */
 export type RecordTab =
   | 'details'
   | 'related'
@@ -54,17 +57,32 @@ export type RecordTab =
   | 'comments'
   | 'attachments'
   | 'revisions'
-  | 'tasks';
+  | 'tasks'
+  | 'history';
 
 export const DEFAULT_RECORD_TABS: readonly RecordTab[] = [
   'details',
   'related',
-  'activity',
   'comments',
   'attachments',
+  'history',
 ];
 
-const KNOWN_TABS = new Set<string>([...DEFAULT_RECORD_TABS, 'revisions', 'tasks']);
+const KNOWN_TABS = new Set<string>([...DEFAULT_RECORD_TABS, 'tasks']);
+/** Tab names that open the merged "Historikk". */
+const HISTORY_TABS = new Set<string>(['history', 'activity', 'revisions']);
+
+/**
+ * The tab row of a page's `tabs`: unknown names dropped, Aktivitet and Historikk
+ * merged into one "Historikk" placed last (Detaljer · Relatert · Kommentarer ·
+ * Vedlegg · Oppgaver · Historikk), the rest in the page's order.
+ */
+export function recordTabRow(tabs: readonly RecordTab[]): RecordTab[] {
+  const row = tabs.filter((t, i) => KNOWN_TABS.has(t) && tabs.indexOf(t) === i);
+  const withHistory = tabs.some((t) => HISTORY_TABS.has(t));
+  const rest = row.filter((t) => t !== 'history');
+  return withHistory ? [...rest, 'history'] : rest;
+}
 
 /**
  * Every tab sits in the tab row; none is hidden under "Mer" (product decision
@@ -88,14 +106,17 @@ let nextId = 0;
  *   app-page-header — breadcrumbs, h1 (`title` / `titleKey`), `[meta]` line
  *   (code · type · status), `[primary]` / `[secondary]` / `[overflow]` actions,
  *   the module's `settingsLink` gear and the page's "?" (help);
- *   one tab row with every tab (Detaljer · Relatert · Aktivitet · Kommentarer ·
- *   Vedlegg · Historikk · Oppgaver), with count badges (`counts`);
+ *   one tab row with every tab (Detaljer · Relatert · Kommentarer · Vedlegg ·
+ *   Oppgaver · Historikk), with count badges (`counts`); "Historikk" is one
+ *   timeline of events and saved revisions ({@link recordTabRow});
  *   an aside with ordered slots: "Hva mangler" (`missing` plus what the kit
  *   knows is waiting: suggested requirements and links), `[aside-requirements]`
  *   (Krav dette dokumenterer; with `requirementsPanel` the default
  *   `app-supports-requirements` renders, compact: three chips and "+N"),
- *   `[aside-connections]` (compact connections panel), `[aside]` (module
- *   summary) and `[aside-learn]`.
+ *   `[aside-connections]` / `[follow-up-connections]` (the page's own lines),
+ *   "Oppgaver" (the record's open tasks, {@link RecordTasksCard}, on pages with a
+ *   Tasks tab), `[follow-up-meta]`, then `[aside]` (module summary) and
+ *   `[aside-learn]`.
  *
  * "Mer ⋯" in the header holds what used to sit on the page: Følg (the follow
  * button), Lag ny fra denne (`createFlows`), Vis kart, Spør om koblingene and
@@ -104,18 +125,18 @@ let nextId = 0;
  * sub-navigation (`[nav]`) is not shown on record pages: the breadcrumbs lead
  * back to the module. Kit pieces find the page through {@link RecordPageContext}.
  *
- * Connections (P4): by default `[aside-connections]` renders
- * `app-connections-panel`, and the Related tab gets its count from the same data
- * (unless `counts.related` is passed). `connectionsPanel` / `createFlows` turn
- * them off.
+ * Connections (P4) live in the Related tab, which gets its count from the page's
+ * {@link ConnectionsStore} (unless `counts.related` is passed); the aside no longer
+ * lists them (owner decision 2026-12-04). `connectionsPanel` / `createFlows` turn
+ * the connection tools off. Tasks: the Tasks tab's `app-entity-tasks` loads the
+ * page's {@link RecordTasksStore} and the aside's "Oppgaver" reads it (one request).
  *
  * Older pages keep working: `[header]` is shown above the heading area (pages that
  * render their own h1 there pass no title), and `[actions]` sit with the
  * secondary actions. "Details" is the default slot and "Tasks" the `[tasks]` slot
- * (project F2's `<app-entity-tasks>`); related items, activity, comments,
- * attachments and revisions are the shared kit components, rendered when their
- * tab is opened (`customActivity` swaps the activity tab for the `[activity]`
- * slot). `[aside]` is a side column on wide screens (below the tabs on small
+ * (project F2's `<app-entity-tasks>`); related items, comments, attachments and
+ * the history are the shared kit components, rendered when their tab is opened
+ * (`historyEvents` gives the history the module's own event rows). `[aside]` is a side column on wide screens (below the tabs on small
  * ones). The open tab is kept in the `?tab=` query parameter so links and
  * reloads return to it. Page context for the assistant is registered by the
  * module page, not here.
@@ -130,21 +151,21 @@ let nextId = 0;
     Attachments,
     Comments,
     ConnectionMap,
-    ConnectionsPanel,
     CreateFromHere,
     Icon,
     MenuItem,
     OverflowMenu,
     RelatedItems,
-    RevisionHistory,
     Timeline,
     WatchButton,
     DiscussButton,
+    RecordTasksCard,
   ],
-  // One connections store per page: the aside panel, the Related tab and its
-  // count share it (P4). One page context: the kit pieces projected into the
-  // page hand their controls to the layout (U29).
-  providers: [ConnectionsStore, RecordPageContext],
+  // One connections store per page: the Related tab, its count and "Hva mangler"
+  // share it (P4). One tasks store: the Tasks tab (app-entity-tasks) loads it, the
+  // aside's "Oppgaver" reads it. One page context: the kit pieces projected into
+  // the page hand their controls to the layout (U29).
+  providers: [ConnectionsStore, RecordTasksStore, RecordPageContext],
   viewProviders: [provideKitScope()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -375,9 +396,6 @@ let nextId = 0;
             <div [hidden]="active() !== 'tasks'">
               <ng-content select="[tasks]" />
             </div>
-            <div [hidden]="active() !== 'activity' || !customActivity()">
-              <ng-content select="[activity]" />
-            </div>
             @switch (active()) {
               @case ('related') {
                 <app-related-items
@@ -387,11 +405,15 @@ let nextId = 0;
                   [linkTypes]="linkTypes()"
                 />
               }
-              @case (customActivity() ? '' : 'activity') {
+              @case ('history') {
                 <app-timeline
                   [entityType]="entityType()"
                   [entityId]="entityId()"
                   [includeAudit]="includeAudit()"
+                  [history]="true"
+                  [events]="historyEvents()"
+                  [fieldLabels]="fieldLabels()"
+                  (count)="historyCount.set($event)"
                 />
               }
               @case ('comments') {
@@ -406,13 +428,6 @@ let nextId = 0;
                   [entityType]="entityType()"
                   [entityId]="entityId()"
                   [canEdit]="canEdit()"
-                />
-              }
-              @case ('revisions') {
-                <app-revision-history
-                  [entityType]="entityType()"
-                  [entityId]="entityId()"
-                  [fieldLabels]="fieldLabels()"
                 />
               }
             }
@@ -549,23 +564,22 @@ let nextId = 0;
               data-testid="record-follow-up-connections"
               data-follow-up-block
             >
-              <ng-content select="[aside-connections]">
-                @if (connectionsPanel()) {
-                  <app-connections-panel
-                    [entityType]="entityType()"
-                    [entityId]="entityId()"
-                    [canEdit]="canEdit()"
-                    [relatedTab]="hasRelatedTab()"
-                    [compact]="true"
-                    [variant]="anatomy() ? 'section' : 'card'"
-                    [lastTypes]="connectionsLast()"
-                    [inBody]="connectionsInBody()"
-                    (showAll)="showRelated()"
-                    (revealSection)="showDetails()"
-                  />
-                }
-              </ng-content>
+              <ng-content select="[aside-connections]" />
               <ng-content select="[follow-up-connections]" />
+            </div>
+            <!-- Owner decision 2026-12-04: the record's open tasks here, not "Koblet til"
+                 (connections stay in the Relatert tab). -->
+            <div
+              [class]="anatomy() ? 'border-t border-border px-4 py-4' : 'contents'"
+              data-testid="record-follow-up-tasks"
+              data-follow-up-block
+            >
+              @if (hasTasksTab()) {
+                <app-record-tasks-card
+                  [variant]="anatomy() ? 'section' : 'card'"
+                  (showAll)="showTasks()"
+                />
+              }
             </div>
             <div
               [class]="
@@ -621,24 +635,15 @@ export class RecordDetailLayout {
   /** Render the default "Krav dette dokumenterer" panel in `[aside-requirements]`. */
   readonly requirementsPanel = input(false);
   /**
-   * Render the default connections panel in `[aside-connections]` (P4): what the
-   * record is connected to and "Link to…"; "Vis kart" and "Spør om koblingene"
-   * are in "Mer ⋯".
+   * Offer the connection tools (P4): "Vis kart" and "Spør om koblingene" in "Mer ⋯"
+   * and suggested links in "Hva mangler". The connections themselves are in the
+   * Relatert tab (no longer in the aside, owner decision 2026-12-04).
    */
   readonly connectionsPanel = input(true);
-  /** Entity types the connections part lists last (children such as measurements). */
-  readonly connectionsLast = input<readonly string[]>([]);
-  /**
-   * Entity types this page already lists in its own body, as `entity_type → id of
-   * that section` (e.g. `{ deviation_action: 'deviation-actions' }`). The aside
-   * shows those groups as one line, "Tiltak (2) · vises over", that jumps to the
-   * section instead of repeating the rows. The Related tab still lists everything.
-   */
-  readonly connectionsInBody = input<ConnectionsInBody>({});
   /**
    * Use the detail-page anatomy (docs/ux-guide.md §2.7): `[record-lead]`
    * ("Hovedinformasjon") first, one "Oppfølging" card in the aside (what is
-   * missing, requirements, connections, `[follow-up-meta]`), assistant actions in
+   * missing, requirements, open tasks, `[follow-up-meta]`), assistant actions in
    * the header's "Spør KI" menu (`[ask]`), and on phones lead, card, then tabs.
    */
   readonly anatomy = input(false);
@@ -668,13 +673,14 @@ export class RecordDetailLayout {
   readonly canEdit = input(false);
   readonly canComment = input(true);
   /**
-   * The module renders its own case history in the `[activity]` slot instead of
-   * the generic timeline (one history per record, not two that disagree).
+   * The module's own case history rows for "Historikk", instead of the timeline
+   * API's events (one history per record, not two that disagree). Saved revisions
+   * are merged in either way. Leave out comments: they have their own tab.
    */
-  readonly customActivity = input(false);
-  /** Start the activity tab with audit-log rows (for `audit:read` holders). */
+  readonly historyEvents = input<readonly HistoryEvent[] | null>(null);
+  /** Start "Historikk" with audit-log rows (for `audit:read` holders). */
   readonly includeAudit = input(false);
-  /** Snapshot field -> i18n key, for the revisions tab. */
+  /** Snapshot field -> i18n key, for the version diffs in "Historikk". */
   readonly fieldLabels = input<Readonly<Record<string, string>> | undefined>(undefined);
   /** Limit the related tab to these link types. */
   readonly linkTypes = input<readonly string[] | undefined>(undefined);
@@ -693,9 +699,11 @@ export class RecordDetailLayout {
   protected readonly aiAvailable = computed(() => !this.ai.unavailable());
 
   protected readonly visibleTabs = computed(() => {
-    const tabs = this.tabs().filter((t) => KNOWN_TABS.has(t));
+    const tabs = recordTabRow(this.tabs());
     return tabs.length > 0 ? tabs : DEFAULT_RECORD_TABS;
   });
+  /** Rows in "Historikk" once it has been opened (its count badge). */
+  protected readonly historyCount = signal<number | null>(null);
 
   private readonly split = computed(() => splitRecordTabs(this.visibleTabs()));
   protected readonly rowTabs = computed(() => this.split().row);
@@ -708,7 +716,8 @@ export class RecordDetailLayout {
   );
 
   protected readonly active = linkedSignal<RecordTab>(() => {
-    const requested = this.requestedTab();
+    const raw = this.requestedTab();
+    const requested = raw && HISTORY_TABS.has(raw) ? 'history' : raw;
     const tabs = this.visibleTabs();
     return tabs.find((t) => t === requested) ?? tabs[0];
   });
@@ -723,6 +732,8 @@ export class RecordDetailLayout {
   );
 
   protected readonly hasRelatedTab = computed(() => this.visibleTabs().includes('related'));
+  /** The aside lists open tasks only where the Tasks tab holds the record's tasks. */
+  protected readonly hasTasksTab = computed(() => this.visibleTabs().includes('tasks'));
 
   /** The "Hva mangler" lines: the page's own, then the decisions the kit knows are waiting. */
   protected readonly missingItems = computed<readonly RecordMissingItem[]>(() => {
@@ -775,6 +786,7 @@ export class RecordDetailLayout {
       untracked(() => {
         this.page.entityType.set(type);
         this.page.entityId.set(id);
+        this.historyCount.set(null);
       });
       if (this.hasRelatedTab() || this.connectionsPanel()) {
         untracked(() => this.connections.setRecord(type, id));
@@ -846,17 +858,19 @@ export class RecordDetailLayout {
     });
   }
 
-  /** "Vises over" in the connections panel: the page body (details tab) holds that section. */
-  protected showDetails(): void {
-    if (this.visibleTabs().includes('details')) {
-      this.select('details');
-    }
+  /** "Hva mangler" → suggested links: open the Related tab and bring it into view. */
+  protected showRelated(): void {
+    this.openTab('related');
   }
 
-  /** "Show all" in the connections panel: open the Related tab and bring it into view. */
-  protected showRelated(): void {
-    this.select('related');
-    const index = this.rowTabs().indexOf('related');
+  /** "Se alle oppgaver" in the aside: open the Tasks tab and bring it into view. */
+  protected showTasks(): void {
+    this.openTab('tasks');
+  }
+
+  private openTab(tab: RecordTab): void {
+    this.select(tab);
+    const index = this.rowTabs().indexOf(tab);
     const button = index >= 0 ? this.tabButtons()[index]?.nativeElement : undefined;
     button?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
     button?.focus({ preventScroll: true });
@@ -873,7 +887,11 @@ export class RecordDetailLayout {
   }
 
   protected countFor(tab: RecordTab): number | null {
-    const explicit = this.counts()?.[tab];
+    const counts = this.counts();
+    const explicit =
+      tab === 'history'
+        ? (this.historyCount() ?? counts?.history ?? counts?.activity ?? counts?.revisions)
+        : counts?.[tab];
     const count =
       explicit === undefined && tab === 'related' && this.hasRelatedTab()
         ? this.connections.relatedCount()

@@ -296,9 +296,6 @@ export function planMissing(
         [anatomy]="true"
         entityType="audit_plan"
         [entityId]="p.id"
-        [connectionsInBody]="
-          p.status !== 'planned' || p.findings_total ? { audit_finding: sections.findings } : {}
-        "
         [title]="p.title"
         [breadcrumbs]="[
           { labelKey: 'modules.names.audits', link: '/audits' },

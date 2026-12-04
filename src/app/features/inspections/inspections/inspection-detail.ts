@@ -170,7 +170,6 @@ export const INSPECTION_FIELD_LABELS: Readonly<Record<string, string>> = {
         [anatomy]="true"
         [entityType]="entityType"
         [entityId]="ins.id"
-        [connectionsInBody]="showFindings() ? { inspection_finding: 'inspection-findings' } : {}"
         [title]="ins.title"
         [breadcrumbs]="[
           { labelKey: 'modules.names.inspections', link: '/inspections' },
