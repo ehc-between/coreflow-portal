@@ -729,5 +729,22 @@
       "update": "Update",
       "done": "Done"
     }
+  },
+  "nis2Triage": {
+    "title": "Significant incident (NIS2)?",
+    "intro": "A significant incident must be reported to the national CSIRT: early warning within 24 hours, incident notification within 72 hours and a final report within one month.",
+    "answers": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "Not assessed"
+    },
+    "unassessed": "Not assessed yet. The deadlines run until you answer.",
+    "notSignificant": "Not significant. The incident is not reported under NIS2.",
+    "stages": {
+      "nis2_early_warning": "Early warning (24 h)",
+      "nis2_notification": "Incident notification (72 h)",
+      "nis2_final_report": "Final report (1 month)"
+    },
+    "savedToast": "The assessment is saved."
   }
 }

@@ -32,6 +32,7 @@ export const HSE_NAV: readonly ModuleNavItem[] = [
   { labelKey: 'hse.nav.ppe', link: '/hse/ppe' },
   { labelKey: 'hse.nav.consultations', link: '/hse/consultations' },
   { labelKey: 'hse.nav.safetyRounds', link: '/hse/safety-rounds' },
+  { labelKey: 'hse.nav.chemicals', link: '/hse/chemicals' },
 ];
 
 /** The module root as the first breadcrumb (= nav label = module h1). */

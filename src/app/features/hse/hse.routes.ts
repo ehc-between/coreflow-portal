@@ -81,6 +81,10 @@ export default [
         path: 'safety-rounds',
         loadComponent: () => import('./safety-rounds/safety-rounds').then((m) => m.SafetyRounds),
       },
+      {
+        path: 'chemicals',
+        loadChildren: () => import('./chemicals/chemicals.routes'),
+      },
     ],
   },
 ] satisfies Routes;

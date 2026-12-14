@@ -184,7 +184,8 @@ describe('module configuration (U10)', () => {
 
   it('links every hub module card to its configuration area', () => {
     for (const card of MODULE_SETTINGS_CARDS) {
-      if (card.module === 'reports') continue;
+      // Role overviews (reports) and the health-surveillance exposures (hse) keep their pages.
+      if (card.module === 'reports' || card.module === 'hse') continue;
       for (const link of card.links) {
         expect(link.path.startsWith(`${MODULE_CONFIG_BASE}/`)).toBe(true);
       }

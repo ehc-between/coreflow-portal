@@ -1,11 +1,17 @@
 import { Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 
-/** `/setup`: the organisation setup wizard (guarded with `org:manage` in app.routes). */
+/**
+ * `/setup`: onboarding ("CoreFlow enkel start", guarded with `org:manage` in app.routes).
+ * The old module-picking wizard's step links (`/setup/profile`, `/setup/modules`, ...)
+ * redirect to the start.
+ */
 export default [
   {
     path: '',
-    providers: [provideTranslocoScope('modules')],
-    loadComponent: () => import('./setup/setup-wizard').then((m) => m.SetupWizard),
+    pathMatch: 'full',
+    providers: [provideTranslocoScope('modules', 'onboarding')],
+    loadComponent: () => import('./setup/onboarding-wizard').then((m) => m.OnboardingWizard),
   },
+  { path: '**', redirectTo: '' },
 ] satisfies Routes;

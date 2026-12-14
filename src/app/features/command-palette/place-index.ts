@@ -7,7 +7,8 @@ import { ModuleService } from '../../core/modules/module.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { OutputsApi } from '../../core/outputs/outputs-api';
 import { Output } from '../../core/outputs/outputs.models';
-import { AREAS } from '../../layout/areas';
+import { AREAS, AreaDef } from '../../layout/areas';
+import { MenuAreas } from '../../layout/menu-areas';
 import { MODULE_NAV_ITEMS, SETTINGS_NAV_ITEM } from '../../layout/nav';
 import { REGISTER_SYNONYMS, normalise, splitLabel } from '../registers/register-groups';
 import { moduleIcon } from '../ask/ask-icons';
@@ -67,12 +68,12 @@ export const STATIC_PLACES: readonly StaticPlace[] = [
     words: 'hjem start forside oversikt status home front page overview',
   },
   {
-    path: 'my-work',
+    path: 'todo',
     labelKey: 'nav.myWork',
     icon: 'inbox',
     kind: 'page',
     words:
-      'mitt arbeid mine oppgaver tildelt meg frister godkjenne gjennomgang innboks my tasks assigned approvals inbox',
+      'mitt arbeid å gjøre gjøreliste mine oppgaver tildelt meg frister godkjenne gjennomgang innboks my tasks to do assigned approvals inbox',
   },
   {
     path: 'registers',
@@ -166,12 +167,13 @@ export const STATIC_PLACES: readonly StaticPlace[] = [
     words: 'sikkerhet tofaktor totrinns mfa passordregler security two-factor',
   },
   {
-    path: 'settings/modules',
-    labelKey: 'settings.hub.moduleSettings',
-    icon: 'gear',
+    path: 'settings/standards',
+    labelKey: 'settings.hub.cards.standards',
+    icon: 'sliders',
     kind: 'settings',
-    permission: 'org:manage',
-    words: 'moduler modul slå på aktiver konfigurasjon modules enable configure',
+    permission: ['org:manage', 'users:invite', 'records:admin', 'audit:read'],
+    words:
+      'moduler modul slå på aktiver standarder grunnpakke tillegg konfigurasjon modules enable standards base package add-ons configure',
   },
 ];
 
@@ -382,11 +384,23 @@ export interface PlaceSources {
   }) => boolean;
   readonly vocabulary: readonly LocationVocabulary[];
   readonly outputs: readonly Output[];
+  /**
+   * The menu as the user sees it (`MenuAreas`, package rules applied), once the org's
+   * packages are known: its areas and items replace `AREAS`, and pages of modules outside
+   * the selection with no data (`unselected_modules`) are left out, like in the menu.
+   */
+  readonly menu?: {
+    readonly areas: readonly AreaDef[];
+    readonly unselectedModules: readonly string[];
+  };
 }
 
 /** The index: shell and settings pages, module pages, then the server lists (one per url). */
 export function buildPlaces(sources: PlaceSources): Place[] {
-  const { translate: t, allowed } = sources;
+  const { translate: t } = sources;
+  const hidden = new Set(sources.menu?.unselectedModules ?? []);
+  const allowed: PlaceSources['allowed'] = (entry) =>
+    !(entry.module && hidden.has(entry.module)) && sources.allowed(entry);
   const byUrl = new Map<string, Place>();
   for (const item of STATIC_PLACES.filter(allowed)) {
     const description = item.descriptionKey ? t(item.descriptionKey) : '';
@@ -408,12 +422,14 @@ export function buildPlaces(sources: PlaceSources): Place[] {
       typeof gate.module === 'string' || gate.module === undefined ? [gate.module] : gate.module;
     return modules.some((module) => allowed({ module, permission: gate.permission }));
   };
-  for (const area of AREAS) {
+  // With the menu: its visible areas and items (gates and package rules already applied).
+  const menu = sources.menu;
+  for (const area of menu ? menu.areas : AREAS) {
     const areaTitle = t(area.labelKey);
     if (!area.overview || gateOpen(area.overview)) {
       addPlace(byUrl, place(area.path, 'page', areaTitle, null, 'grid', '', ''));
     }
-    for (const link of area.items.filter(gateOpen)) {
+    for (const link of menu ? area.items : area.items.filter(gateOpen)) {
       const module = typeof link.module === 'string' ? link.module : link.module?.[0];
       addPlace(
         byUrl,
@@ -439,7 +455,10 @@ export function buildPlaces(sources: PlaceSources): Place[] {
   vocabularyPlaces(sources.vocabulary.filter((item) => readable(item.module))).forEach((p) =>
     addPlace(byUrl, p),
   );
-  outputPlaces(sources.outputs, sources.lang).forEach((p) => addPlace(byUrl, p));
+  outputPlaces(
+    sources.outputs.filter((o) => !hidden.has(o.module)),
+    sources.lang,
+  ).forEach((p) => addPlace(byUrl, p));
   return [...byUrl.values()];
 }
 
@@ -456,6 +475,7 @@ export class PlaceIndexService {
   private readonly modules = inject(ModuleService);
   private readonly locationsApi = inject(LocationsApi);
   private readonly outputsApi = inject(OutputsApi);
+  private readonly menu = inject(MenuAreas);
 
   private readonly vocabulary = signal<Loaded<LocationVocabulary> | null>(null);
   private readonly outputs = signal<Loaded<Output> | null>(null);
@@ -478,8 +498,19 @@ export class PlaceIndexService {
       vocabulary:
         vocabulary && vocabulary.org === org && vocabulary.lang === lang ? vocabulary.items : [],
       outputs: outputs && outputs.org === org ? outputs.items : [],
+      menu: this.menuSource(),
     });
   });
+
+  /** The menu's areas once the packages are known (else the static `AREAS` gating). */
+  private menuSource(): PlaceSources['menu'] {
+    const packages = this.menu.context().packages;
+    if (packages === undefined) return undefined;
+    return {
+      areas: this.menu.areas(),
+      unselectedModules: packages?.unselected_modules ?? [],
+    };
+  }
 
   /** Load the server lists for the current org and language, once. */
   ensure(): void {

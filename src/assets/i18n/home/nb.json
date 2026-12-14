@@ -45,7 +45,7 @@
     },
     "overdue_many": {
       "title": "Forfalte saker: {{ count }}",
-      "why": "Gå gjennom dem i Mitt arbeid, og start med den eldste."
+      "why": "Gå gjennom dem i Å gjøre, og start med den eldste."
     },
     "review": {
       "title": "Saker som venter på din gjennomgang: {{ count }}",
@@ -115,7 +115,7 @@
     "members": "Inviter kollegene dine"
   },
   "work": {
-    "open": "Åpne Mitt arbeid",
+    "open": "Åpne Å gjøre",
     "empty": "Du har ingenting tildelt akkurat nå.",
     "overdue": "Forfalt",
     "thisWeek": "Frist denne uka",
@@ -428,6 +428,77 @@
       "more": "Vis {{ count }} til",
       "footnote": "Tallene regnes ut fra det dere faktisk har registrert. Slå på «Vis krav» for å se hvilke krav hver ting dekker."
     },
-    "retry": "Prøv igjen"
+    "retry": "Prøv igjen",
+    "summaryTodo": {
+      "none": "Du har ingenting å gjøre akkurat nå.",
+      "one": "Du har 1 ting å gjøre.",
+      "many": "Du har {{ count }} ting å gjøre.",
+      "top": "Det viktigste: {{ title }}."
+    },
+    "primary": {
+      "deviation": "Meld avvik",
+      "incident": "Meld hendelse"
+    },
+    "todoCard": {
+      "title": "Å gjøre",
+      "seeAll": "Se alle {{ count }} i Å gjøre",
+      "empty": "Ingenting venter på deg nå. Godt jobbet!",
+      "error": "Vi fikk ikke hentet Å gjøre."
+    },
+    "annual": {
+      "title": "Snart i Årshjulet",
+      "hint": "Fristene havner automatisk i Å gjøre en uke før."
+    },
+    "shortcuts": {
+      "sja": {
+        "label": "Ny sikker jobbanalyse",
+        "hint": "Før risikofylt arbeid"
+      },
+      "asset": {
+        "label": "Registrer eiendel",
+        "hint": "Utstyr, systemer og data"
+      },
+      "feedback": {
+        "label": "Registrer tilbakemelding",
+        "hint": "Ros, klage eller reklamasjon"
+      },
+      "risk": {
+        "label": "Ny risikovurdering",
+        "hint": "Hva kan gå galt?"
+      },
+      "breach": {
+        "label": "Meld personvernbrudd",
+        "hint": "Frist 72 timer"
+      }
+    },
+    "status": {
+      "title": "Hvor står dere?",
+      "ring": "{{ name }}: {{ percent }} %",
+      "missing": "{{ count }} mangler",
+      "missingOne": "1 mangler",
+      "complete": "Alt på plass",
+      "panelTitle": "Dette mangler i {{ name }}",
+      "gap": "{{ missing }} av {{ total }} krav mangler dokumentasjon",
+      "seeAll": "Se alt som mangler",
+      "journey": "Åpne veien videre",
+      "close": "Lukk",
+      "nothingMissing": "Ingenting mangler her.",
+      "names": {
+        "base": "Grunnpakke",
+        "iso45001": "ISO 45001",
+        "iso9001": "ISO 9001",
+        "iso14001": "ISO 14001",
+        "iso27001": "ISO 27001",
+        "nis2": "NIS2",
+        "gdpr": "GDPR",
+        "ai": "KI-styring"
+      },
+      "baseSteps": {
+        "first_sja": "Lag den første sikre jobbanalysen (SJA)",
+        "first_ppe": "Registrer personlig verneutstyr",
+        "first_consultation": "Registrer et møte med verneombudet",
+        "plan_safety_round": "Planlegg en vernerunde"
+      }
+    }
   }
 }

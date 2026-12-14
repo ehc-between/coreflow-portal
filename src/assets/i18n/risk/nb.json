@@ -494,7 +494,7 @@
       }
     },
     "actionPlanHint": "Legg inn de konkrete stegene som tiltak på muligheten etter at du har lagret.",
-    "actionsHint": "Tiltak er oppgaver: de vises i Mitt arbeid hos den som har ansvaret. Bruk «Lag ny fra denne» for et mål eller et prosjekt.",
+    "actionsHint": "Tiltak er oppgaver: de vises i Å gjøre hos den som har ansvaret. Bruk «Lag ny fra denne» for et mål eller et prosjekt.",
     "openActions": "{{ count }} åpne tiltak",
     "lead": {
       "what": "Hva muligheten går ut på",

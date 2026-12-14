@@ -702,12 +702,16 @@ in the company, not around ISO clauses.
   straight to sub-areas and end with "Se hele oversikten →". Escape closes and returns focus
   to ▾; arrow keys move between rows. Oversikt has no dropdown. Håndbok adds one row per
   process (`GET /processes/handbook`).
-- **Visibility:** an item shows when its module is on and the user holds its permission. An
-  area overview is open to every member (only Håndbok needs the processes module), so an
-  enabled area never disappears. No role trimming, no pins, no "Tilpass menyen".
-- **Mobile:** the menu row scrolls sideways at every width; below `lg` it sits on its own
-  row under the brand and the right cluster. The dropdown is fixed under its item and
-  clamped to the viewport.
+- **Visibility:** the menu follows the org's chosen standards (`GET /orgs/{org}/packages`,
+  `MenuAreas`): an area or item with a `when` rule (spec flags ohs/q/env/sec/nis/gdpr/ai/any
+  and the add-ons) shows only when chosen, or while the org has data there (a `kept` feature
+  or a module in `kept_modules`), then marked "Beholdt". Miljø, Sikkerhet and Personvern
+  appear only when chosen. Module and permission gates always apply. No "Mer" menu, no role
+  trimming, no pins. Bedriften ends with "Legg til mer →" (`/settings/standards`, admins).
+- **Fit:** when the areas do not fit beside the logo, the menu moves to its own row under
+  it and wraps onto more lines on narrow screens: every area is always visible (no overflow
+  menu, no sideways scrolling). The dropdown is fixed under its item and clamped to the
+  viewport.
 - **Vis krav** (top bar): requirement chips and panels (`shared/requirement-links`,
   `shared/requirement-locations`, `<app-req-pills>`) are hidden until the user switches it
   on; remembered per user and org (`coreflow.showReq.<orgId>`). Expert pages
@@ -728,8 +732,8 @@ in the company, not around ISO clauses.
 
 - Works at **375 px**: no horizontal scroll (`scrollWidth ≤ innerWidth`), the list is in the
   first screen, tap targets ≥ 24 px (prefer 36-40 px), dialogs fit.
-- Below `lg` (1024 px) the top menu moves to its own row under the brand and scrolls
-  sideways (§8); there is no drawer. Search is an icon at every width, and theme and language
+- When the top menu does not fit beside the brand it moves to its own row and wraps
+  (§8); there is no drawer. Search is an icon at every width, and theme and language
   are in the account menu.
 - `app-help-strip` starts collapsed on phones.
 - A skip link ("Hopp til innholdet") is the first focusable element. `<main>` is

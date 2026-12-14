@@ -2,12 +2,14 @@
   "notifications": {
     "profileUpdated": "The organisation profile was updated",
     "terminologyUpdated": "The organisation's terminology was updated",
-    "setupCompleted": "Organisation setup was completed"
+    "setupCompleted": "Organisation setup was completed",
+    "packagesChanged": "The base package and standards were changed"
   },
   "timeline": {
     "profileUpdated": "Updated the organisation profile",
     "terminologyUpdated": "Updated the terminology",
-    "setupCompleted": "Completed the organisation setup"
+    "setupCompleted": "Completed the organisation setup",
+    "packagesChanged": "Changed the standards"
   },
   "common": {
     "breadcrumb": "Breadcrumb",
@@ -289,9 +291,9 @@
     },
     "tasks": {
       "title": "Your first tasks",
-      "body": "Start with a short list of tasks so the work gets going. They show up in My Work.",
+      "body": "Start with a short list of tasks so the work gets going. They show up in To do.",
       "unavailable": "Tasks aren't available yet in this installation, so this step is skipped. You can carry on.",
-      "created": "Tasks created: {{ count }}. You find them in My Work.",
+      "created": "Tasks created: {{ count }}. You find them in To do.",
       "failed": "The tasks could not be created. You can try again or skip this step.",
       "dueIn": "Due in {{ days }} days.",
       "create": "Create selected tasks ({{ count }})",

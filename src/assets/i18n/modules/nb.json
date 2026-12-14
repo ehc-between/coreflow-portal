@@ -2,12 +2,14 @@
   "notifications": {
     "profileUpdated": "Organisasjonsprofilen ble oppdatert",
     "terminologyUpdated": "Organisasjonens terminologi ble oppdatert",
-    "setupCompleted": "Oppsettet av organisasjonen er fullført"
+    "setupCompleted": "Oppsettet av organisasjonen er fullført",
+    "packagesChanged": "Grunnpakken og standardene ble endret"
   },
   "timeline": {
     "profileUpdated": "Oppdaterte organisasjonsprofilen",
     "terminologyUpdated": "Oppdaterte terminologien",
-    "setupCompleted": "Fullførte oppsettet av organisasjonen"
+    "setupCompleted": "Fullførte oppsettet av organisasjonen",
+    "packagesChanged": "Endret standardene"
   },
   "common": {
     "breadcrumb": "Brødsmulesti",
@@ -289,9 +291,9 @@
     },
     "tasks": {
       "title": "De første oppgavene",
-      "body": "Start med en kort liste oppgaver så arbeidet kommer i gang. De vises i Mitt arbeid.",
+      "body": "Start med en kort liste oppgaver så arbeidet kommer i gang. De vises i Å gjøre.",
       "unavailable": "Oppgaver er ikke tilgjengelige ennå i denne installasjonen, så dette steget hoppes over. Du kan fortsette.",
-      "created": "Opprettede oppgaver: {{ count }}. Du finner dem i Mitt arbeid.",
+      "created": "Opprettede oppgaver: {{ count }}. Du finner dem i Å gjøre.",
       "failed": "Oppgavene kunne ikke opprettes. Du kan prøve igjen eller hoppe over steget.",
       "dueIn": "Frist om {{ days }} dager.",
       "create": "Opprett valgte oppgaver ({{ count }})",

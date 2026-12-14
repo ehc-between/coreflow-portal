@@ -1,6 +1,6 @@
 {
   "myWork": {
-    "title": "My Work",
+    "title": "To do",
     "subtitle": "Everything waiting for you, sorted by when it is due: tasks, actions, reviews and acknowledgements.",
     "allTasks": "All tasks",
     "recurring": "Recurring tasks",
@@ -61,7 +61,7 @@
         "body": "Everything with a deadline shows up on its day."
       }
     },
-    "reviewHint": "Everything waiting for your review is also in My Work →"
+    "reviewHint": "Everything waiting for your review is also in To do →"
   },
   "list": {
     "title": "Tasks",
@@ -452,7 +452,7 @@
     "overdue": "Overdue",
     "noDueDate": "No due date",
     "recurring": "Recurring",
-    "backToMyWork": "Back to My Work",
+    "backToMyWork": "Back to To do",
     "backToTasks": "Back to tasks",
     "backToTask": "Back to the task"
   },

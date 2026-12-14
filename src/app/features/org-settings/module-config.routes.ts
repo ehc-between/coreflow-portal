@@ -1,8 +1,7 @@
 import { Route, Routes } from '@angular/router';
-import { provideTranslocoScope } from '@jsverse/transloco';
-import { orgManageGuard, settingsGuard } from '../../core/auth/org-manage.guard';
 import { permissionGuard } from '../../core/auth/permission.guard';
 import { moduleGuard } from '../../core/modules/module.service';
+import { moved } from '../../layout/legacy-redirects';
 
 /**
  * `/settings/modules`: which modules the organisation uses (`''`), and each module's
@@ -27,13 +26,11 @@ function configArea(
 
 export default [
   {
+    // WP-P4: the module list moved to Standarder og tillegg › Avansert
+    // (`/settings/standards/advanced`); per-module configuration below is unchanged.
     path: '',
     pathMatch: 'full',
-    title: 'nav.settings',
-    canActivate: [settingsGuard, orgManageGuard],
-    providers: [provideTranslocoScope('modules')],
-    loadComponent: () =>
-      import('../org-modules/modules-settings/modules-settings').then((m) => m.ModulesSettings),
+    redirectTo: moved(() => ['/settings/standards']),
   },
   configArea('documents', 'documents', () => import('../documents/documents-config.routes')),
   configArea('deviations', 'deviations', () => import('../deviations/deviations-config.routes')),

@@ -124,7 +124,7 @@ describe('Settings hub for an org:manage user', () => {
     ).toEqual([
       'settings-card-settings.hub.cards.organisation',
       'settings-card-settings.hub.cards.members',
-      'settings-card-settings.hub.cards.modules',
+      'settings-card-settings.hub.cards.standards',
       'settings-card-settings.hub.cards.notifications',
     ]);
     const fold = root.querySelector('[data-testid="settings-section-advanced"]')!;

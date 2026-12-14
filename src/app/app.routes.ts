@@ -155,6 +155,15 @@ export const routes: Routes = [
         loadChildren: () => import('./features/company/company.routes'),
       },
       {
+        // Sikkerhet (ISO 27001 / NIS2): an area without a module root of its own; its
+        // overview shows the area's menu items as cards (layout/areas.ts).
+        path: 'security',
+        title: 'nav.areas.security.label',
+        data: { area: 'security' },
+        loadComponent: () =>
+          import('./features/area-overview/area-overview-page').then((m) => m.AreaOverviewPage),
+      },
+      {
         path: 'contacts',
         title: 'nav.areas.contacts.label',
         loadChildren: () => import('./features/contacts/contacts.routes'),
@@ -167,6 +176,23 @@ export const routes: Routes = [
           permissionGuard('processes:read', { redirectTo: '/documents' }),
         ],
         loadChildren: () => import('./features/handbook/handbook.routes'),
+      },
+      {
+        // Helseovervåking (kap. 14) lives under Folk but belongs to the HSE module, so it
+        // sits before the people routes (which need `people:read`). Permissions inside.
+        path: 'people/health-surveillance',
+        title: 'nav.areas.people.label',
+        canActivate: [moduleGuard('hse')],
+        loadChildren: () =>
+          import('./features/people/health-surveillance/health-surveillance.routes'),
+      },
+      {
+        // Arbeidsmiljøkartlegging (ISO 45001 6.1.2) also lives under Folk but belongs
+        // to the HSE module (`hse:read` inside), so it sits before the people routes too.
+        path: 'people/work-environment',
+        title: 'nav.areas.people.label',
+        canActivate: [moduleGuard('hse')],
+        loadChildren: () => import('./features/people/work-environment/work-environment.routes'),
       },
       // Folk, Dokumenter and Rapporter: the area overview at the module root, the
       // module's own pages (gated as before) below it.
@@ -192,9 +218,10 @@ export const routes: Routes = [
         () => import('./features/reports/reports.routes'),
       ),
       {
-        path: 'my-work',
-        title: 'nav.myWork',
-        loadChildren: () => import('./features/my-work/my-work.routes'),
+        // Å gjøre: the one to-do list (`/my-work`, `/tasks` and `/review` redirect here, see
+        // layout/legacy-redirects.ts). The page header sets the tab title.
+        path: 'todo',
+        loadChildren: () => import('./features/todo/todo.routes'),
       },
       {
         // Chat (docs/chat-design.md §4.3): DMs, groups, team and topic channels.
@@ -207,8 +234,16 @@ export const routes: Routes = [
         // Platform tasks (F2): all tasks, recurring series and task detail (`/tasks/<id>`).
         path: 'tasks',
         title: 'modules.names.tasks',
-        canActivate: [permissionGuard('tasks:read', { redirectTo: '/my-work' })],
+        canActivate: [permissionGuard('tasks:read', { redirectTo: '/todo' })],
         loadChildren: () => import('./features/my-work/tasks.routes'),
+      },
+      {
+        // WP-P4: Standarder og tillegg (Grunnpakke, standards, add-ons). Any member may look
+        // (the menu's "Legg til mer →" leads here); changing needs `org:manage` (in-page).
+        // Sits before the Settings shell so members without settings access reach it.
+        path: 'settings/standards',
+        canActivate: [authGuard],
+        loadChildren: () => import('./features/org-settings/standards/standards.routes'),
       },
       {
         // U10: which modules are on, and each module's configuration (types, templates,
@@ -240,7 +275,7 @@ export const routes: Routes = [
         loadChildren: () => import('./features/registers/registers.routes'),
       },
       {
-        // "Needs your review" moves into My work (P5); the route stays so links keep working.
+        // `/review` itself redirects to Å gjøre (legacy-redirects); `/review/<id>` stays.
         path: 'review',
         title: 'nav.review',
         loadChildren: () => import('./features/review/review.routes'),

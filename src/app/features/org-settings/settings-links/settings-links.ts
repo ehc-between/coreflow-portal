@@ -84,11 +84,13 @@ export const SETTINGS_HUB_CARDS: readonly SettingsLink[] = [
     group: 'organisation',
   },
   {
-    path: '/settings/modules',
-    labelKey: 'settings.hub.cards.modules',
-    hintKey: 'settings.hub.cards.modulesHint',
+    // WP-P4: Grunnpakke + standards + add-ons (replaces the module list; its "Avansert" tab
+    // keeps the raw list). Everyone in Settings may look; changing needs `org:manage`.
+    path: '/settings/standards',
+    labelKey: 'settings.hub.cards.standards',
+    hintKey: 'settings.hub.cards.standardsHint',
     icon: 'sliders',
-    permission: 'org:manage',
+    permission: ['org:manage', 'users:invite', 'records:admin', 'audit:read'],
     group: 'organisation',
   },
   {
@@ -234,7 +236,7 @@ export function hubSections(
 export const PRIMARY_SETTINGS_PATHS: readonly string[] = [
   '/settings/profile',
   '/settings/members',
-  '/settings/modules',
+  '/settings/standards',
   '/settings/notifications',
 ];
 
@@ -251,6 +253,8 @@ export interface ModuleSettingsCard {
   readonly module: string;
   readonly icon: string;
   readonly links: readonly { readonly path: string; readonly labelKey: string }[];
+  /** Needed instead of `<module>:read` (a page with its own permission). */
+  readonly permission?: string;
 }
 
 /**
@@ -272,6 +276,18 @@ export const MODULE_SETTINGS_CARDS: readonly ModuleSettingsCard[] = [
     module: 'reports',
     icon: 'reports',
     links: [{ path: '/reports/dashboards', labelKey: 'settings.hub.moduleLinks.roleOverviews' }],
+  },
+  {
+    // Helseovervåking: the exposures that require surveillance (HMS settings).
+    module: 'hse',
+    icon: 'hardhat',
+    permission: 'hse:health_read',
+    links: [
+      {
+        path: '/people/health-surveillance/exposures',
+        labelKey: 'settings.hub.moduleLinks.healthExposures',
+      },
+    ],
   },
 ];
 
@@ -445,7 +461,7 @@ export class SettingsLinks {
     MODULE_SETTINGS_CARDS.filter(
       (card) =>
         this.modules.isEnabled(card.module) &&
-        hasAnyPermission(this.granted(), `${card.module}:read`),
+        hasAnyPermission(this.granted(), card.permission ?? `${card.module}:read`),
     ),
   );
 }

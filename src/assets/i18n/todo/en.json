@@ -1,0 +1,146 @@
+{
+  "title": "To do",
+  "intro": "Everything waiting for you, in one list. The most urgent comes first.",
+  "filters": {
+    "label": "Show",
+    "all": "All",
+    "mine": "Mine",
+    "waiting": "Waiting on me",
+    "overdue": "Overdue",
+    "week": "This week",
+    "messages": "Messages"
+  },
+  "types": {
+    "oppgave": "Task",
+    "godkjenning": "Approval",
+    "lesebekreftelse": "Read and confirm",
+    "oppfolging": "Follow-up",
+    "frist": "Deadline",
+    "arshjul": "Annual cycle",
+    "melding": "Message"
+  },
+  "actions": {
+    "complete": "Complete",
+    "acknowledge": "Read and confirm",
+    "approve": "Approve",
+    "review": "Review",
+    "follow_up": "Follow up",
+    "open": "Open",
+    "triage": "Assess",
+    "prepare": "Prepare",
+    "plan": "Plan",
+    "mark_read": "Mark as read",
+    "reopen": "Reopen",
+    "undo": "Undo",
+    "remind": "Send reminder"
+  },
+  "why": {
+    "workflow_approval": "Waiting for your approval: {{ transition }}",
+    "workflow_approvalPlain": "Waiting for your approval",
+    "intake_new": "New report to assess",
+    "intake_feedback": "The reporter is waiting for a reply",
+    "deadline": "Deadline for a {{ entity }} you are responsible for",
+    "deadlinePlain": "A deadline you are responsible for",
+    "annual_recurrence": "Next time of a recurring task in the annual cycle",
+    "annual_gap": "Nothing is planned in the next 12 months",
+    "mentioned": "You were mentioned",
+    "notification": "New notification",
+    "workflow_approved": "Approved",
+    "workflow_rejected": "Rejected",
+    "nis2_escalated": "The deadline to notify the authority has passed and the owner has not recorded the notification",
+    "nis2_unowned": "The incident has no owner and the deadline to notify is coming up"
+  },
+  "titles": {
+    "intake": {
+      "anonymous": "New anonymous report",
+      "whistleblowing": "New whistleblowing report"
+    },
+    "nis2": {
+      "nis2_early_warning": "NIS2 early warning for {{ code }} (24 hours)",
+      "nis2_notification": "NIS2 incident notification for {{ code }} (72 hours)",
+      "nis2_final_report": "NIS2 final report for {{ code }} (one month)"
+    }
+  },
+  "due": {
+    "overdue": "Overdue by {{ days }} days",
+    "overdueOne": "Overdue since yesterday",
+    "today": "Due today",
+    "tomorrow": "Due tomorrow",
+    "weekday": "Due {{ day }}",
+    "date": "Due {{ date }}"
+  },
+  "who": {
+    "from": "From {{ name }}",
+    "via": "Via {{ name }}"
+  },
+  "list": {
+    "label": "What is waiting for you",
+    "open": "Open {{ title }}",
+    "more": "Show more",
+    "loadingFirst": "Gathering everything waiting for you …"
+  },
+  "suggestions": {
+    "title": "Suggestions ({{ count }})",
+    "hint": "Things CoreFlow suggests you do. None of them has a deadline."
+  },
+  "done": {
+    "title": "Done today ✓ ({{ count }})",
+    "empty": "Nothing is done today yet.",
+    "at": "Done {{ time }}"
+  },
+  "messages": {
+    "title": "Messages",
+    "seeAll": "See all {{ count }} messages",
+    "markAllRead": "Mark all as read",
+    "settings": "Notification settings"
+  },
+  "menu": {
+    "label": "More options for this suggestion",
+    "snooze": "Hide for {{ days }} days",
+    "hide": "Don't show again"
+  },
+  "empty": {
+    "all": {
+      "title": "Nothing is waiting for you",
+      "body": "When something needs you, it shows up here."
+    },
+    "mine": {
+      "title": "You have no tasks of your own right now",
+      "body": "Tasks assigned to you show up here."
+    },
+    "waiting": {
+      "title": "No one is waiting for you",
+      "body": "Approvals and read confirmations show up here."
+    },
+    "overdue": {
+      "title": "Nothing is overdue",
+      "body": "Well done. Everything is within its deadline."
+    },
+    "week": {
+      "title": "No deadlines this week",
+      "body": "Anything due in the next seven days shows up here."
+    },
+    "messages": {
+      "title": "No new messages",
+      "body": "When someone mentions you or you get a notification, it shows up here."
+    }
+  },
+  "error": "Could not load your to-do list. Try again in a moment.",
+  "toasts": {
+    "complete": "The task is completed.",
+    "approve": "Approved.",
+    "mark_read": "Marked as read.",
+    "reopen": "The task is open again.",
+    "failed": "Could not do this. Try again, or open the record.",
+    "allRead": "All messages are marked as read.",
+    "hidden": "The suggestion won't show again.",
+    "snoozed": "The suggestion is hidden for {{ days }} days.",
+    "dismissFailed": "Could not hide the suggestion. Try again."
+  },
+  "badge": {
+    "label": "To do",
+    "labelCount": "To do, {{ count }} open",
+    "chat": "Chat",
+    "chatCount": "Chat, {{ count }} unread"
+  }
+}

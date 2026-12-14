@@ -1,0 +1,258 @@
+{
+  "title": "Health surveillance",
+  "nav": {
+    "register": "Register",
+    "mine": "My health checks",
+    "exposures": "Exposures"
+  },
+  "privacy": {
+    "note": "Only planning and status are stored – no health information or results."
+  },
+  "list": {
+    "description": "Employees who need regular health surveillance because of their work (Regulations on the performance of work, chapter 14), and when the next examination is due.",
+    "search": "Search by employee",
+    "allExposures": "All exposures",
+    "allDepartments": "All departments",
+    "sort": "Sort by",
+    "dueChips": "Due status",
+    "clearFilters": "Clear filters",
+    "oneEmployee": "Showing one employee – show everyone",
+    "law": "Legal requirement"
+  },
+  "chips": {
+    "all": "All active",
+    "overdue": "Overdue",
+    "due_30": "Within 30 days",
+    "planned": "Planned",
+    "follow_up": "Follow-up"
+  },
+  "status": {
+    "active": "Active",
+    "ended": "Ended",
+    "all": "All"
+  },
+  "sort": {
+    "due_on": "Next due first",
+    "desc_due_on": "Next due last",
+    "employee": "Employee",
+    "exposure": "Exposure",
+    "desc_updated_at": "Recently changed"
+  },
+  "due": {
+    "overdue": "Overdue",
+    "dueSoon": "In {{days}} days",
+    "planned": "Planned",
+    "ok": "On schedule",
+    "noDate": "No date",
+    "ended": "Ended"
+  },
+  "outcome": {
+    "completed": "Completed",
+    "follow_up": "Follow-up needed"
+  },
+  "statusLine": {
+    "overdue": "Overdue – the examination is {{days}} days late.",
+    "dueSoon": "Due soon – the next examination is due in {{days}} days.",
+    "planned": "Planned – an examination has been booked.",
+    "ok": "On schedule – the next examination is not due yet.",
+    "noDate": "No date – set when the next examination is due.",
+    "followUp": "Follow-up needed – the last examination asked for follow-up.",
+    "ended": "Ended – this employee is no longer under surveillance for this exposure."
+  },
+  "fields": {
+    "employee": "Employee",
+    "exposure": "Exposure",
+    "department": "Department",
+    "positionDepartment": "Position / department",
+    "positions": "Positions exposed",
+    "interval_months": "Interval",
+    "last_examined_on": "Last examined",
+    "next_due_on": "Next due",
+    "planned_on": "Planned date",
+    "due": "Next / planned",
+    "examined_on": "Examined on",
+    "outcome": "Outcome",
+    "provider": "Occupational health service",
+    "responsible": "Responsible",
+    "started_on": "Under surveillance since",
+    "ended_on": "Ended on",
+    "status": "Status",
+    "note": "Note"
+  },
+  "actions": {
+    "new": "Register employee",
+    "plan": "Plan examinations",
+    "providerList": "List for the health service",
+    "enrol": "Add employees",
+    "recordExam": "Record completed examination",
+    "edit": "Edit",
+    "end": "End surveillance",
+    "reopen": "Resume surveillance",
+    "delete": "Delete"
+  },
+  "empty": {
+    "title": "No one is under health surveillance yet",
+    "body": "Chapter 14 of the Regulations on the performance of work requires health surveillance for employees exposed to e.g. noise, vibration, chemicals, dust or night work. Choose which exposures apply to your positions, then add the employees.",
+    "cta": "Set up exposures"
+  },
+  "common": {
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "backToList": "Back to health surveillance",
+    "notFoundTitle": "Not found",
+    "notFound": "It may have been deleted, or you may not have access to it."
+  },
+  "detail": {
+    "crumb": "Health surveillance record",
+    "interval": "Every {{count}} months",
+    "plannedHint": "Planned examination",
+    "examinations": "Examinations",
+    "noExaminations": "No examinations recorded yet.",
+    "recordedBy": "Recorded by",
+    "employee": "Employee",
+    "otherExposures": "All this employee's exposures",
+    "requirements": "Requirements this documents"
+  },
+  "exam": {
+    "title": "Record completed examination",
+    "outcomeHint": "Record only whether follow-up is needed – never results or diagnoses.",
+    "nextHint": "The next examination is set to the examination date plus {{count}} months.",
+    "save": "Save examination",
+    "saved": "Examination recorded"
+  },
+  "note": {
+    "title": "Restricted note",
+    "hidden": "There is a restricted note. Only people who manage health surveillance can read it.",
+    "visibility": "Visible only to people who manage health surveillance. Never shown in lists, exports or search.",
+    "inputHint": "Practical notes only (e.g. booking details). Never health information or results.",
+    "formHint": "Only people who manage health surveillance can read it."
+  },
+  "form": {
+    "newTitle": "Register employee",
+    "editTitle": "Edit health surveillance",
+    "sections": {
+      "who": "Employee and exposure",
+      "whoHint": "Who is exposed to what, and how often they must be examined.",
+      "plan": "Plan",
+      "planHint": "When the employee was last examined and when the next examination is due."
+    },
+    "pickExposure": "Choose exposure",
+    "intervalHint": "Default for this exposure: every {{count}} months",
+    "nextHint": "Leave empty to use {{date}} (last examination + interval)",
+    "plannedHint": "A booked appointment, if there is one",
+    "providerHint": "The occupational health service, from the supplier register",
+    "none": "No one",
+    "required": "Required",
+    "fix": "Correct the highlighted fields",
+    "openExisting": "Open the existing one"
+  },
+  "picker": {
+    "employeePlaceholder": "Search for an employee",
+    "supplierPlaceholder": "Search the supplier register",
+    "noHits": "No matches",
+    "change": "Change"
+  },
+  "plan": {
+    "title": "Plan examinations",
+    "subtitle": "Set one date for everyone with an exposure",
+    "scope": "Who",
+    "scopes": {
+      "due": "Those due soon or overdue",
+      "all": "Everyone with this exposure"
+    },
+    "withinDays": "Due within (days)",
+    "submit": "Plan",
+    "result": "Planned for {{count}} employees"
+  },
+  "enrol": {
+    "title": "Add employees",
+    "subtitle": "Register everyone in the exposed positions, or pick employees",
+    "employees": "Other employees",
+    "remove": "Remove {{name}}",
+    "noPositions": "No positions in the People register yet.",
+    "dueHint": "Leave empty to set the date later",
+    "pickSomeone": "Choose at least one position or employee",
+    "submit": "Add",
+    "result": "{{created}} added, {{skipped}} already registered"
+  },
+  "providerList": {
+    "title": "List for the occupational health service",
+    "subtitle": "Who is due for which examination",
+    "explain": "The list contains only the schedule: name, employee number, department, position, exposure, interval and dates. No notes or outcomes.",
+    "dueBefore": "Due before",
+    "preview": "Preview",
+    "download": "Download CSV",
+    "empty": "No one matches."
+  },
+  "delete": {
+    "title": "Delete health surveillance?",
+    "message": "{{code}} and its examination history will be deleted. To stop following up, end it instead."
+  },
+  "toast": {
+    "created": "{{code}} registered",
+    "saved": "Changes saved",
+    "deleted": "{{code}} deleted",
+    "ended": "Surveillance ended",
+    "reopened": "Surveillance resumed"
+  },
+  "errors": {
+    "invalid_employee": "Choose an employee from the People register.",
+    "invalid_exposure_type": "Choose an active exposure.",
+    "invalid_supplier": "Choose a supplier from the supplier register.",
+    "invalid_user": "Choose a member of the organisation.",
+    "invalid_interval": "Enter an interval between 1 and 120 months.",
+    "invalid_outcome": "Choose an outcome.",
+    "already_registered": "This employee is already registered for this exposure.",
+    "forbidden": "You don't have access to do this.",
+    "validation": "Check the fields and try again."
+  },
+  "exposuresPage": {
+    "title": "Exposures",
+    "description": "The exposures that require health surveillance, how often, and which positions are exposed.",
+    "new": "New exposure",
+    "editTitle": "Edit exposure",
+    "name": "Name",
+    "legalRef": "Legal reference",
+    "legalRefHint": "E.g. Regulations on the performance of work § 14-1",
+    "positionsHint": "Used as the default when you add employees.",
+    "noPositions": "None",
+    "activeCount": "Under surveillance",
+    "active": "In use",
+    "inactive": "Not in use",
+    "activeToggle": "In use",
+    "builtinHint": "Built-in exposure: the name cannot be changed.",
+    "saved": "Exposure saved"
+  },
+  "mine": {
+    "title": "My health checks",
+    "description": "The health surveillance your work requires, and when your next examination is.",
+    "notScheduled": "Not scheduled yet",
+    "never": "Not yet",
+    "emptyTitle": "You have no health checks",
+    "emptyBody": "Your work does not currently require health surveillance."
+  },
+  "exposures": {
+    "noise": "Noise",
+    "vibration": "Vibration",
+    "chemicals": "Chemicals/substances",
+    "dust": "Dust",
+    "night_work": "Night work",
+    "radiation": "Radiation",
+    "biological": "Biological agents",
+    "asbestos": "Asbestos",
+    "lead": "Lead",
+    "quartz": "Quartz (crystalline silica)",
+    "isocyanates": "Isocyanates",
+    "diving": "Diving"
+  },
+  "entity": "Health surveillance",
+  "timeline": {
+    "created": "Registered for health surveillance",
+    "updated": "Health surveillance updated",
+    "planned": "Examination planned",
+    "examined": "Examination recorded",
+    "deleted": "Health surveillance deleted"
+  }
+}

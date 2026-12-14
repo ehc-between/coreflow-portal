@@ -1,6 +1,6 @@
 {
   "myWork": {
-    "title": "Mitt arbeid",
+    "title": "Å gjøre",
     "subtitle": "Alt som venter på deg, sortert etter frist: oppgaver, tiltak, godkjenninger og dokumenter du skal bekrefte.",
     "allTasks": "Alle oppgaver",
     "recurring": "Gjentakende oppgaver",
@@ -61,7 +61,7 @@
         "body": "Alt som har en frist, vises på datoen sin."
       }
     },
-    "reviewHint": "Alt som venter på din gjennomgang, finner du også i Mitt arbeid →"
+    "reviewHint": "Alt som venter på din gjennomgang, finner du også i Å gjøre →"
   },
   "list": {
     "title": "Oppgaver",
@@ -452,7 +452,7 @@
     "overdue": "Forfalt",
     "noDueDate": "Ingen frist",
     "recurring": "Gjentakende",
-    "backToMyWork": "Tilbake til Mitt arbeid",
+    "backToMyWork": "Tilbake til Å gjøre",
     "backToTasks": "Tilbake til oppgaver",
     "backToTask": "Tilbake til oppgaven"
   },

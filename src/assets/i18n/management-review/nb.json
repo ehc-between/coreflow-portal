@@ -990,7 +990,7 @@
     "interval": "Hvor ofte gjennomgangen holdes",
     "months": "Hver {{ months }}. måned",
     "reminder": "Påminnelse (dager før fristen)",
-    "reminderHint": "Fra {{ days }} dager før fristen vises gjennomgangen på oversikten og i Mitt arbeid.",
+    "reminderHint": "Fra {{ days }} dager før fristen vises gjennomgangen på oversikten og i Å gjøre.",
     "save": "Lagre innstillingene",
     "invalidInterval": "Velg et intervall på 1 til 36 måneder.",
     "invalidReminder": "Skriv inn 0 til 180 dager.",

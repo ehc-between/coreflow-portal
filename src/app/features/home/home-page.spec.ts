@@ -7,34 +7,86 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { ModuleService } from '../../core/modules/module.service';
+import { InboxService } from '../../core/notifications/inbox.service';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
-import { RequirementsVisibilityService } from '../../core/shell/requirements-visibility.service';
+import { PackageFlags, PackagesState } from '../../core/packages/packages.models';
+import { PackagesStore } from '../../core/packages/packages.store';
+import { TodoApi } from '../../core/todo/todo-api';
+import { TodoCountStore } from '../../core/todo/todo-count.store';
+import { TodoList } from '../../core/todo/todo.models';
+import {
+  makeCounts,
+  makeSuggestion,
+  makeTodoItem,
+  makeTodoList,
+} from '../../core/todo/todo.testing';
 import { HomeApi } from '../dashboard/data/home-api';
-import { HomeResponse, NextAction } from '../dashboard/data/home.models';
+import { HomeResponse } from '../dashboard/data/home.models';
 import { makeHome } from '../dashboard/data/home.testing';
 import { OversiktApi } from './data/oversikt-api';
 import { HomePage } from './home-page';
 
-const PERMS = ['reports:read', 'suppliers:write', 'documents:draft', 'standards:read'];
+const PERMS = [
+  'reports:read',
+  'suppliers:write',
+  'documents:draft',
+  'hse:read',
+  'hse:write',
+  'assets:write',
+];
+
+const FEED = makeTodoList(
+  [
+    makeTodoItem({ id: 'task:1', title: 'Første', overdue: true, days: -3, due: '2026-12-11' }),
+    makeTodoItem({ id: 'task:2', title: 'Andre' }),
+    makeSuggestion('gap.x'),
+    ...[3, 4, 5, 6].map((n) => makeSuggestion(`s${n}`)),
+  ],
+  { counts: makeCounts({ all: 9, suggestions: 7 }) },
+);
+
+function packages(flags: Partial<PackageFlags>, standards: string[]): Partial<PackagesState> {
+  return {
+    standards: standards as PackagesState['standards'],
+    flags: {
+      ohs: false,
+      q: false,
+      env: false,
+      sec: false,
+      nis: false,
+      gdpr: false,
+      ai: false,
+      any: true,
+      rekruttering: false,
+      kontrakter: false,
+      ...flags,
+    },
+    catalogue: standards.map((key) => ({
+      key,
+      frameworks: [key],
+    })) as unknown as PackagesState['catalogue'],
+  };
+}
 
 function setup(
   opts: {
     home?: HomeResponse | 'error';
-    actions?: readonly NextAction[] | 'error';
+    feed?: TodoList | 'error';
     permissions?: string[];
-    showReq?: boolean;
+    pkg?: Partial<PackagesState> | null;
   } = {},
 ) {
   const home = opts.home ?? makeHome();
-  const api = {
+  const homeApi = {
     home: vi.fn(() => (home === 'error' ? throwError(() => new Error('down')) : of(home))),
-    nextActions: vi.fn(() =>
-      opts.actions === 'error'
-        ? throwError(() => new Error('down'))
-        : of({ items: opts.actions ?? (home === 'error' ? [] : home.next_actions) }),
-    ),
     dismiss: vi.fn(() => of(undefined)),
+  };
+  const todoApi = {
+    list: vi.fn(() =>
+      opts.feed === 'error' ? throwError(() => new Error('down')) : of(opts.feed ?? FEED),
+    ),
+    act: vi.fn(() => of({ item: makeTodoItem({ done: true }), done: true, undo: null })),
   };
   const oversikt = {
     deadlines: vi.fn(() =>
@@ -44,7 +96,7 @@ function setup(
             entity_id: 'c1',
             title: 'Kontrakt med Fjord Cloud fornyes',
             code: null,
-            due_at: '2026-11-27T09:00:00',
+            due_at: '2026-12-27T09:00:00',
             url: '/contracts/c1',
             overdue: false,
             state: 'due_soon',
@@ -54,9 +106,20 @@ function setup(
         ],
       }),
     ),
+    hseOverview: vi.fn(() =>
+      of({
+        getting_started: {
+          steps: [
+            { key: 'first_sja', done: true, url: '/hse/sja/new' },
+            { key: 'plan_safety_round', done: false, url: '/hse/safety-rounds' },
+          ],
+        },
+      }),
+    ),
   };
-  const notifications = { success: vi.fn(), info: vi.fn(), error: vi.fn() };
-  const show = signal(opts.showReq ?? false);
+  const pkg = opts.pkg === undefined ? packages({ sec: true }, ['iso27001']) : opts.pkg;
+  const toasts = { success: vi.fn(), info: vi.fn(), error: vi.fn() };
+  const countStore = { setFromList: vi.fn(), refresh: vi.fn(), count: signal(null) };
   TestBed.configureTestingModule({
     imports: [HomePage, TranslocoTestingModule.forRoot({ langs: { en: {} } })],
     providers: [
@@ -64,8 +127,15 @@ function setup(
       provideRouter([]),
       provideHttpClient(),
       provideHttpClientTesting(),
-      { provide: HomeApi, useValue: api },
+      { provide: HomeApi, useValue: homeApi },
+      { provide: TodoApi, useValue: todoApi },
       { provide: OversiktApi, useValue: oversikt },
+      { provide: TodoCountStore, useValue: countStore },
+      { provide: InboxService, useValue: { refresh: vi.fn() } },
+      {
+        provide: PackagesStore,
+        useValue: { state: signal(pkg), flags: signal(pkg?.flags ?? null) },
+      },
       {
         provide: AuthService,
         useValue: {
@@ -89,132 +159,135 @@ function setup(
         provide: ModuleService,
         useValue: { isEnabled: () => true, loaded: () => true, ensureLoaded: () => of(true) },
       },
-      { provide: NotificationService, useValue: notifications },
-      {
-        provide: RequirementsVisibilityService,
-        useValue: { show, on: show, expert: () => false },
-      },
+      { provide: NotificationService, useValue: toasts },
     ],
   });
   const fixture = TestBed.createComponent(HomePage);
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
-  return { fixture, el, api, oversikt, notifications };
+  const render = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  return { fixture, el, homeApi, todoApi, oversikt, toasts, render };
 }
 
-const q = (el: HTMLElement, id: string) => el.querySelector(`[data-testid="${id}"]`);
-const qa = (el: HTMLElement, id: string) => el.querySelectorAll(`[data-testid="${id}"]`);
+const q = (el: HTMLElement, id: string) => el.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+const qa = (el: HTMLElement, id: string) =>
+  el.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`);
 
 describe('HomePage (Oversikt)', () => {
-  it('greets the user and summarises the week', () => {
-    const { el, api } = setup();
-    expect(api.home).toHaveBeenCalledWith('org-1', 'en');
-    expect(api.nextActions).toHaveBeenCalledWith('org-1', 'en', 20);
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('greets the user and names the count and the most important thing', async () => {
+    const { el, todoApi, render } = setup();
+    await render();
+    expect(todoApi.list).toHaveBeenCalledWith('org-1', 'all', 'en', { limit: 10 });
     expect(q(el, 'home-greeting')?.textContent).toContain('home.oversikt.greeting.');
-    // overdue 1 + this week 2 + review 1, and the top action (priority 1) is named.
-    expect(q(el, 'home-summary')?.textContent).toContain('home.oversikt.summary.many');
-    expect(q(el, 'home-summary')?.textContent).toContain('home.oversikt.summary.top');
+    const summary = q(el, 'home-summary')!.textContent!;
+    expect(summary).toContain('home.oversikt.summaryTodo.many');
+    expect(summary).toContain('home.oversikt.summaryTodo.top');
   });
 
-  it('shows the four quick actions', () => {
-    const { el } = setup();
-    expect(Array.from(qa(el, 'home-quick-speakUp'))).toHaveLength(1);
-    expect(q(el, 'home-quick-speakUp')?.getAttribute('href')).toBe('/speak-up');
-    expect(q(el, 'home-quick-supplier')?.getAttribute('href')).toBe('/suppliers/new');
-    expect(q(el, 'home-quick-policy')?.getAttribute('href')).toBe('/documents/new?type=policy');
-    expect(q(el, 'home-quick-report')?.getAttribute('href')).toBe('/reports');
-  });
-
-  it('lists the to-dos with one button each and the counter', () => {
-    const { el } = setup();
-    const rows = qa(el, 'home-todo-row');
-    expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toContain('home.next.review.titleOne');
-    expect(rows[0].querySelector('[data-testid="home-todo-cta"]')?.getAttribute('href')).toBe(
-      '/documents/d-1',
-    );
-    expect(rows[0].querySelectorAll('[data-testid="home-todo-cta"]')).toHaveLength(1);
-    expect(q(el, 'home-todo-count')?.textContent).toContain('home.oversikt.todo.count');
-  });
-
-  it('caps the to-do list at five rows', () => {
-    const many = Array.from({ length: 8 }, (_, i) => ({
-      ...makeHome().next_actions[0],
-      key: `k${i}`,
-    }));
-    const { el } = setup({ actions: many });
-    expect(qa(el, 'home-todo-row')).toHaveLength(5);
-  });
-
-  it('falls back to the home payload when the full list fails', () => {
-    const { el } = setup({ actions: 'error' });
-    expect(qa(el, 'home-todo-row')).toHaveLength(2);
-  });
-
-  it('hides requirement chips until "Vis krav" is on', () => {
-    expect(qa(setup().el, 'req-pills')).toHaveLength(0);
-    TestBed.resetTestingModule();
-    const { el } = setup({ showReq: true });
-    // Only the gap row carries a clause.
-    expect(qa(el, 'req-pills')).toHaveLength(1);
-  });
-
-  it('dismisses a to-do at once and stores it', () => {
-    const { fixture, el, api, notifications } = setup();
-    const component = fixture.componentInstance as unknown as {
-      dismiss(key: string, days?: number): void;
-    };
-    component.dismiss('work.review', 7);
-    fixture.detectChanges();
-    expect(api.dismiss).toHaveBeenCalledWith('org-1', 'work.review', 7);
-    expect(qa(el, 'home-todo-row')).toHaveLength(1);
-    expect(notifications.info).toHaveBeenCalled();
-  });
-
-  it('shows the upcoming deadlines with the person responsible', () => {
-    const { el, oversikt } = setup();
-    expect(oversikt.deadlines).toHaveBeenCalled();
-    const rows = qa(el, 'home-deadline');
-    expect(rows).toHaveLength(1);
-    expect(rows[0].textContent).toContain('Kontrakt med Fjord Cloud fornyes');
-    expect(rows[0].textContent).toContain('home.oversikt.deadlines.owner');
-  });
-
-  it('hides "Snart frist" without reports:read', () => {
-    const { el, oversikt } = setup({ permissions: ['standards:read'] });
-    expect(q(el, 'home-deadlines')).toBeNull();
-    expect(oversikt.deadlines).not.toHaveBeenCalled();
-  });
-
-  it('shows one line per standard linking to its journey', () => {
-    const { el } = setup();
-    const rows = qa(el, 'home-standard');
-    expect(rows).toHaveLength(1);
-    expect(rows[0].getAttribute('href')).toBe('/standards/journey/iso27001');
-    expect(rows[0].textContent).toContain('home.standards.iso27001.name');
-  });
-
-  it('leaves the standards card out of the employee home', () => {
-    const { el } = setup({
-      home: makeHome({ workspace: { key: 'employee', source: 'role', roles: ['member'] } }),
+  it('says so when there is nothing to do', async () => {
+    const { el, render } = setup({
+      feed: makeTodoList([], { counts: makeCounts({ all: 0, suggestions: 0 }) }),
     });
-    expect(q(el, 'home-standards')).toBeNull();
-  });
-
-  it('says all is well when there is nothing to do', () => {
-    const { el } = setup({
-      home: makeHome({
-        next_actions: [],
-        my_work: { ...makeHome().my_work, overdue: 0, due_this_week: 0, awaiting_review: 0 },
-      }),
-      actions: [],
-    });
+    await render();
+    expect(q(el, 'home-summary')?.textContent).toContain('home.oversikt.summaryTodo.none');
     expect(q(el, 'home-todo-empty')).not.toBeNull();
-    expect(q(el, 'home-summary')?.textContent).toContain('home.oversikt.summary.none');
+    expect(q(el, 'home-all-work')).toBeNull();
   });
 
-  it('shows an error with retry when the home summary fails', () => {
-    const { el } = setup({ home: 'error' });
-    expect(el.querySelector('app-error-state')).not.toBeNull();
+  it('has Meld avvik as the primary action, Meld hendelse for security orgs', async () => {
+    const it = setup({ pkg: packages({ sec: true }, ['iso27001']) });
+    await it.render();
+    expect(q(it.el, 'home-primary')?.textContent).toContain('home.oversikt.primary.incident');
+    expect(q(it.el, 'home-primary')?.getAttribute('href')).toBe('/speak-up');
+    TestBed.resetTestingModule();
+    const ohs = setup({ pkg: packages({ ohs: true, sec: true }, ['iso45001', 'iso27001']) });
+    await ohs.render();
+    expect(q(ohs.el, 'home-primary')?.textContent).toContain('home.oversikt.primary.deviation');
+  });
+
+  it('shows the top five of Å gjøre, work first, and links to the full list', async () => {
+    const { el, render } = setup();
+    await render();
+    const rows = qa(el, 'todo-row');
+    expect(rows).toHaveLength(5);
+    expect(rows[0].textContent).toContain('Første');
+    expect(rows[1].textContent).toContain('Andre');
+    const all = q(el, 'home-all-work')!;
+    expect(all.getAttribute('href')).toBe('/todo');
+    expect(all.textContent).toContain('home.oversikt.todoCard.seeAll');
+  });
+
+  it('runs a row command from the card', async () => {
+    const { el, todoApi, toasts, render } = setup();
+    await render();
+    q(el, 'home-todo-list')!
+      .querySelector<HTMLElement>('button[data-testid="todo-action"]')!
+      .click();
+    await render();
+    expect(todoApi.act).toHaveBeenCalledWith('org-1', 'task:1', 'complete');
+    expect(toasts.success).toHaveBeenCalledWith('todo.toasts.complete', undefined, undefined);
+  });
+
+  it('shows one ring per Grunnpakke and chosen standard, and what is missing on click', async () => {
+    const { el, render } = setup();
+    await render();
+    expect(q(el, 'home-ring-base')).not.toBeNull();
+    const ring = q(el, 'home-ring-iso27001')!;
+    expect(ring.textContent).toContain('home.oversikt.status.names.iso27001');
+    expect(ring.getAttribute('aria-expanded')).toBe('false');
+    ring.click();
+    await render();
+    expect(ring.getAttribute('aria-expanded')).toBe('true');
+    const missing = qa(el, 'home-ring-missing');
+    expect(missing).toHaveLength(1);
+    expect(missing[0].getAttribute('href')).toBe('/standards/iso27001-2022/clauses/6.2');
+    q(el, 'home-ring-base')!.click();
+    await render();
+    expect(q(el, 'home-ring-panel')?.textContent).toContain(
+      'home.oversikt.status.baseSteps.plan_safety_round',
+    );
+  });
+
+  it('falls back to the target standards without packages, and hides the strip for employees', async () => {
+    const fallback = setup({ pkg: null, permissions: ['reports:read'] });
+    await fallback.render();
+    expect(q(fallback.el, 'home-ring-iso27001')).not.toBeNull();
+    expect(q(fallback.el, 'home-ring-base')).toBeNull();
+    TestBed.resetTestingModule();
+    const employee = setup({
+      home: makeHome({ workspace: { key: 'employee', source: 'role', roles: [] } }),
+    });
+    await employee.render();
+    expect(q(employee.el, 'home-status')).toBeNull();
+  });
+
+  it('lists the next deadlines of the annual cycle', async () => {
+    const { el, oversikt, render } = setup();
+    await render();
+    expect(oversikt.deadlines).toHaveBeenCalled();
+    expect(qa(el, 'home-deadline')).toHaveLength(1);
+    expect(q(el, 'home-deadlines')?.textContent).toContain('home.oversikt.annual.hint');
+  });
+
+  it('shows four shortcuts that follow the standards', async () => {
+    const { el, render } = setup({
+      pkg: packages({ ohs: true, sec: true }, ['iso45001', 'iso27001']),
+    });
+    await render();
+    const tiles = [...q(el, 'home-quick')!.querySelectorAll('a')];
+    expect(tiles).toHaveLength(4);
+    expect(tiles[0].getAttribute('href')).toBe('/hse/sja/new');
+    expect(tiles[1].getAttribute('href')).toBe('/assets/new');
+  });
+
+  it('shows an error state with retry when the feed fails', async () => {
+    const { el, render } = setup({ feed: 'error' });
+    await render();
+    expect(q(el, 'home-todo')!.querySelector('app-error-state')).not.toBeNull();
   });
 });

@@ -1,0 +1,258 @@
+{
+  "title": "Helseovervåking",
+  "nav": {
+    "register": "Register",
+    "mine": "Mine helsekontroller",
+    "exposures": "Eksponeringer"
+  },
+  "privacy": {
+    "note": "Kun planlegging og status lagres – ingen helseopplysninger eller resultater."
+  },
+  "list": {
+    "description": "Ansatte som skal ha helseovervåking på grunn av arbeidet (forskrift om utførelse av arbeid kap. 14), og når neste undersøkelse skal skje.",
+    "search": "Søk etter ansatt",
+    "allExposures": "Alle eksponeringer",
+    "allDepartments": "Alle avdelinger",
+    "sort": "Sorter etter",
+    "dueChips": "Forfallsstatus",
+    "clearFilters": "Fjern filtrene",
+    "oneEmployee": "Viser én ansatt – vis alle",
+    "law": "Lovkrav"
+  },
+  "chips": {
+    "all": "Alle aktive",
+    "overdue": "Forfalt",
+    "due_30": "Innen 30 dager",
+    "planned": "Planlagt",
+    "follow_up": "Oppfølging"
+  },
+  "status": {
+    "active": "Aktive",
+    "ended": "Avsluttet",
+    "all": "Alle"
+  },
+  "sort": {
+    "due_on": "Neste forfall først",
+    "desc_due_on": "Neste forfall sist",
+    "employee": "Ansatt",
+    "exposure": "Eksponering",
+    "desc_updated_at": "Sist endret"
+  },
+  "due": {
+    "overdue": "Forfalt",
+    "dueSoon": "Om {{days}} dager",
+    "planned": "Planlagt",
+    "ok": "I rute",
+    "noDate": "Ingen dato",
+    "ended": "Avsluttet"
+  },
+  "outcome": {
+    "completed": "Gjennomført",
+    "follow_up": "Oppfølging nødvendig"
+  },
+  "statusLine": {
+    "overdue": "Forfalt – undersøkelsen er {{days}} dager på overtid.",
+    "dueSoon": "Snart – neste undersøkelse skal skje om {{days}} dager.",
+    "planned": "Planlagt – en undersøkelse er satt opp.",
+    "ok": "I rute – neste undersøkelse er ikke forfalt ennå.",
+    "noDate": "Ingen dato – sett når neste undersøkelse skal skje.",
+    "followUp": "Oppfølging nødvendig – siste undersøkelse ba om oppfølging.",
+    "ended": "Avsluttet – den ansatte følges ikke lenger opp for denne eksponeringen."
+  },
+  "fields": {
+    "employee": "Ansatt",
+    "exposure": "Eksponering",
+    "department": "Avdeling",
+    "positionDepartment": "Stilling / avdeling",
+    "positions": "Stillinger som er eksponert",
+    "interval_months": "Intervall",
+    "last_examined_on": "Sist undersøkt",
+    "next_due_on": "Neste forfall",
+    "planned_on": "Planlagt dato",
+    "due": "Neste / planlagt",
+    "examined_on": "Undersøkt dato",
+    "outcome": "Utfall",
+    "provider": "Bedriftshelsetjeneste",
+    "responsible": "Ansvarlig",
+    "started_on": "Fulgt opp siden",
+    "ended_on": "Avsluttet dato",
+    "status": "Status",
+    "note": "Notat"
+  },
+  "actions": {
+    "new": "Registrer ansatt",
+    "plan": "Planlegg undersøkelser",
+    "providerList": "Liste til bedriftshelsetjenesten",
+    "enrol": "Legg til ansatte",
+    "recordExam": "Registrer gjennomført undersøkelse",
+    "edit": "Rediger",
+    "end": "Avslutt oppfølgingen",
+    "reopen": "Gjenoppta oppfølgingen",
+    "delete": "Slett"
+  },
+  "empty": {
+    "title": "Ingen er registrert med helseovervåking ennå",
+    "body": "Forskrift om utførelse av arbeid kap. 14 krever helseovervåking av ansatte som eksponeres for f.eks. støy, vibrasjon, kjemikalier, støv eller nattarbeid. Velg hvilke eksponeringer som gjelder stillingene deres, og legg så til de ansatte.",
+    "cta": "Sett opp eksponeringer"
+  },
+  "common": {
+    "loading": "Laster…",
+    "cancel": "Avbryt",
+    "close": "Lukk",
+    "save": "Lagre",
+    "backToList": "Tilbake til helseovervåking",
+    "notFoundTitle": "Fant ikke oppføringen",
+    "notFound": "Den kan være slettet, eller du har ikke tilgang til den."
+  },
+  "detail": {
+    "crumb": "Oppfølging",
+    "interval": "Hver {{count}}. måned",
+    "plannedHint": "Planlagt undersøkelse",
+    "examinations": "Undersøkelser",
+    "noExaminations": "Ingen undersøkelser registrert ennå.",
+    "recordedBy": "Registrert av",
+    "employee": "Ansatt",
+    "otherExposures": "Alle eksponeringer for den ansatte",
+    "requirements": "Krav dette dokumenterer"
+  },
+  "exam": {
+    "title": "Registrer gjennomført undersøkelse",
+    "outcomeHint": "Registrer bare om det trengs oppfølging – aldri resultater eller diagnoser.",
+    "nextHint": "Neste undersøkelse settes til undersøkelsesdatoen pluss {{count}} måneder.",
+    "save": "Lagre undersøkelsen",
+    "saved": "Undersøkelsen er registrert"
+  },
+  "note": {
+    "title": "Begrenset notat",
+    "hidden": "Det finnes et begrenset notat. Bare de som forvalter helseovervåkingen kan lese det.",
+    "visibility": "Synlig bare for dem som forvalter helseovervåkingen. Vises aldri i lister, eksport eller søk.",
+    "inputHint": "Bare praktiske notater (f.eks. om timebestilling). Aldri helseopplysninger eller resultater.",
+    "formHint": "Bare de som forvalter helseovervåkingen kan lese det."
+  },
+  "form": {
+    "newTitle": "Registrer ansatt",
+    "editTitle": "Rediger helseovervåking",
+    "sections": {
+      "who": "Ansatt og eksponering",
+      "whoHint": "Hvem som eksponeres for hva, og hvor ofte de skal undersøkes.",
+      "plan": "Plan",
+      "planHint": "Når den ansatte sist ble undersøkt og når neste undersøkelse skal skje."
+    },
+    "pickExposure": "Velg eksponering",
+    "intervalHint": "Standard for denne eksponeringen: hver {{count}}. måned",
+    "nextHint": "La stå tom for å bruke {{date}} (siste undersøkelse + intervall)",
+    "plannedHint": "En avtalt time, hvis det finnes",
+    "providerHint": "Bedriftshelsetjenesten, fra leverandørregisteret",
+    "none": "Ingen",
+    "required": "Må fylles ut",
+    "fix": "Rett feltene som er markert",
+    "openExisting": "Åpne den som finnes"
+  },
+  "picker": {
+    "employeePlaceholder": "Søk etter en ansatt",
+    "supplierPlaceholder": "Søk i leverandørregisteret",
+    "noHits": "Ingen treff",
+    "change": "Bytt"
+  },
+  "plan": {
+    "title": "Planlegg undersøkelser",
+    "subtitle": "Sett én dato for alle med en eksponering",
+    "scope": "Hvem",
+    "scopes": {
+      "due": "De som snart forfaller eller har forfalt",
+      "all": "Alle med denne eksponeringen"
+    },
+    "withinDays": "Forfaller innen (dager)",
+    "submit": "Planlegg",
+    "result": "Planlagt for {{count}} ansatte"
+  },
+  "enrol": {
+    "title": "Legg til ansatte",
+    "subtitle": "Registrer alle i de eksponerte stillingene, eller velg ansatte",
+    "employees": "Andre ansatte",
+    "remove": "Fjern {{name}}",
+    "noPositions": "Ingen stillinger i personregisteret ennå.",
+    "dueHint": "La stå tom for å sette datoen senere",
+    "pickSomeone": "Velg minst én stilling eller ansatt",
+    "submit": "Legg til",
+    "result": "{{created}} lagt til, {{skipped}} var allerede registrert"
+  },
+  "providerList": {
+    "title": "Liste til bedriftshelsetjenesten",
+    "subtitle": "Hvem som skal til hvilken undersøkelse",
+    "explain": "Listen inneholder bare planen: navn, ansattnummer, avdeling, stilling, eksponering, intervall og datoer. Ingen notater eller utfall.",
+    "dueBefore": "Forfaller før",
+    "preview": "Forhåndsvis",
+    "download": "Last ned CSV",
+    "empty": "Ingen treff."
+  },
+  "delete": {
+    "title": "Slette helseovervåkingen?",
+    "message": "{{code}} og undersøkelseshistorikken slettes. Vil du bare stoppe oppfølgingen, avslutt den i stedet."
+  },
+  "toast": {
+    "created": "{{code}} er registrert",
+    "saved": "Endringene er lagret",
+    "deleted": "{{code}} er slettet",
+    "ended": "Oppfølgingen er avsluttet",
+    "reopened": "Oppfølgingen er gjenopptatt"
+  },
+  "errors": {
+    "invalid_employee": "Velg en ansatt fra personregisteret.",
+    "invalid_exposure_type": "Velg en aktiv eksponering.",
+    "invalid_supplier": "Velg en leverandør fra leverandørregisteret.",
+    "invalid_user": "Velg et medlem av organisasjonen.",
+    "invalid_interval": "Skriv inn et intervall mellom 1 og 120 måneder.",
+    "invalid_outcome": "Velg et utfall.",
+    "already_registered": "Den ansatte er allerede registrert for denne eksponeringen.",
+    "forbidden": "Du har ikke tilgang til å gjøre dette.",
+    "validation": "Sjekk feltene og prøv igjen."
+  },
+  "exposuresPage": {
+    "title": "Eksponeringer",
+    "description": "Eksponeringene som krever helseovervåking, hvor ofte, og hvilke stillinger som er eksponert.",
+    "new": "Ny eksponering",
+    "editTitle": "Rediger eksponering",
+    "name": "Navn",
+    "legalRef": "Hjemmel",
+    "legalRefHint": "F.eks. forskrift om utførelse av arbeid § 14-1",
+    "positionsHint": "Brukes som forslag når du legger til ansatte.",
+    "noPositions": "Ingen",
+    "activeCount": "Følges opp",
+    "active": "I bruk",
+    "inactive": "Ikke i bruk",
+    "activeToggle": "I bruk",
+    "builtinHint": "Innebygd eksponering: navnet kan ikke endres.",
+    "saved": "Eksponeringen er lagret"
+  },
+  "mine": {
+    "title": "Mine helsekontroller",
+    "description": "Helseovervåkingen arbeidet ditt krever, og når neste undersøkelse er.",
+    "notScheduled": "Ikke satt opp ennå",
+    "never": "Ikke ennå",
+    "emptyTitle": "Du har ingen helsekontroller",
+    "emptyBody": "Arbeidet ditt krever ikke helseovervåking nå."
+  },
+  "exposures": {
+    "noise": "Støy",
+    "vibration": "Vibrasjon",
+    "chemicals": "Kjemikalier/stoffer",
+    "dust": "Støv",
+    "night_work": "Nattarbeid",
+    "radiation": "Stråling",
+    "biological": "Biologiske faktorer",
+    "asbestos": "Asbest",
+    "lead": "Bly",
+    "quartz": "Kvarts (krystallinsk silika)",
+    "isocyanates": "Isocyanater",
+    "diving": "Dykking"
+  },
+  "entity": "Helseovervåking",
+  "timeline": {
+    "created": "Registrert for helseovervåking",
+    "updated": "Helseovervåkingen er endret",
+    "planned": "Undersøkelse planlagt",
+    "examined": "Undersøkelse registrert",
+    "deleted": "Helseovervåkingen er slettet"
+  }
+}

@@ -152,13 +152,15 @@ describe('settings navigation', () => {
 
   it('puts four main cards on top of the hub (U37)', () => {
     expect(primaryHubCards(['org:manage']).map((c) => c.path)).toEqual([...PRIMARY_SETTINGS_PATHS]);
-    expect(primaryHubCards(['users:invite'])).toEqual([]);
+    // WP-P4: everyone in Settings may look at Standarder og tillegg (read-only).
+    expect(primaryHubCards(['users:invite']).map((c) => c.path)).toEqual(['/settings/standards']);
   });
 
   it('groups the hub cards in the fixed section order', () => {
     const sections = hubSections(['org:manage', 'users:invite', 'records:admin', 'audit:read']);
     expect(sections.map((s) => s.group)).toEqual([...SETTINGS_GROUPS]);
     expect(hubSections(['audit:read']).map((s) => s.group)).toEqual([
+      'organisation',
       'people',
       'trace',
       'advanced',

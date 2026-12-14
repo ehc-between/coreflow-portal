@@ -1,0 +1,242 @@
+{
+  "nav": "Stoffkartotek",
+  "new": "Registrer kjemikalie",
+  "created": "{{ code }} er registrert.",
+  "deleteTitle": "Slette kjemikaliet?",
+  "deleteMessage": "{{ code }} {{ name }} fjernes fra stoffkartoteket. Hvis det bare ikke brukes lenger, marker det som utfaset i stedet, så historikken blir tatt vare på.",
+  "list": {
+    "title": "Stoffkartotek",
+    "subtitle": "Farlige kjemikalier dere bruker, med sikkerhetsdatablad, faremerking og tiltak. Påkrevd etter forskrift om utførelse av arbeid kapittel 3.",
+    "search": "Søk i navn, produsent, CAS-nummer eller sted",
+    "hazard": "Fare",
+    "allHazards": "Alle farer",
+    "allSds": "Alle sikkerhetsdatablad",
+    "allLocations": "Alle steder",
+    "allStatuses": "Alle statuser",
+    "sort": "Sorter etter",
+    "back": "Tilbake til stoffkartoteket"
+  },
+  "kpi": {
+    "inUse": "I bruk",
+    "hazardous": "Farlige",
+    "sdsMissing": "Mangler sikkerhetsdatablad",
+    "sdsOutdated": "Utdatert sikkerhetsdatablad"
+  },
+  "hazardFilter": {
+    "hazardous": "Farlige",
+    "none": "Ikke farlige"
+  },
+  "sort": {
+    "name": "Navn",
+    "desc_created_at": "Nyeste først",
+    "code": "Kode",
+    "sds_revision_due": "Revisjon av sikkerhetsdatablad",
+    "desc_exposure_score": "Høyest eksponering først"
+  },
+  "empty": {
+    "title": "Kom i gang med stoffkartoteket",
+    "body": "Et stoffkartotek er en oversikt over alle farlige kjemikalier på arbeidsplassen: hva det er, hvor det brukes, sikkerhetsdatabladet og hvordan dere beskytter de ansatte.",
+    "duty": "Arbeidsgiver skal holde det oppdatert og tilgjengelig for de ansatte (forskrift om utførelse av arbeid kapittel 3).",
+    "cta": "Registrer første kjemikalie",
+    "hint": "Start med det dere har mest av: rengjøringsmidler, maling, lim, drivstoff, gass."
+  },
+  "status": {
+    "in_use": "I bruk",
+    "phased_out": "Utfaset"
+  },
+  "sdsStatus": {
+    "missing": "Mangler",
+    "outdated": "Utdatert",
+    "due_soon": "Snart revisjon",
+    "ok": "Oppdatert"
+  },
+  "sdsChip": {
+    "missing": "SDB mangler",
+    "outdated": "SDB utdatert",
+    "due_soon": "SDB snart utdatert",
+    "ok": "SDB OK"
+  },
+  "exposureLevel": {
+    "low": "Lav eksponering",
+    "medium": "Middels eksponering",
+    "high": "Høy eksponering",
+    "critical": "Kritisk eksponering"
+  },
+  "signalWord": {
+    "none": "Uten varselord",
+    "danger": "Fare",
+    "warning": "Advarsel"
+  },
+  "quantityClass": {
+    "small": "Liten (under 10 L/kg i året)",
+    "medium": "Middels (10–100 L/kg i året)",
+    "large": "Stor (over 100 L/kg i året)"
+  },
+  "likelihood": {
+    "1": "{{ n }} – Svært lite sannsynlig",
+    "2": "{{ n }} – Lite sannsynlig",
+    "3": "{{ n }} – Mulig",
+    "4": "{{ n }} – Sannsynlig",
+    "5": "{{ n }} – Svært sannsynlig"
+  },
+  "consequence": {
+    "1": "{{ n }} – Ubetydelig",
+    "2": "{{ n }} – Liten",
+    "3": "{{ n }} – Moderat",
+    "4": "{{ n }} – Alvorlig",
+    "5": "{{ n }} – Svært alvorlig"
+  },
+  "fields": {
+    "name": "Produktnavn",
+    "producer": "Produsent",
+    "supplier": "Leverandør",
+    "cas_number": "CAS-nummer",
+    "use_description": "Hva det brukes til",
+    "location": "Hvor det oppbevares eller brukes",
+    "quantity": "Mengde",
+    "quantity_class": "Mengde i året",
+    "quantity_note": "Merknad om mengde",
+    "signal_word": "Varselord",
+    "pictograms": "Farepiktogrammer",
+    "hazard_statements": "Faresetninger (H)",
+    "precautionary_statements": "Sikkerhetssetninger (P)",
+    "sds_date": "Dato på sikkerhetsdatabladet",
+    "sds_revision_due": "Gjennomgå sikkerhetsdatabladet innen",
+    "sds_status": "Sikkerhetsdatablad",
+    "exposure_likelihood": "Sannsynlighet for eksponering",
+    "exposure_consequence": "Konsekvens av eksponering",
+    "exposure_measures": "Tiltak",
+    "risk": "Koblet risiko",
+    "required_ppe": "Påkrevd verneutstyr",
+    "ppe_items": "Verneutstyr i registeret",
+    "substitution_assessed": "Vi har vurdert om det kan erstattes med noe mindre farlig",
+    "substitution_note": "Substitusjonsvurdering",
+    "responsible": "Ansvarlig",
+    "status": "Status",
+    "notes": "Merknader",
+    "phased_out_at": "Utfaset"
+  },
+  "lead": {
+    "hazard": "Faremerking",
+    "where": "Hvor",
+    "exposure": "Eksponering"
+  },
+  "statusLine": {
+    "ok": "I bruk – sikkerhetsdatabladet er oppdatert.",
+    "sds_missing": "I bruk – sikkerhetsdatabladet mangler.",
+    "sds_outdated": "I bruk – sikkerhetsdatabladet er utdatert og må gjennomgås.",
+    "sds_due_soon": "I bruk – sikkerhetsdatabladet skal snart gjennomgås.",
+    "phased_out": "Utfaset – brukes ikke lenger på arbeidsplassen."
+  },
+  "missing": {
+    "sdsFile": "Last opp sikkerhetsdatabladet",
+    "sdsDate": "Fyll inn datoen på gjeldende sikkerhetsdatablad",
+    "exposure": "Vurder eksponeringen",
+    "substitution": "Vurder om det kan erstattes",
+    "responsible": "Velg hvem som er ansvarlig"
+  },
+  "detail": {
+    "notHazardous": "Ikke klassifisert som farlig",
+    "scoreOf": "Poeng {{ score }} (sannsynlighet {{ l }} × konsekvens {{ c }})",
+    "sdsTitle": "Sikkerhetsdatablad",
+    "sdsFiles": "Filer",
+    "fileCount": "{{ count }} vedlagt",
+    "notSet": "Ikke satt",
+    "uploadSds": "Det er ikke lagt ved noe sikkerhetsdatablad. Last opp siste versjon fra leverandøren som vedlegg.",
+    "uploadSdsAction": "Last opp sikkerhetsdatablad",
+    "productTitle": "Produkt",
+    "hazardTitle": "Faremerking",
+    "exposureTitle": "Eksponering og tiltak",
+    "substitutionTitle": "Substitusjon",
+    "substitutionAssessed": "Vurdert om det kan erstattes",
+    "yes": "Ja",
+    "no": "Ikke ennå"
+  },
+  "actions": {
+    "edit": "Rediger",
+    "phaseOut": "Marker som utfaset",
+    "reinstate": "Tilbake i bruk"
+  },
+  "done": {
+    "phasedOut": "{{ code }} er markert som utfaset.",
+    "reinstated": "{{ code }} er tilbake i bruk."
+  },
+  "ai": {
+    "askMeasures": "Foreslå tiltak",
+    "measuresPrompt": "Foreslå tiltak for å redusere eksponeringen for {{ code }} {{ name }}, ut fra faremerkingen og hvordan det brukes.",
+    "summarisePrompt": "Oppsummer kjemikaliet {{ code }} {{ name }}: farer, status for sikkerhetsdatabladet og tiltak."
+  },
+  "suggest": {
+    "label": "Foreslå ut fra produktnavnet",
+    "verify": "Foreslått faremerking må kontrolleres mot sikkerhetsdatabladet.",
+    "appliedNote": "Faremerkingen er fylt ut fra et forslag. Kontroller den mot leverandørens sikkerhetsdatablad før du lagrer."
+  },
+  "picker": {
+    "placeholder": "Søk i kode eller tekst",
+    "searchH": "Søk i H-setninger, f.eks. H225 eller brannfarlig",
+    "searchP": "Søk i P-setninger, f.eks. P210 eller hansker",
+    "noHits": "Ingen setninger passer",
+    "remove": "Fjern {{ code }}"
+  },
+  "edit": {
+    "title": "Rediger kjemikalie",
+    "newTitle": "Registrer kjemikalie",
+    "create": "Registrer kjemikalie",
+    "fixErrors": "Rett feltene som er markert",
+    "nameHint": "Navnet på etiketten eller sikkerhetsdatabladet",
+    "casHint": "Står i avsnitt 3 i sikkerhetsdatabladet",
+    "useHint": "Hva det brukes til og i hvilke arbeidsoppgaver",
+    "locationHint": "F.eks. Lager B, vaskerom",
+    "quantityNoteHint": "F.eks. ca. 20 L",
+    "supplierPlaceholder": "Søk i leverandørregisteret",
+    "riskPlaceholder": "Søk i risikoer",
+    "riskHint": "Risikovurderingen som dekker arbeid med kjemikaliet",
+    "ppeItemsPlaceholder": "Søk i verneutstyr",
+    "ppeItemsHint": "Utstyr i verneutstyrsregisteret som beskytter mot det",
+    "measuresHint": "Ventilasjon, lukket håndtering, rutiner, opplæring",
+    "notAssessed": "Ikke vurdert",
+    "scoreLine": "Eksponeringspoeng {{ score }}",
+    "scoreEmpty": "Velg sannsynlighet og konsekvens for å se eksponeringsnivået.",
+    "revisionHint": "Står det tomt, settes det til 3 år etter datoen på sikkerhetsdatabladet",
+    "sdsFileNew": "Når du har lagret, laster du opp selve sikkerhetsdatabladet som vedlegg på kjemikaliet.",
+    "sdsFileEdit": "Selve sikkerhetsdatabladet lastes opp under Vedlegg på kjemikaliet.",
+    "substitutionNoteHint": "Hva dere vurderte og hva dere besluttet",
+    "substitutionTodoHint": "Farlige kjemikalier skal erstattes med mindre farlige der det er mulig",
+    "productSection": "Produkt",
+    "productSectionHint": "Hva det er, hvem som lager det og hvor det brukes.",
+    "hazardSection": "Faremerking",
+    "hazardSectionHint": "Som på etiketten og i avsnitt 2 i sikkerhetsdatabladet.",
+    "sdsSection": "Sikkerhetsdatablad",
+    "sdsSectionHint": "Hvilken versjon dere har og når den skal gjennomgås.",
+    "exposureSection": "Eksponering og tiltak",
+    "exposureSectionHint": "Hvor sannsynlig og alvorlig eksponering er, og hvordan dere beskytter de ansatte.",
+    "substitutionSection": "Substitusjon",
+    "substitutionSectionHint": "Om det kan erstattes med noe mindre farlig.",
+    "responsibilitySection": "Ansvar",
+    "responsibilitySectionHint": "Hvem som følger opp kjemikaliet, og status."
+  },
+  "errors": {
+    "name_required": "Fyll inn produktnavnet.",
+    "invalid_user": "Den ansvarlige er ikke medlem av organisasjonen.",
+    "invalid_department": "Avdelingen finnes ikke lenger.",
+    "invalid_supplier": "Leverandøren finnes ikke i leverandørregisteret.",
+    "invalid_risk": "Den koblede risikoen finnes ikke.",
+    "invalid_ppe_item": "Noe av verneutstyret finnes ikke.",
+    "invalid_statement": "En av H- eller P-setningene er ukjent.",
+    "invalid_pictogram": "Et av piktogrammene er ukjent."
+  },
+  "notifications": {
+    "created": "Kjemikalie registrert: {{ code }} {{ title }}",
+    "updated": "Kjemikalie oppdatert: {{ code }} {{ title }}",
+    "phasedOut": "Kjemikalie utfaset: {{ code }} {{ title }}",
+    "reinstated": "Kjemikalie tilbake i bruk: {{ code }} {{ title }}",
+    "deleted": "Kjemikalie slettet: {{ code }} {{ title }}"
+  },
+  "timeline": {
+    "created": "registrerte kjemikaliet",
+    "updated": "oppdaterte kjemikaliet",
+    "phasedOut": "markerte kjemikaliet som utfaset",
+    "reinstated": "satte kjemikaliet tilbake i bruk",
+    "deleted": "slettet kjemikaliet"
+  }
+}

@@ -178,7 +178,7 @@
     "interactionRemoved": "Samspillet er fjernet.",
     "linked": "{{ title }} er koblet til prosessen.",
     "unlinked": "Koblingen til {{ title }} er fjernet.",
-    "reviewedWithActions": "Gjennomgangen er registrert, og {{ count }} tiltak er lagt i «Mitt arbeid»."
+    "reviewedWithActions": "Gjennomgangen er registrert, og {{ count }} tiltak er lagt i «Å gjøre»."
   },
   "errors": {
     "code_taken": "En annen prosess bruker allerede denne koden.",
@@ -399,7 +399,7 @@
     "checkNote": "Hva må gjøres?",
     "kpis": "Nøkkeltall nå",
     "actions": "Tiltak",
-    "actionsHint": "Hvert tiltak blir en oppgave på prosessen og havner i «Mitt arbeid».",
+    "actionsHint": "Hvert tiltak blir en oppgave på prosessen og havner i «Å gjøre».",
     "actionTitle": "Hva skal gjøres",
     "actionAssignee": "Ansvarlig",
     "actionOwner": "Prosesseieren",

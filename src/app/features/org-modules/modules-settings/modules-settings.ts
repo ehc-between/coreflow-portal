@@ -27,6 +27,8 @@ import { frameworkShortKey } from '../frameworks';
 import { WhyItMatters } from '../../../shared/guidance/why-it-matters';
 import { HelpStrip } from '../../../shared/ui/help-strip/help-strip';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
+import { ModuleNav } from '../../../shared/ui/module-nav/module-nav';
+import { STANDARDS_NAV } from '../../org-settings/standards/standards-nav';
 import { providePageContext } from '../../../core/ai/page-context';
 import { moduleDescriptionKey, moduleNameKey, moduleNameList } from '../module-names';
 
@@ -104,6 +106,7 @@ export function scopeGaps(
     HelpStrip,
     WhyItMatters,
     PageHeader,
+    ModuleNav,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -113,9 +116,11 @@ export function scopeGaps(
         descriptionKey="modules.settings.subtitle"
         [breadcrumbs]="[
           { labelKey: 'settings.hub.title', link: '/settings' },
+          { labelKey: 'standardsSettings.title', link: '/settings/standards' },
           { labelKey: 'modules.settings.title' },
         ]"
       />
+      <app-module-nav [items]="standardsNav" labelKey="standardsSettings.tabs.label" />
       <div class="mb-[18px] -mt-2 flex flex-wrap items-start justify-end gap-3">
         <div class="flex flex-wrap gap-2">
           <app-button variant="secondary" size="sm" (click)="askFit()">
@@ -390,6 +395,7 @@ export function scopeGaps(
   `,
 })
 export class ModulesSettings {
+  protected readonly standardsNav = STANDARDS_NAV;
   private readonly api = inject(ModulesApi);
   private readonly moduleService = inject(ModuleService);
   private readonly selectedOrg = inject(SelectedOrgService);

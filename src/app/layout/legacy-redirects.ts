@@ -14,6 +14,34 @@ export function moved(
   };
 }
 
+/** Old Mitt arbeid tabs (`/my-work?tab=`) as Å gjøre filters. */
+const MY_WORK_TABS: Readonly<Record<string, string>> = {
+  overdue: 'overdue',
+  this_week: 'week',
+  review: 'waiting',
+  acknowledge: 'waiting',
+  training: 'mine',
+};
+
+/**
+ * A redirect into Å gjøre (`/todo?filter=`): `filter` picks the chip from the old URL's query
+ * (null = "Alle"); the old page's own query keys are dropped, others (e.g. `org`) are kept.
+ */
+export function toTodo(
+  filter: (query: ActivatedRouteSnapshot['queryParams']) => string | null,
+  drop: readonly string[] = [],
+): RedirectFunction {
+  return (route) => {
+    const router = inject(Router);
+    const query: Record<string, unknown> = { ...route.queryParams };
+    for (const key of drop) delete query[key];
+    const chip = filter(route.queryParams);
+    return router.createUrlTree(['/todo'], {
+      queryParams: { ...query, filter: chip && chip !== 'all' ? chip : null },
+    });
+  };
+}
+
 /**
  * Old landing pages that IA v2 replaced (docs/ia-v2.md §7), mounted in app.routes
  * before the module routes so they apply whatever the module gate says. Record URLs
@@ -22,6 +50,22 @@ export function moved(
  * that module's route file.
  */
 export const LEGACY_REDIRECTS: Route[] = [
+  // Å gjøre replaced Mitt arbeid, the task list and the review list (docs/packages-plan.md
+  // §6). Task and proposal pages (`/tasks/<id>`, `/tasks/new`, `/review/<id>`) are unchanged.
+  {
+    path: 'my-work',
+    pathMatch: 'full',
+    redirectTo: toTodo(
+      (q) => MY_WORK_TABS[String(q['tab'] ?? '')] ?? null,
+      ['tab', 'scope', 'view', 'module', 'source', 'month'],
+    ),
+  },
+  {
+    path: 'tasks',
+    pathMatch: 'full',
+    redirectTo: toTodo(() => 'mine', ['module', 'status', 'assignee', 'q', 'page']),
+  },
+  { path: 'review', pathMatch: 'full', redirectTo: toTodo(() => 'waiting') },
   // The old home page and its aliases.
   { path: 'dashboard', pathMatch: 'full', redirectTo: moved(() => ['/home']) },
   // Procedures became the process register, which is now the Håndbok.

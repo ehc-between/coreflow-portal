@@ -5,18 +5,19 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
+  input,
+  output,
   signal,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, UrlTree } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter } from 'rxjs';
-import { AuthService } from '../../core/auth/auth.service';
-import { ModuleService } from '../../core/modules/module.service';
-import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { Icon } from '../../shared/ui/icon/icon';
-import { AREAS, AreaDef, AreaKey, activeAreaKey, visibleAreas } from '../areas';
+import { AreaDef, AreaKey, activeAreaKey } from '../areas';
+import { MenuAreas } from '../menu-areas';
 import { HandbookMenu } from './handbook-menu';
 
 /** One row of an open dropdown: a translated item or a process (plain title). */
@@ -26,6 +27,8 @@ export interface DropdownRow {
   readonly labelKey?: string;
   readonly label?: string;
   readonly hintKey: string;
+  /** Shown only because the org has data here, outside its chosen standards ("Beholdt"). */
+  readonly kept: boolean;
 }
 
 /** Delay before a hover-opened dropdown closes once the pointer leaves (prototype: 180 ms). */
@@ -35,18 +38,19 @@ const HOVER_GRACE_MS = 600;
 /** Gap between the menu item and its dropdown, and the viewport margin. */
 const GAP = 6;
 const MARGIN = 16;
-/** Below this width the area row collapses into the "Meny" button and its panel. */
-const PANEL_MAX_WIDTH = 1180;
 
 /**
- * The top menu (IA v2 §4.6, the approved prototype): nine areas in one horizontally
- * scrolling row. Clicking a label opens the area's overview; the ▾ button (click, tap,
- * Enter, Space, ArrowDown — and hover with a fine pointer) opens its dropdown, whose
- * rows go straight to the sub-areas, ending with "Se hele oversikten →". The dropdown
- * is fixed under its item and clamped to the viewport, so it works at every width.
- * Escape closes it and returns focus to ▾; arrow keys move between rows; scrolling the
- * row, resizing or clicking outside closes it. The current area is highlighted and
- * scrolled into view.
+ * The top menu: the areas that follow the org's chosen standards (`MenuAreas`, from
+ * `layout/areas.ts`), every one of them always visible: no "Mer" menu, no hidden items.
+ * When the row does not fit beside the logo the top bar sets `stacked` and the menu moves
+ * to its own row under the logo, wrapping onto more lines on narrow screens.
+ *
+ * Clicking a label opens the area's overview; the ▾ button (click, tap, Enter, Space,
+ * ArrowDown, and hover with a fine pointer) opens its dropdown, whose rows go straight to
+ * the sub-areas (a "Beholdt" chip marks kept data outside the standards), Bedriften ends
+ * with a discreet "Legg til mer →", and every dropdown with "Se hele oversikten →". The
+ * dropdown is fixed under its item and clamped to the viewport. Escape closes it and
+ * returns focus to ▾; arrow keys move between rows; resizing or clicking outside closes it.
  */
 @Component({
   selector: 'app-top-menu',
@@ -59,85 +63,12 @@ const PANEL_MAX_WIDTH = 1180;
     '(document:keydown.escape)': 'onEscape()',
   },
   template: `
-    <button
-      type="button"
-      id="menu-panel-btn"
-      data-testid="menu-panel-button"
-      aria-haspopup="true"
-      [attr.aria-expanded]="panelOpen()"
-      [attr.aria-controls]="panelOpen() ? 'menu-panel' : null"
-      [attr.aria-label]="'nav.areas.menu' | transloco"
-      class="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-ui font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none min-[1180px]:hidden"
-      [class]="
-        panelOpen() ? 'bg-surface-2 text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
-      "
-      (click)="togglePanel($event)"
-    >
-      <app-icon [name]="panelOpen() ? 'x' : 'menu'" [size]="18" />
-      <span class="hidden sm:inline">{{ 'nav.areas.menu' | transloco }}</span>
-    </button>
-
-    @if (panelOpen()) {
-      <div
-        class="fixed inset-x-0 bottom-0 z-30 bg-black/30 min-[1180px]:hidden"
-        [style.top.px]="panelTop()"
-        aria-hidden="true"
-        data-testid="menu-panel-backdrop"
-      ></div>
-      <nav
-        id="menu-panel"
-        data-testid="menu-panel"
-        [attr.aria-label]="'nav.areas.mainMenu' | transloco"
-        class="fixed inset-x-0 z-40 overflow-y-auto border-t border-border bg-surface shadow-pop min-[1180px]:hidden"
-        [style.top.px]="panelTop()"
-        [style.max-height]="'calc(100dvh - ' + panelTop() + 'px)'"
-      >
-        <div
-          class="mx-auto max-w-[1240px] columns-1 gap-x-6 px-[max(16px,env(safe-area-inset-left))] pt-4 pb-2 sm:columns-2 md:columns-3"
-        >
-          @for (group of panelGroups(); track group.area.key) {
-            @let on = active() === group.area.key;
-            <section
-              class="mb-5 break-inside-avoid"
-              [attr.data-testid]="'panel-area-' + group.area.key"
-            >
-              <a
-                [routerLink]="group.area.path"
-                [attr.aria-current]="on ? 'page' : null"
-                data-panel-item
-                class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-display text-body font-bold focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
-                [class]="on ? 'bg-accent-soft text-accent' : 'text-fg hover:bg-surface-2'"
-                (click)="closePanel(false)"
-                >{{ group.area.labelKey | transloco }}</a
-              >
-              @if (group.rows.length) {
-                <ul class="mt-0.5 flex flex-col">
-                  @for (row of group.rows; track row.key) {
-                    <li>
-                      <a
-                        [routerLink]="row.link"
-                        data-panel-item
-                        [attr.data-testid]="'panel-' + group.area.key + '-' + row.key"
-                        class="block rounded-lg px-2 py-1.5 text-ui text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
-                        (click)="closePanel(false)"
-                        >{{ row.labelKey ? (row.labelKey | transloco) : row.label }}</a
-                      >
-                    </li>
-                  }
-                </ul>
-              }
-            </section>
-          }
-        </div>
-      </nav>
-    }
-
     <nav
-      #row
       data-testid="top-menu"
       [attr.aria-label]="'nav.areas.mainMenu' | transloco"
-      class="hidden min-w-0 gap-px overflow-x-auto [scrollbar-width:none] min-[1180px]:flex [&::-webkit-scrollbar]:hidden"
-      (scroll)="close(false)"
+      [attr.data-stacked]="stacked() ? 'true' : null"
+      class="flex min-w-0 gap-px"
+      [class]="stacked() ? 'flex-wrap gap-y-0.5' : 'flex-nowrap overflow-hidden'"
     >
       @for (area of areas(); track area.key) {
         @let on = active() === area.key;
@@ -155,13 +86,13 @@ const PANEL_MAX_WIDTH = 1180;
             [attr.data-testid]="'area-' + area.key"
             class="inline-flex items-center rounded-lg py-2 text-ui font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
             [class]="
-              (area.items.length || area.dynamicItems ? 'rounded-r-none pr-0.5 pl-2' : 'px-2') +
+              (hasDropdown(area) ? 'rounded-r-none pr-0.5 pl-2' : 'px-2') +
               (on ? ' text-accent' : isOpen ? ' text-fg' : ' text-fg-muted hover:text-fg')
             "
             (click)="close(false)"
             >{{ area.labelKey | transloco }}</a
           >
-          @if (area.items.length || area.dynamicItems) {
+          @if (hasDropdown(area)) {
             <button
               type="button"
               [id]="'dd-btn-' + area.key"
@@ -214,11 +145,31 @@ const PANEL_MAX_WIDTH = 1180;
             (click)="close(false)"
             class="flex flex-col rounded-lg px-2.5 py-2 text-fg hover:bg-surface-2 focus:bg-surface-2 focus:outline-none"
           >
-            <span class="text-ui font-medium">{{
-              row.labelKey ? (row.labelKey | transloco) : row.label
-            }}</span>
+            <span class="flex items-center gap-2 text-ui font-medium"
+              >{{ row.labelKey ? (row.labelKey | transloco) : row.label }}
+              @if (row.kept) {
+                <span
+                  class="rounded-full bg-surface-2 px-1.5 py-px text-meta font-normal text-fg-muted"
+                  data-testid="dd-kept"
+                  [title]="'nav.areas.keptHint' | transloco"
+                  >{{ 'nav.areas.kept' | transloco }}</span
+                >
+              }
+            </span>
             <span class="text-meta text-fg-muted">{{ row.hintKey | transloco }}</span>
           </a>
+        }
+        @if (area.addMore && menu.canManage()) {
+          <a
+            role="menuitem"
+            tabindex="-1"
+            data-dd-item
+            data-testid="dd-add-more"
+            [routerLink]="area.addMore"
+            (click)="close(false)"
+            class="mt-1 flex rounded-lg px-2.5 py-1.5 text-meta text-fg-muted hover:bg-surface-2 hover:text-fg focus:bg-surface-2 focus:outline-none"
+            >{{ 'nav.areas.addMore' | transloco }}</a
+          >
         }
         <a
           role="menuitem"
@@ -236,12 +187,15 @@ const PANEL_MAX_WIDTH = 1180;
 })
 export class TopMenu {
   private readonly router = inject(Router);
-  private readonly modules = inject(ModuleService);
-  private readonly selectedOrg = inject(SelectedOrgService);
-  private readonly auth = inject(AuthService);
+  protected readonly menu = inject(MenuAreas);
   private readonly handbook = inject(HandbookMenu);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
+
+  /** On its own row under the logo (set by the top bar when the row does not fit). */
+  readonly stacked = input(false);
+  /** After every render of the area list (the top bar re-measures the fit). */
+  readonly rendered = output<void>();
 
   /** Hover opens dropdowns only with a mouse-like pointer (touch taps the ▾ instead). */
   private readonly finePointer =
@@ -250,15 +204,12 @@ export class TopMenu {
   /** When hover last opened a dropdown: a click on ▾ right after keeps it open instead of closing it. */
   private hoverOpenedAt = 0;
 
-  protected readonly areas = computed(() =>
-    visibleAreas(AREAS, {
-      isEnabled: (m) => this.modules.isEnabled(m),
-      permissions: this.selectedOrg.currentOrg()?.permissions ?? [],
-      superuser: this.auth.isSuperuser(),
-    }),
-  );
+  protected readonly areas = this.menu.areas;
 
-  protected readonly active = signal<AreaKey | null>(activeAreaKey(this.router.url));
+  private readonly url = signal(this.router.url);
+  protected readonly active = computed<AreaKey | null>(() =>
+    activeAreaKey(this.url(), this.areas()),
+  );
   protected readonly openKey = signal<AreaKey | null>(null);
   protected readonly openArea = computed(
     () => this.areas().find((a) => a.key === this.openKey()) ?? null,
@@ -271,12 +222,9 @@ export class TopMenu {
     return area ? this.rowsFor(area) : [];
   });
 
-  /** The "Meny" panel (below 1180 px): every area with its sub-items, in menu order. */
-  protected readonly panelOpen = signal(false);
-  protected readonly panelTop = signal(0);
-  protected readonly panelGroups = computed(() =>
-    this.panelOpen() ? this.areas().map((area) => ({ area, rows: this.rowsFor(area) })) : [],
-  );
+  protected hasDropdown(area: AreaDef): boolean {
+    return area.items.length > 0;
+  }
 
   private rowsFor(area: AreaDef): DropdownRow[] {
     const rows: DropdownRow[] = area.items.map((i) => ({
@@ -284,28 +232,39 @@ export class TopMenu {
       link: this.router.parseUrl(i.path),
       labelKey: i.labelKey,
       hintKey: i.hintKey,
+      kept: !!i.kept,
     }));
-    if (area.dynamicItems === 'processes' && rows.length) {
+    const at = rows.findIndex((r) => r.key === 'map');
+    if (area.dynamicItems === 'processes' && at >= 0) {
       const processes: DropdownRow[] = this.handbook.items().map((p) => ({
         key: `process-${p.id}`,
         link: this.router.parseUrl(p.path),
         label: p.title,
         hintKey: p.hintKey,
+        kept: false,
       }));
-      rows.splice(1, 0, ...processes);
+      rows.splice(at + 1, 0, ...processes);
     }
     return rows;
+  }
+
+  /** The width the area row needs on one line (item widths plus the 1 px gaps). */
+  naturalWidth(): number {
+    const items = Array.from(this.root().querySelectorAll<HTMLElement>('[data-area]'));
+    return items.reduce((sum, el) => sum + el.offsetWidth, 0) + Math.max(0, items.length - 1);
   }
 
   constructor() {
     const sub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
-        this.active.set(activeAreaKey(e.urlAfterRedirects));
+        this.url.set(e.urlAfterRedirects);
         this.close(false);
-        this.closePanel(false);
-        afterNextRender(() => this.scrollActiveIntoView(), { injector: this.injector });
       });
+    afterRenderEffect(() => {
+      this.areas();
+      this.rendered.emit();
+    });
     inject(DestroyRef).onDestroy(() => {
       sub.unsubscribe();
       this.cancelClose();
@@ -338,36 +297,8 @@ export class TopMenu {
     }
   }
 
-  protected togglePanel(event: MouseEvent): void {
-    event.stopPropagation();
-    if (this.panelOpen()) {
-      this.closePanel(false);
-      return;
-    }
-    this.close(false);
-    if (this.areas().some((a) => a.dynamicItems === 'processes')) {
-      this.handbook.ensureLoaded();
-    }
-    const header = this.root().closest('header') ?? this.root();
-    this.panelTop.set(Math.round(header.getBoundingClientRect().bottom));
-    this.panelOpen.set(true);
-    afterNextRender(
-      () => this.root().querySelector<HTMLElement>('#menu-panel [data-panel-item]')?.focus(),
-      { injector: this.injector },
-    );
-  }
-
-  closePanel(restoreFocus: boolean): void {
-    if (!this.panelOpen()) return;
-    this.panelOpen.set(false);
-    if (restoreFocus) {
-      this.root().querySelector<HTMLElement>('#menu-panel-btn')?.focus();
-    }
-  }
-
   protected onResize(): void {
     this.close(false);
-    if (window.innerWidth >= PANEL_MAX_WIDTH) this.closePanel(false);
   }
 
   protected onToggleClick(event: MouseEvent, area: AreaDef): void {
@@ -388,7 +319,7 @@ export class TopMenu {
   }
 
   protected onHover(area: AreaDef): void {
-    if (!this.finePointer || (!area.items.length && !area.dynamicItems)) return;
+    if (!this.finePointer || !this.hasDropdown(area)) return;
     this.cancelClose();
     if (this.openKey() !== area.key) {
       this.open(area);
@@ -444,19 +375,10 @@ export class TopMenu {
     if (this.openKey() && !this.root().contains(event.target as Node)) {
       this.close(false);
     }
-    // Outside the panel (the backdrop included) closes it; the Meny button toggles itself.
-    const target = event.target as Element | null;
-    if (this.panelOpen() && !target?.closest?.('#menu-panel, #menu-panel-btn')) {
-      this.closePanel(false);
-    }
   }
 
   /** Escape anywhere closes an open dropdown (the menu handler covers focus inside it). */
   onEscape(): void {
-    if (this.panelOpen()) {
-      this.closePanel(true);
-      return;
-    }
     this.close(true);
   }
 
@@ -478,17 +400,5 @@ export class TopMenu {
     const viewport = document.documentElement.clientWidth || window.innerWidth;
     const left = Math.max(MARGIN, Math.min(r.left, viewport - width - MARGIN));
     this.pos.set({ top: r.bottom + GAP, left, measured: true });
-  }
-
-  private scrollActiveIntoView(): void {
-    const key = this.active();
-    if (!key) return;
-    const el = this.root().querySelector<HTMLElement>(`[data-area="${key}"]`);
-    const row = el?.parentElement;
-    if (!el || !row || row.scrollWidth <= row.clientWidth) return;
-    const left = el.offsetLeft - row.offsetLeft;
-    if (left < row.scrollLeft || left + el.offsetWidth > row.scrollLeft + row.clientWidth) {
-      row.scrollTo?.({ left: Math.max(0, left - 24) });
-    }
   }
 }

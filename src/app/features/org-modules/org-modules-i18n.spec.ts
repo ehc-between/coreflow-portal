@@ -109,6 +109,7 @@ const ENTITY_TYPES = [
   'continuity_exercise',
   'sja',
   'ppe_item',
+  'chemical',
   'worker_consultation',
   'customer_feedback',
   'survey',

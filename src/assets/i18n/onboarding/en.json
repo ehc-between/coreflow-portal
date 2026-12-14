@@ -1,0 +1,192 @@
+{
+  "title": "Get started with CoreFlow",
+  "subtitle": "Three short steps. You can change everything later under Standards and add-ons.",
+  "progressLabel": "Onboarding progress",
+  "back": "Back",
+  "steps": {
+    "start": "Get started",
+    "needs": "What do you need?",
+    "ready": "Ready!"
+  },
+  "start": {
+    "title": "Get started",
+    "body": "Enter the organisation number and we fetch the company facts from the Brønnøysund Register Centre.",
+    "lookupTitle": "Organisation number",
+    "lookupHint": "Nine digits. We use it to suggest what you need.",
+    "orgnr": "Organisation number",
+    "orgnrPlaceholder": "123 456 789",
+    "lookup": "Fetch facts",
+    "manual": "Enter it yourself",
+    "factsSource": "Fetched from the Brønnøysund Register Centre",
+    "facts": {
+      "name": "Name",
+      "orgnr": "Org. no.",
+      "industry": "Industry",
+      "employees": "Employees",
+      "address": "Business address",
+      "dagligLeder": "Managing director",
+      "founded": "Company type · founded"
+    },
+    "foundedOn": "founded",
+    "confirm": "Correct, continue",
+    "wrong": "Something is wrong",
+    "continue": "Continue",
+    "correctTitle": "Correct the facts",
+    "manualTitle": "Tell us about the company",
+    "correctHint": "Employees and industry drive the suggestion and the example price.",
+    "employees": "Number of employees",
+    "industry": "Industry",
+    "industryPlaceholder": "For example construction",
+    "usesAi": "We use or build AI solutions",
+    "errors": {
+      "invalid": "The organisation number must have nine digits.",
+      "notFound": "The organisation number was not found in the register. Check the number, or enter the facts yourself.",
+      "unavailable": "The register is not responding right now. Enter the facts yourself, or try again later."
+    }
+  },
+  "needs": {
+    "title": "What do you need?",
+    "body": "The base package is always included. Choose the standards you work towards, now or soon.",
+    "noteRecommended": "Suggested for {{ sector }}: {{ standards }}",
+    "noteBaseOnly": "The base package covers what the law requires. Add a standard if customers or tenders ask for it.",
+    "submit": "Set up CoreFlow",
+    "errors": {
+      "save": "Could not set up CoreFlow. Try again."
+    }
+  },
+  "ready": {
+    "title": "Ready!",
+    "body": "This has been set up for you. Continue wherever suits you.",
+    "toast": "CoreFlow is set up.",
+    "starterFailed": "Some of the suggestions could not be added. You can add them later from each module.",
+    "toHome": "Go to Overview",
+    "invite": "Invite your employees",
+    "change": "Change standards",
+    "lines": {
+      "base": {
+        "handbook": "HSE handbook ready to build from your company data",
+        "whistleblowing": "Whistleblowing channel ready",
+        "privacy": "Record of processing and privacy notice ready to fill in",
+        "privacyCreated": "Record of processing started with {{ count }} activities",
+        "annual": "Annual cycle with safety rounds and fire drills",
+        "amu": "Safety representative and working environment committee with meeting plan",
+        "laws": "The laws and regulations that apply to you",
+        "risks": "Risk assessments ready",
+        "risksCreated": "{{ count }} risks suggested",
+        "policiesCreated": "{{ count }} policies added",
+        "annualCreated": "Annual cycle with {{ count }} recurring duties planned",
+        "lawsCreated": "{{ count }} laws and regulations that apply to you, added"
+      },
+      "iso45001": {
+        "l1": "Working environment survey ready",
+        "l2": "Health surveillance and working environment objectives"
+      },
+      "iso9001": {
+        "l1": "Process map ready to fill in",
+        "l2": "Calibration register and supplier evaluation"
+      },
+      "iso14001": {
+        "l1": "Environmental aspects ready to assess",
+        "l2": "Eco-Lighthouse requirements added"
+      },
+      "iso27001": {
+        "l1": "The ISO 27001 controls are ready",
+        "l2": "Statement of Applicability (SoA) started"
+      },
+      "nis2": {
+        "l1": "Self-assessment: does the law apply to you?",
+        "l2": "Procedure for incident reporting within 24 hours"
+      },
+      "gdpr": {
+        "l1": "Template for data protection impact assessments (DPIA)",
+        "l2": "Procedure for breach notification within 72 hours"
+      },
+      "ai": {
+        "l1": "Register of AI systems",
+        "l2": "Risk classification under the EU AI Act"
+      },
+      "rekruttering": "Recruitment: positions and candidates",
+      "kontrakter": "Contract register with deadlines"
+    },
+    "firstThings": "3 things to do first"
+  },
+  "groups": {
+    "hmsk": "Health, environment and quality",
+    "sikkerhet": "Security and privacy",
+    "teknologi": "New technology",
+    "addons": "Add-ons"
+  },
+  "packages": {
+    "alwaysOn": "Always included",
+    "includes": "Includes",
+    "typicalFor": "Typical for:",
+    "inMenu": "In the menu:",
+    "choose": "Choose",
+    "chosen": "Chosen",
+    "addonPrice": "+ {{ price }} NOK/month",
+    "sharedMenu": "Every standard also adds: {{ items }}.",
+    "badge": {
+      "recommended": "Recommended for you",
+      "optional": "May be relevant"
+    },
+    "base": {
+      "name": "Base package",
+      "short": "Base package",
+      "lead": "What the law requires of everyone with employees.",
+      "menu": "To do, Deviations, Annual cycle, Handbook, Documents, People, Contacts, Reports",
+      "price": "Base package alone: {{ price }} NOK/month (example price)"
+    },
+    "iso45001": {
+      "name": "ISO 45001 (Occupational health and safety)",
+      "short": "ISO 45001"
+    },
+    "iso9001": {
+      "name": "ISO 9001 (Quality)",
+      "short": "ISO 9001"
+    },
+    "iso14001": {
+      "name": "ISO 14001 (Environment) + Eco-Lighthouse",
+      "short": "ISO 14001"
+    },
+    "iso27001": {
+      "name": "ISO 27001 (Information security)",
+      "short": "ISO 27001"
+    },
+    "nis2": {
+      "name": "NIS2 / Digital Security Act",
+      "short": "NIS2"
+    },
+    "gdpr": {
+      "name": "GDPR extended",
+      "short": "GDPR"
+    },
+    "ai": {
+      "name": "ISO 42001 + EU AI Act (AI governance)",
+      "short": "AI"
+    },
+    "rekruttering": {
+      "name": "Recruitment",
+      "short": "Recruitment"
+    },
+    "kontrakter": {
+      "name": "Contracts and deadlines",
+      "short": "Contracts"
+    }
+  },
+  "price": {
+    "example": "Example price",
+    "perMonth": "{{ price }} NOK/month",
+    "summary": "{{ standards }} standards · {{ addons }} add-ons · {{ band }} employees",
+    "howTitle": "How the price is calculated",
+    "howBody": "The price follows the number of standards, not which ones, and the size of the company. The prices are examples.",
+    "choice": "Choice",
+    "band": "{{ band }} employees",
+    "tiers": {
+      "t0": "Base package only",
+      "t1": "Base package + 1 standard",
+      "t2": "Base package + 2 or more"
+    },
+    "addons": "Each add-on costs {{ price }} NOK/month.",
+    "noMore": "From two standards on, adding more costs nothing extra."
+  }
+}

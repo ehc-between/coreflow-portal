@@ -181,6 +181,7 @@ const NON_MODULE_SEGMENTS: Readonly<Record<string, PageView>> = {
   admin: 'settings',
   review: 'list',
   'my-work': 'list',
+  todo: 'list',
 };
 
 /**

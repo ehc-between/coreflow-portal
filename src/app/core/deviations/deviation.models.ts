@@ -89,6 +89,35 @@ export interface ReportingUpdate {
   readonly not_required_reason?: string | null;
 }
 
+/** One NIS2 reporting stage on the deadline clock. */
+export interface Nis2Stage {
+  readonly key: 'nis2_early_warning' | 'nis2_notification' | 'nis2_final_report' | string;
+  readonly due_at: string | null;
+  readonly status: ReportingStatus;
+}
+
+/**
+ * The NIS2 deadline clock (art. 23) of a deviation with NIS2 among its standards:
+ * 24 h early warning and 72 h notification from awareness, the final report one month after
+ * the notification. `significant`: the triage answer (null = not assessed; false = no stages).
+ */
+export interface Nis2Clock {
+  readonly significant: boolean | null;
+  readonly aware_at: string | null;
+  readonly early_warning_due_at?: string | null;
+  readonly notification_due_at?: string | null;
+  readonly final_report_due_at?: string | null;
+  readonly next_stage?: string | null;
+  readonly next_due_at?: string | null;
+  readonly overdue: boolean;
+  readonly stages: readonly Nis2Stage[];
+}
+
+/** `PATCH reporting`: the obligations, plus the NIS2 triage answer (null clears it). */
+export type ReportingPatch = Partial<Record<ReportingKey, ReportingUpdate>> & {
+  readonly nis2_triage?: { readonly significant: boolean | null };
+};
+
 /** One typical clause of the deviation's type, offered as a one-click requirement link. */
 export interface SuggestedClause {
   /** Canonical clause ref, e.g. `iso9001:10.2`. */
@@ -418,6 +447,8 @@ export interface DeviationDetail extends DeviationListItem {
   /** The standards of the confirmed requirement links (the standard chips). */
   readonly requirement_standards?: readonly string[];
   readonly reporting_obligations?: readonly ReportingObligation[];
+  /** The NIS2 deadline clock (null unless NIS2 is among the deviation's standards). */
+  readonly nis2_clock?: Nis2Clock | null;
   /** Where the deviation came from (only when the user may read it). */
   readonly origin?: DeviationOrigin | null;
   readonly closure_checklist?: readonly ClosureCheck[];
@@ -540,7 +571,7 @@ export interface UpdateDeviationRequest {
   readonly location?: string | null;
   readonly immediate_action?: string | null;
   /** Merged per obligation; an explicit null clears one value. */
-  readonly reporting?: Partial<Record<ReportingKey, ReportingUpdate>>;
+  readonly reporting?: ReportingPatch;
   readonly data?: Record<string, unknown>;
   readonly visibility?: DeviationVisibility;
 }

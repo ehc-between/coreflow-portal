@@ -1,0 +1,242 @@
+{
+  "nav": "Chemicals",
+  "new": "Register chemical",
+  "created": "{{ code }} was registered.",
+  "deleteTitle": "Delete chemical?",
+  "deleteMessage": "{{ code }} {{ name }} is removed from the chemical register. If it is only no longer used, mark it as phased out instead so the history is kept.",
+  "list": {
+    "title": "Chemical register",
+    "subtitle": "The hazardous chemicals you use, with safety data sheets, hazard labelling and measures. Required by the Norwegian regulations on the performance of work, chapter 3.",
+    "search": "Search name, producer, CAS number or location",
+    "hazard": "Hazard",
+    "allHazards": "All hazards",
+    "allSds": "All safety data sheets",
+    "allLocations": "All locations",
+    "allStatuses": "All statuses",
+    "sort": "Sort by",
+    "back": "Back to the chemical register"
+  },
+  "kpi": {
+    "inUse": "In use",
+    "hazardous": "Hazardous",
+    "sdsMissing": "Safety data sheet missing",
+    "sdsOutdated": "Safety data sheet outdated"
+  },
+  "hazardFilter": {
+    "hazardous": "Hazardous",
+    "none": "Not hazardous"
+  },
+  "sort": {
+    "name": "Name",
+    "desc_created_at": "Newest first",
+    "code": "Code",
+    "sds_revision_due": "Safety data sheet revision due",
+    "desc_exposure_score": "Highest exposure first"
+  },
+  "empty": {
+    "title": "Start your chemical register",
+    "body": "A chemical register (stoffkartotek) lists every hazardous chemical at work: what it is, where it is used, its safety data sheet and how you protect people from it.",
+    "duty": "The employer must keep it up to date and available to employees (regulations on the performance of work, chapter 3).",
+    "cta": "Register the first chemical",
+    "hint": "Start with what you have most of: cleaning agents, paint, glue, fuel, gas."
+  },
+  "status": {
+    "in_use": "In use",
+    "phased_out": "Phased out"
+  },
+  "sdsStatus": {
+    "missing": "Missing",
+    "outdated": "Outdated",
+    "due_soon": "Revision due soon",
+    "ok": "Up to date"
+  },
+  "sdsChip": {
+    "missing": "SDS missing",
+    "outdated": "SDS outdated",
+    "due_soon": "SDS due soon",
+    "ok": "SDS OK"
+  },
+  "exposureLevel": {
+    "low": "Low exposure",
+    "medium": "Medium exposure",
+    "high": "High exposure",
+    "critical": "Critical exposure"
+  },
+  "signalWord": {
+    "none": "No signal word",
+    "danger": "Danger",
+    "warning": "Warning"
+  },
+  "quantityClass": {
+    "small": "Small (under 10 L/kg a year)",
+    "medium": "Medium (10–100 L/kg a year)",
+    "large": "Large (over 100 L/kg a year)"
+  },
+  "likelihood": {
+    "1": "{{ n }} – Very unlikely",
+    "2": "{{ n }} – Unlikely",
+    "3": "{{ n }} – Possible",
+    "4": "{{ n }} – Likely",
+    "5": "{{ n }} – Very likely"
+  },
+  "consequence": {
+    "1": "{{ n }} – Insignificant",
+    "2": "{{ n }} – Minor",
+    "3": "{{ n }} – Moderate",
+    "4": "{{ n }} – Serious",
+    "5": "{{ n }} – Very serious"
+  },
+  "fields": {
+    "name": "Product name",
+    "producer": "Producer",
+    "supplier": "Supplier",
+    "cas_number": "CAS number",
+    "use_description": "What it is used for",
+    "location": "Where it is stored or used",
+    "quantity": "Quantity",
+    "quantity_class": "Quantity a year",
+    "quantity_note": "Quantity note",
+    "signal_word": "Signal word",
+    "pictograms": "Hazard pictograms",
+    "hazard_statements": "Hazard statements (H)",
+    "precautionary_statements": "Precautionary statements (P)",
+    "sds_date": "Safety data sheet date",
+    "sds_revision_due": "Review the safety data sheet by",
+    "sds_status": "Safety data sheet",
+    "exposure_likelihood": "Likelihood of exposure",
+    "exposure_consequence": "Consequence of exposure",
+    "exposure_measures": "Measures",
+    "risk": "Linked risk",
+    "required_ppe": "Required protective equipment",
+    "ppe_items": "Protective equipment in the register",
+    "substitution_assessed": "We have assessed whether it can be replaced with something less hazardous",
+    "substitution_note": "Substitution assessment",
+    "responsible": "Responsible",
+    "status": "Status",
+    "notes": "Notes",
+    "phased_out_at": "Phased out"
+  },
+  "lead": {
+    "hazard": "Hazard labelling",
+    "where": "Where",
+    "exposure": "Exposure"
+  },
+  "statusLine": {
+    "ok": "In use – the safety data sheet is up to date.",
+    "sds_missing": "In use – the safety data sheet is missing.",
+    "sds_outdated": "In use – the safety data sheet is outdated and must be reviewed.",
+    "sds_due_soon": "In use – the safety data sheet is due for review soon.",
+    "phased_out": "Phased out – no longer used at work."
+  },
+  "missing": {
+    "sdsFile": "Upload the safety data sheet",
+    "sdsDate": "Enter the date of the current safety data sheet",
+    "exposure": "Assess the exposure",
+    "substitution": "Assess whether it can be replaced",
+    "responsible": "Choose who is responsible"
+  },
+  "detail": {
+    "notHazardous": "Not classified as hazardous",
+    "scoreOf": "Score {{ score }} (likelihood {{ l }} × consequence {{ c }})",
+    "sdsTitle": "Safety data sheet",
+    "sdsFiles": "Files",
+    "fileCount": "{{ count }} attached",
+    "notSet": "Not set",
+    "uploadSds": "No safety data sheet is attached. Upload the latest version from the supplier as an attachment.",
+    "uploadSdsAction": "Upload safety data sheet",
+    "productTitle": "Product",
+    "hazardTitle": "Hazard labelling",
+    "exposureTitle": "Exposure and measures",
+    "substitutionTitle": "Substitution",
+    "substitutionAssessed": "Assessed whether it can be replaced",
+    "yes": "Yes",
+    "no": "Not yet"
+  },
+  "actions": {
+    "edit": "Edit",
+    "phaseOut": "Mark as phased out",
+    "reinstate": "Back in use"
+  },
+  "done": {
+    "phasedOut": "{{ code }} is marked as phased out.",
+    "reinstated": "{{ code }} is back in use."
+  },
+  "ai": {
+    "askMeasures": "Suggest measures",
+    "measuresPrompt": "Suggest measures to reduce exposure to {{ code }} {{ name }}, based on its hazard labelling and how it is used.",
+    "summarisePrompt": "Summarise the chemical {{ code }} {{ name }}: hazards, safety data sheet status and measures."
+  },
+  "suggest": {
+    "label": "Suggest from the product name",
+    "verify": "Suggested hazards must be checked against the safety data sheet.",
+    "appliedNote": "The hazard labelling was filled in from a suggestion. Check it against the supplier's safety data sheet before you save."
+  },
+  "picker": {
+    "placeholder": "Search code or text",
+    "searchH": "Search H statements, e.g. H225 or flammable",
+    "searchP": "Search P statements, e.g. P210 or gloves",
+    "noHits": "No statements match",
+    "remove": "Remove {{ code }}"
+  },
+  "edit": {
+    "title": "Edit chemical",
+    "newTitle": "Register chemical",
+    "create": "Register chemical",
+    "fixErrors": "Correct the marked fields",
+    "nameHint": "The name on the label or the safety data sheet",
+    "casHint": "Found in section 3 of the safety data sheet",
+    "useHint": "What it is used for and in which work tasks",
+    "locationHint": "E.g. Warehouse B, cleaning cupboard",
+    "quantityNoteHint": "E.g. about 20 L",
+    "supplierPlaceholder": "Search the supplier register",
+    "riskPlaceholder": "Search risks",
+    "riskHint": "The risk assessment that covers working with this chemical",
+    "ppeItemsPlaceholder": "Search protective equipment",
+    "ppeItemsHint": "Equipment in the PPE register that protects against it",
+    "measuresHint": "Ventilation, closed handling, routines, training",
+    "notAssessed": "Not assessed",
+    "scoreLine": "Exposure score {{ score }}",
+    "scoreEmpty": "Choose likelihood and consequence to see the exposure level.",
+    "revisionHint": "Left empty, it is set to 3 years after the safety data sheet date",
+    "sdsFileNew": "After you save, upload the safety data sheet itself as an attachment on the chemical.",
+    "sdsFileEdit": "The safety data sheet file is uploaded under Attachments on the chemical.",
+    "substitutionNoteHint": "What you considered and what you decided",
+    "substitutionTodoHint": "Hazardous chemicals must be replaced with less hazardous ones where possible",
+    "productSection": "Product",
+    "productSectionHint": "What it is, who makes it and where it is used.",
+    "hazardSection": "Hazard labelling",
+    "hazardSectionHint": "As on the label and in section 2 of the safety data sheet.",
+    "sdsSection": "Safety data sheet",
+    "sdsSectionHint": "Which version you have and when it must be reviewed.",
+    "exposureSection": "Exposure and measures",
+    "exposureSectionHint": "How likely and how serious exposure is, and how you protect people.",
+    "substitutionSection": "Substitution",
+    "substitutionSectionHint": "Whether it can be replaced with something less hazardous.",
+    "responsibilitySection": "Responsibility",
+    "responsibilitySectionHint": "Who follows up the chemical, and its status."
+  },
+  "errors": {
+    "name_required": "Enter the product name.",
+    "invalid_user": "The responsible person is not a member of the organisation.",
+    "invalid_department": "The department no longer exists.",
+    "invalid_supplier": "The supplier was not found in the supplier register.",
+    "invalid_risk": "The linked risk was not found.",
+    "invalid_ppe_item": "One of the protective equipment items was not found.",
+    "invalid_statement": "One of the H or P statements is not recognised.",
+    "invalid_pictogram": "One of the pictograms is not recognised."
+  },
+  "notifications": {
+    "created": "Chemical registered: {{ code }} {{ title }}",
+    "updated": "Chemical updated: {{ code }} {{ title }}",
+    "phasedOut": "Chemical phased out: {{ code }} {{ title }}",
+    "reinstated": "Chemical back in use: {{ code }} {{ title }}",
+    "deleted": "Chemical deleted: {{ code }} {{ title }}"
+  },
+  "timeline": {
+    "created": "registered the chemical",
+    "updated": "updated the chemical",
+    "phasedOut": "marked the chemical as phased out",
+    "reinstated": "put the chemical back in use",
+    "deleted": "deleted the chemical"
+  }
+}

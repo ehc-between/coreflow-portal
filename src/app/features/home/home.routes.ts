@@ -9,7 +9,7 @@ import { provideTranslocoScope } from '@jsverse/transloco';
 const routes: Routes = [
   {
     path: '',
-    providers: [provideTranslocoScope('home', 'tasks')],
+    providers: [provideTranslocoScope('home', 'tasks', 'todo')],
     loadComponent: () => import('./home-page').then((m) => m.HomePage),
   },
 ];

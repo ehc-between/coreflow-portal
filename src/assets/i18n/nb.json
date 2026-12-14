@@ -15,7 +15,7 @@
     },
     "dashboard": "Oversikt",
     "organizations": "Organisasjoner",
-    "myWork": "Mitt arbeid",
+    "myWork": "Å gjøre",
     "registers": "Registre",
     "review": "Trenger din gjennomgang",
     "inspections": "Inspeksjoner",
@@ -63,20 +63,28 @@
             "hint": "Noe har skjedd"
           },
           "cases": {
-            "label": "Alle saker",
+            "label": "Alle avvik",
             "hint": "Avvik, hendelser, brudd og klager"
-          },
-          "myCases": {
-            "label": "Mine saker",
-            "hint": "Det du følger opp"
           },
           "actions": {
             "label": "Tiltak",
             "hint": "Det som er bestemt for å rette opp"
           },
           "intake": {
-            "label": "Varslinger",
+            "label": "Varsling",
             "hint": "Anonyme meldinger og varsling"
+          },
+          "feedback": {
+            "label": "Kundetilbakemeldinger",
+            "hint": "Reklamasjoner, ros og kundeundersøkelser"
+          },
+          "securityIncidents": {
+            "label": "Sikkerhetshendelser",
+            "hint": "Hendelser i IT og informasjonssikkerhet"
+          },
+          "breaches": {
+            "label": "Bruddvarsel 72 t",
+            "hint": "Brudd på personopplysningssikkerheten"
           }
         }
       },
@@ -87,17 +95,37 @@
             "label": "Årshjulet",
             "hint": "Alt som skal skje i år"
           },
+          "safetyRounds": {
+            "label": "Vernerunder",
+            "hint": "Med sjekkliste på mobil"
+          },
+          "fireDrills": {
+            "label": "Brannøvelser",
+            "hint": "Øv på evakuering minst én gang i året"
+          },
+          "inspections": {
+            "label": "Inspeksjoner",
+            "hint": "Kontroller med sjekkliste"
+          },
           "audits": {
             "label": "Revisjoner",
             "hint": "Intern og ekstern revisjon"
           },
-          "inspections": {
-            "label": "Inspeksjoner og vernerunder",
-            "hint": "Med sjekkliste på mobil"
-          },
           "managementReview": {
             "label": "Ledelsens gjennomgang",
             "hint": "Grunnlaget samles automatisk"
+          },
+          "calibration": {
+            "label": "Kalibrering",
+            "hint": "Måleutstyr som må kontrolleres"
+          },
+          "accessReviews": {
+            "label": "Tilgangsgjennomgang",
+            "hint": "Hvem skal fortsatt ha tilgang"
+          },
+          "exercises": {
+            "label": "Beredskapsøvelser",
+            "hint": "Øv på beredskapsplanene"
           },
           "recurring": {
             "label": "Gjentakende oppgaver",
@@ -108,41 +136,145 @@
       "company": {
         "label": "Bedriften",
         "items": {
-          "interestedParties": {
-            "label": "Interessenter",
-            "hint": "Hvem har krav til dere"
-          },
-          "policies": {
-            "label": "Policyer",
-            "hint": "Det ledelsen forplikter seg til"
-          },
           "responsibilities": {
             "label": "Roller og ansvar",
             "hint": "Hvem gjør hva"
-          },
-          "objectives": {
-            "label": "Mål og KPI-er",
-            "hint": "Hva dere vil oppnå"
-          },
-          "risk": {
-            "label": "Risikoer og muligheter",
-            "hint": "Hva kan gå galt"
           },
           "obligations": {
             "label": "Lover og regler",
             "hint": "Det dere må følge"
           },
+          "risk": {
+            "label": "Risikovurderinger",
+            "hint": "Hva kan gå galt"
+          },
+          "sja": {
+            "label": "SJA",
+            "hint": "Sikker jobbanalyse før risikofylt arbeid"
+          },
+          "chemicals": {
+            "label": "Kjemikalier",
+            "hint": "Stoffkartotek og sikkerhetsdatablad"
+          },
+          "privacy": {
+            "label": "Personvern",
+            "hint": "Behandlingsprotokoll og personvernerklæring"
+          },
+          "opportunities": {
+            "label": "Risikoer og muligheter",
+            "hint": "Det som kan gå bedre eller verre"
+          },
+          "objectives": {
+            "label": "Mål og KPI-er",
+            "hint": "Hva dere vil oppnå"
+          },
+          "policies": {
+            "label": "Policyer",
+            "hint": "Det ledelsen forplikter seg til"
+          },
+          "interestedParties": {
+            "label": "Interessenter",
+            "hint": "Hvem har krav til dere"
+          },
           "scope": {
-            "label": "Omfang og kontekst",
-            "hint": "Hva systemet dekker"
+            "label": "Omfang og SoA",
+            "hint": "Hva systemet dekker og hvilke tiltak som gjelder"
           },
           "projects": {
             "label": "Prosjekter",
             "hint": "Det dere jobber med nå"
           },
-          "topics": {
-            "label": "Fagområder",
-            "hint": "Personvern, IT, KI, miljø og beredskap"
+          "aiSystems": {
+            "label": "KI-systemer",
+            "hint": "KI dere bruker eller lager"
+          },
+          "aiClassification": {
+            "label": "Risikoklassifisering",
+            "hint": "Etter EU AI Act"
+          }
+        }
+      },
+      "environment": {
+        "label": "Miljø",
+        "items": {
+          "aspects": {
+            "label": "Miljøaspekter",
+            "hint": "Hva bedriften påvirker"
+          },
+          "emissions": {
+            "label": "Utslipp og avfall",
+            "hint": "Utslipp, avfall og energi"
+          },
+          "report": {
+            "label": "Miljørapport",
+            "hint": "Årlig rapport, også for Miljøfyrtårn"
+          },
+          "goals": {
+            "label": "Miljømål",
+            "hint": "Hva dere vil forbedre"
+          }
+        }
+      },
+      "security": {
+        "label": "Sikkerhet",
+        "intro": "Informasjonssikkerhet og digital sikkerhet: eiendeler, tilgang, beredskap og hendelser.",
+        "items": {
+          "assets": {
+            "label": "Eiendeler",
+            "hint": "IT, utstyr og informasjon"
+          },
+          "access": {
+            "label": "Tilgang",
+            "hint": "Hvem har tilgang til hva"
+          },
+          "supplierRisk": {
+            "label": "Leverandørrisiko",
+            "hint": "Evaluering av leverandører"
+          },
+          "continuity": {
+            "label": "Beredskap og kontinuitet",
+            "hint": "Planer, konsekvensanalyser og IKT-systemer"
+          },
+          "changes": {
+            "label": "Endringer",
+            "hint": "Endringer i systemer, med godkjenning"
+          },
+          "soa": {
+            "label": "Erklæring om anvendelse (SoA)",
+            "hint": "Hvilke tiltak som gjelder"
+          },
+          "incidentReporting": {
+            "label": "Hendelsesrapportering 24 t",
+            "hint": "Varsle myndighetene innen fristene"
+          },
+          "selfAssessment": {
+            "label": "Egenvurdering",
+            "hint": "Gjelder loven dere?"
+          }
+        }
+      },
+      "privacy": {
+        "label": "Personvern",
+        "items": {
+          "ropa": {
+            "label": "Behandlingsprotokoll",
+            "hint": "Hvilke personopplysninger dere behandler"
+          },
+          "dpias": {
+            "label": "Personvernkonsekvenser (DPIA)",
+            "hint": "Vurdering før risikofylt behandling"
+          },
+          "requests": {
+            "label": "Innsyn og sletting",
+            "hint": "Forespørsler fra de registrerte"
+          },
+          "processors": {
+            "label": "Databehandlere",
+            "hint": "Med databehandleravtale"
+          },
+          "notice": {
+            "label": "Personvernerklæring",
+            "hint": "Og de andre personverndokumentene"
           }
         }
       },
@@ -150,7 +282,7 @@
         "label": "Folk",
         "items": {
           "employees": {
-            "label": "Personer",
+            "label": "Ansatte",
             "hint": "Ansatte og innleide"
           },
           "training": {
@@ -161,17 +293,29 @@
             "label": "Kompetanse",
             "hint": "Hva hver rolle krever"
           },
+          "ppe": {
+            "label": "Verneutstyr",
+            "hint": "Hvem har fått hva"
+          },
+          "consultations": {
+            "label": "Verneombud og AMU",
+            "hint": "Medvirkning og møteplan"
+          },
+          "healthSurveillance": {
+            "label": "Helseovervåking",
+            "hint": "Helsekontroller ved eksponering"
+          },
+          "workEnvironment": {
+            "label": "Arbeidsmiljøkartlegging",
+            "hint": "Kartlegg arbeidsmiljøet og følg opp"
+          },
+          "securityTraining": {
+            "label": "Opplæring i sikkerhet",
+            "hint": "Sikkerhetsbevissthet for alle"
+          },
           "recruitment": {
             "label": "Rekruttering",
             "hint": "Stillinger dere ansetter til"
-          },
-          "hse": {
-            "label": "HMS",
-            "hint": "Vernerunder, nestenulykker og verneutstyr"
-          },
-          "access": {
-            "label": "Tilgang",
-            "hint": "Hvem har tilgang til hva"
           }
         }
       },
@@ -186,30 +330,46 @@
             "label": "Leverandører",
             "hint": "Med evaluering og risiko"
           },
+          "supplierEvaluation": {
+            "label": "Leverandørevaluering",
+            "hint": "Vurder leverandørene jevnlig"
+          },
           "processors": {
             "label": "Databehandlere",
             "hint": "Med databehandleravtale"
           },
           "agreements": {
-            "label": "Avtaler",
-            "hint": "Alle kontrakter og frister"
-          },
-          "surveys": {
-            "label": "Kundeundersøkelser",
-            "hint": "Hva kundene mener"
+            "label": "Avtaler og frister",
+            "hint": "Kontrakter, oppsigelse og fornyelse"
           }
         }
       },
       "handbook": {
         "label": "Håndbok",
         "items": {
+          "hseHandbook": {
+            "label": "HMS-håndbok",
+            "hint": "Internkontroll etter loven"
+          },
+          "procedures": {
+            "label": "Rutiner",
+            "hint": "Instrukser og sjekklister"
+          },
+          "emergencyPlan": {
+            "label": "Beredskapsplan",
+            "hint": "Hva dere gjør når noe skjer"
+          },
+          "emergencyPlanDocs": {
+            "label": "Beredskapsplan",
+            "hint": "Hva dere gjør når noe skjer"
+          },
           "map": {
             "label": "Prosesskart",
             "hint": "Hele bedriften fra start til slutt"
           },
-          "procedures": {
-            "label": "Alle prosedyrer",
-            "hint": "Instrukser og sjekklister, per prosess"
+          "processes": {
+            "label": "Prosesser",
+            "hint": "Alle prosessene i en liste"
           }
         },
         "kinds": {
@@ -221,61 +381,60 @@
       "documents": {
         "label": "Dokumenter",
         "items": {
-          "policies": {
-            "label": "Policyer",
-            "hint": "Det ledelsen forplikter seg til"
-          },
-          "plans": {
-            "label": "Planer",
-            "hint": "Beredskap, opplæring, revisjon"
+          "all": {
+            "label": "Alle dokumenter",
+            "hint": "Policyer, planer og instrukser"
           },
           "templates": {
             "label": "Maler",
             "hint": "Start fra et ferdig utkast"
           },
-          "external": {
-            "label": "Eksterne dokumenter",
-            "hint": "Standarder og lover"
+          "readConfirm": {
+            "label": "Lesebekreftelser",
+            "hint": "Hvem har lest og bekreftet"
           },
-          "archive": {
-            "label": "Arkiv",
-            "hint": "Låste rapporter og referater"
-          },
-          "waiting": {
-            "label": "Venter på deg",
-            "hint": "Godkjenning eller lesebekreftelse"
+          "control": {
+            "label": "Dokumentstyring",
+            "hint": "Versjoner, godkjenning og gjennomgang"
           }
         }
       },
       "reports": {
         "label": "Rapporter",
         "items": {
-          "auditor": {
-            "label": "Til revisor",
-            "hint": "Revisjonspakke og SoA"
-          },
-          "authority": {
-            "label": "Til Datatilsynet",
-            "hint": "Protokoll og bruddvarsel"
+          "internalControl": {
+            "label": "Internkontroll på ett ark",
+            "hint": "Status og nøkkeltall"
           },
           "board": {
             "label": "Til styret",
             "hint": "Ledelsens gjennomgang"
           },
-          "people": {
-            "label": "Til kunder og ansatte",
-            "hint": "Personvernerklæring og håndbok"
+          "auditor": {
+            "label": "Til revisor",
+            "hint": "Revisjonspakke og SoA"
           },
-          "standards": {
-            "label": "Standarder (ekspertvisning)",
-            "hint": "Krav for krav, for revisorer og konsulenter"
+          "nis2": {
+            "label": "NIS2-rapportering",
+            "hint": "Rapporter til myndighetene"
+          },
+          "authority": {
+            "label": "Til Datatilsynet",
+            "hint": "Protokoll og bruddvarsel"
+          },
+          "aiAct": {
+            "label": "EU AI Act-dokumentasjon",
+            "hint": "Teknisk dokumentasjon og register"
           }
         }
       },
       "mainMenu": "Hovedmeny",
       "seeAll": "Se hele oversikten →",
       "openMenu": "Vis undermeny for {{ area }}",
-      "menu": "Meny"
+      "kept": "Beholdt",
+      "keptHint": "Dere har data her, men det hører ikke til standardene dere har valgt",
+      "addMore": "Legg til mer →",
+      "empty": "Ingenting her ennå"
     }
   },
   "topbar": {
@@ -898,6 +1057,8 @@
         "membersHint": "Hvem som har tilgang, tilgangsnivå, avdelinger og totrinnsbekreftelse.",
         "modules": "Moduler",
         "modulesHint": "Velg hvilke moduler organisasjonen bruker.",
+        "standards": "Standarder og tillegg",
+        "standardsHint": "Grunnpakken, standardene dere jobber etter og tillegg. Legg til eller fjern her.",
         "notifications": "Varsler",
         "notificationsHint": "Hvilke aktiviteter som gir varsel, og til hvem.",
         "terminology": "Terminologi",
@@ -938,7 +1099,8 @@
         "riskRegisters": "Risikoregistre",
         "questionnaires": "Spørreskjemaer",
         "peopleChecklists": "Sjekklister for oppstart og avslutning",
-        "privacyContacts": "Behandlingsansvarlig og kontakter"
+        "privacyContacts": "Behandlingsansvarlig og kontakter",
+        "healthExposures": "Eksponeringer som krever helseovervåking"
       },
       "membersSection": "Medlemmer, avdelinger og invitasjoner",
       "groups": {
@@ -1424,7 +1586,7 @@
     }
   },
   "myWork": {
-    "title": "Mitt arbeid",
+    "title": "Å gjøre",
     "subtitle": "Det som ligger på ditt bord i denne organisasjonen.",
     "noAccess": "Det er ingenting tildelt deg her for din rolle ennå.",
     "loadFailed": "Kunne ikke laste denne listen. Prøv igjen.",
@@ -2149,7 +2311,7 @@
       "loadMore": "Last inn flere",
       "unread": "Ulest",
       "settings": "Varslingsinnstillinger",
-      "myWork": "Det du skal gjøre, ligger i Mitt arbeid →"
+      "myWork": "Det du skal gjøre, ligger i Å gjøre →"
     },
     "preferences": {
       "title": "Varslingsinnstillinger",
@@ -2684,6 +2846,7 @@
       "continuity_exercise": "Kontinuitetsøvelse",
       "sja": "Sikker jobbanalyse",
       "ppe_item": "Verneutstyr",
+      "chemical": "Kjemikalie",
       "worker_consultation": "Medvirkning",
       "customer_feedback": "Kundetilbakemelding",
       "survey": "Undersøkelse",

@@ -328,6 +328,12 @@ export class ReportsHub {
 
   /** `?to=auditor|authority|board|people`: show one recipient group. */
   readonly to = input<string | undefined>();
+  /**
+   * `?output=<key>` (the menu's Miljørapport, Til Datatilsynet, EU AI Act-dokumentasjon):
+   * opens that output's make dialog once the list is loaded (when the caller may make it).
+   */
+  readonly output = input<string | undefined>();
+  private preselected: string | null = null;
 
   protected readonly secondaryLink = SECONDARY_LINK;
   protected readonly textLink = TEXT_LINK;
@@ -403,6 +409,20 @@ export class ReportsHub {
         return;
       }
       untracked(() => this.load(orgId, lang, withStandards, withPacks));
+    });
+    effect(() => {
+      const key = this.output();
+      const rows = this.groups().flatMap((g) => g.rows);
+      if (!key || !rows.length || this.preselected === key) {
+        return;
+      }
+      this.preselected = key;
+      const row = rows.find(
+        (r) => r.output.key === key && (r.action === 'make' || r.action === 'missing'),
+      );
+      if (row) {
+        untracked(() => this.openDialog(row));
+      }
     });
     inject(DestroyRef).onDestroy(() => this.sub?.unsubscribe());
   }

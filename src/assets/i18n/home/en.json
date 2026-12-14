@@ -45,7 +45,7 @@
     },
     "overdue_many": {
       "title": "Overdue items: {{ count }}",
-      "why": "Go through them in My Work and start with the oldest."
+      "why": "Go through them in To do and start with the oldest."
     },
     "review": {
       "title": "Items waiting for your review: {{ count }}",
@@ -115,7 +115,7 @@
     "members": "Invite your colleagues"
   },
   "work": {
-    "open": "Open My Work",
+    "open": "Open To do",
     "empty": "Nothing is assigned to you right now.",
     "overdue": "Overdue",
     "thisWeek": "Due this week",
@@ -428,6 +428,77 @@
       "more": "Show {{ count }} more",
       "footnote": "The numbers are calculated from what you have actually recorded. Switch on \"Show requirements\" to see which requirements each thing covers."
     },
-    "retry": "Try again"
+    "retry": "Try again",
+    "summaryTodo": {
+      "none": "You have nothing to do right now.",
+      "one": "You have 1 thing to do.",
+      "many": "You have {{ count }} things to do.",
+      "top": "Most important: {{ title }}."
+    },
+    "primary": {
+      "deviation": "Report a deviation",
+      "incident": "Report an incident"
+    },
+    "todoCard": {
+      "title": "To do",
+      "seeAll": "See all {{ count }} in To do",
+      "empty": "Nothing is waiting for you right now. Well done!",
+      "error": "We could not load your to-do list."
+    },
+    "annual": {
+      "title": "Coming up in the annual cycle",
+      "hint": "Deadlines move into To do automatically a week before."
+    },
+    "shortcuts": {
+      "sja": {
+        "label": "New job safety analysis",
+        "hint": "Before risky work"
+      },
+      "asset": {
+        "label": "Register an asset",
+        "hint": "Equipment, systems and data"
+      },
+      "feedback": {
+        "label": "Register feedback",
+        "hint": "Praise, complaint or claim"
+      },
+      "risk": {
+        "label": "New risk assessment",
+        "hint": "What could go wrong?"
+      },
+      "breach": {
+        "label": "Report a personal-data breach",
+        "hint": "72-hour deadline"
+      }
+    },
+    "status": {
+      "title": "Where do you stand?",
+      "ring": "{{ name }}: {{ percent }} %",
+      "missing": "{{ count }} missing",
+      "missingOne": "1 missing",
+      "complete": "All in place",
+      "panelTitle": "What is missing in {{ name }}",
+      "gap": "{{ missing }} of {{ total }} requirements lack documentation",
+      "seeAll": "See everything that is missing",
+      "journey": "Open the way forward",
+      "close": "Close",
+      "nothingMissing": "Nothing is missing here.",
+      "names": {
+        "base": "Basic package",
+        "iso45001": "ISO 45001",
+        "iso9001": "ISO 9001",
+        "iso14001": "ISO 14001",
+        "iso27001": "ISO 27001",
+        "nis2": "NIS2",
+        "gdpr": "GDPR",
+        "ai": "AI governance"
+      },
+      "baseSteps": {
+        "first_sja": "Make the first job safety analysis (JSA)",
+        "first_ppe": "Register personal protective equipment",
+        "first_consultation": "Record a meeting with the safety representative",
+        "plan_safety_round": "Plan a safety round"
+      }
+    }
   }
 }

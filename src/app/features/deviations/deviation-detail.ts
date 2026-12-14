@@ -95,6 +95,7 @@ import { DeviationActions } from './actions/deviation-actions';
 import { DeviationClassificationFields } from './classification-fields';
 import { STATE_TONE, deviationMissing, deviationState } from './detail/deviation-follow-up';
 import { DeviationReporting, ReportingSave } from './detail/reporting-panel';
+import { DeviationNis2Triage } from './detail/nis2-triage';
 import {
   DEVIATIONS_ROOT_CRUMB,
   PersonOption,
@@ -256,6 +257,7 @@ interface ClauseChip {
     DeviationEventFacts,
     DeviationFormRow,
     DeviationReporting,
+    DeviationNis2Triage,
     Alert,
     ConfirmDialog,
     SupportsRequirements,
@@ -625,6 +627,17 @@ interface ClauseChip {
                 {{ 'deviations.workflow.dismiss' | transloco }}
               </button>
             </div>
+          }
+
+          @if (dev.nis2_clock; as clock) {
+            @if (!editing()) {
+              <app-deviation-nis2-triage
+                [clock]="clock"
+                [canEdit]="canEditThis()"
+                [busy]="savingNis2()"
+                (answerChange)="saveNis2Triage($event)"
+              />
+            }
           }
 
           @if (openObligations().length && !editing()) {
@@ -1303,6 +1316,7 @@ export class DeviationDetail {
   protected readonly deleting = signal(false);
   protected readonly confirmDelete = signal(false);
   protected readonly savingReporting = signal<ReportingKey | null>(null);
+  protected readonly savingNis2 = signal(false);
   protected readonly linkingClause = signal<string | null>(null);
   /** Bumped after a clause link, so the requirements panel reloads its links. */
   protected readonly requirementsKey = signal(0);
@@ -1920,6 +1934,29 @@ export class DeviationDetail {
         notifyDeviationSaveError(this.notifications, error);
       },
     });
+  }
+
+  /** "Vesentlig hendelse (NIS2)?": Ja / Nei / Ikke vurdert (null). */
+  protected saveNis2Triage(significant: boolean | null): void {
+    const orgId = this.orgId();
+    const dev = this.deviation();
+    if (!orgId || !dev || this.savingNis2()) {
+      return;
+    }
+    this.savingNis2.set(true);
+    this.api
+      .updateDeviation(orgId, dev.id, { reporting: { nis2_triage: { significant } } })
+      .subscribe({
+        next: (updated) => {
+          this.savingNis2.set(false);
+          this.applyUpdated(updated);
+          this.notifications.success('deviations.nis2Triage.savedToast');
+        },
+        error: (error: unknown) => {
+          this.savingNis2.set(false);
+          notifyDeviationError(this.notifications, error);
+        },
+      });
   }
 
   /** Record (or clear) an authority notification. */

@@ -1,0 +1,78 @@
+{
+  "title": "Standarder og tillegg",
+  "description": "Grunnpakken er alltid med. Legg til standardene dere jobber etter, så følger menyen med.",
+  "tabs": {
+    "label": "Standarder og tillegg",
+    "packages": "Standarder og tillegg",
+    "advanced": "Avansert: moduler"
+  },
+  "actions": {
+    "add": "Legg til",
+    "remove": "Fjern",
+    "addNamed": "Legg til {{ name }}",
+    "removeNamed": "Fjern {{ name }}",
+    "openRequirements": "Åpne kravene"
+  },
+  "price": {
+    "label": "Pris per måned",
+    "estimate": "Eksempelpris",
+    "total": "{{ amount }} kr/mnd",
+    "estimateNote": "Prisen er et estimat for å vise hvordan den regnes, ikke et tilbud.",
+    "level0": "Bare grunnpakke",
+    "level1": "Grunnpakke + 1 standard",
+    "level2": "Grunnpakke + {{ count }} standarder",
+    "addons": "{{ count }} tillegg",
+    "band": "{{ band }} ansatte",
+    "nextStandard": "Neste standard: {{ amount }} kr/mnd totalt",
+    "noMore": "Flere standarder koster ikke mer"
+  },
+  "base": {
+    "title": "Grunnpakke",
+    "always": "Alltid med",
+    "lead": "Det loven krever av alle med ansatte.",
+    "includes": "Inneholder"
+  },
+  "standards": {
+    "title": "Standarder",
+    "lead": "Velg det dere jobber etter. Dere kan legge til og fjerne når som helst."
+  },
+  "groups": {
+    "hmsk": "Helse, miljø og kvalitet",
+    "sikkerhet": "Sikkerhet og personvern",
+    "teknologi": "Ny teknologi"
+  },
+  "addons": {
+    "title": "Tillegg",
+    "lead": "Egne områder som kan legges til uansett standard.",
+    "price": "{{ amount }} kr/mnd"
+  },
+  "inMenu": "I menyen: {{ items }}",
+  "typicalFor": "Typisk for {{ text }}",
+  "status": {
+    "active": "Aktiv",
+    "inactive": "Ikke valgt",
+    "kept": "Beholdt"
+  },
+  "readOnly": "Bare de som administrerer organisasjonen kan endre standarder og tillegg. Spør en administrator om dere trenger noe mer.",
+  "toast": {
+    "added": "{{ name }} er lagt til. Nytt i menyen: {{ items }}",
+    "addedPlain": "{{ name }} er lagt til.",
+    "removed": "{{ name }} er fjernet."
+  },
+  "confirm": {
+    "title": "Fjerne {{ name }}?",
+    "body": "Ingenting slettes. Områder som allerede har innhold blir værende i menyen, merket «Beholdt». Tomme områder skjules til dere legger {{ name }} til igjen.",
+    "confirm": "Fjern"
+  },
+  "kept": {
+    "title": "Beholdt",
+    "lead": "Disse områdene er ikke lenger med i valget, men har innhold og vises derfor fortsatt i menyen.",
+    "afterRemove": "{{ name }} er fjernet. Disse områdene har innhold og er beholdt: {{ modules }}.",
+    "afterRemoveNone": "{{ name }} er fjernet. Ingen av områdene hadde innhold, så de er skjult fra menyen."
+  },
+  "errors": {
+    "load": "Kunne ikke hente standardene og tilleggene.",
+    "save": "Endringen ble ikke lagret. Prøv igjen.",
+    "forbidden": "Du har ikke tilgang til å endre standarder og tillegg."
+  }
+}

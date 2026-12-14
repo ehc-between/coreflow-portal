@@ -1,6 +1,7 @@
 import nb from '../../../assets/i18n/nb.json';
 import { LocationVocabulary } from '../../core/locations/locations.models';
 import { Output } from '../../core/outputs/outputs.models';
+import { AREAS } from '../../layout/areas';
 import { buildPlaces, placeTerms, searchPlaces, splitUrl, vocabularyPlaces } from './place-index';
 
 /** Real nb labels of the locations vocabulary (GET /locations?lang=nb), trimmed. */
@@ -103,11 +104,12 @@ const NB_QUERIES: [string, string][] = [
   ['inviter bruker', '/settings/invitations'],
   ['risikoregister', '/risk/risks'],
   ['leverandører', '/suppliers'],
-  ['slå på moduler', '/settings/modules'],
+  ['slå på moduler', '/settings/standards'],
   ['revisjonslogg', '/settings/audit-log'],
   ['personvernbrudd', '/privacy/breaches'],
   ['hvor er interessentene', '/context/interested-parties'],
-  ['mitt arbeid', '/my-work'],
+  ['mitt arbeid', '/todo'],
+  ['å gjøre', '/todo'],
   ['endringer', '/assets/changes'],
 ];
 
@@ -169,7 +171,26 @@ describe('place index', () => {
     expect(places.some((p) => p.url === '/settings/invitations')).toBe(false);
     // Registers of a module the user cannot read are gone with the module.
     expect(places.some((p) => p.url === '/assets/calibration')).toBe(false);
-    expect(places.some((p) => p.url === '/my-work')).toBe(true);
+    expect(places.some((p) => p.url === '/todo')).toBe(true);
+  });
+
+  it('follows the menu: only its visible areas and items, no unselected modules', () => {
+    const menuArea = AREAS.find((a) => a.key === 'company')!;
+    const places = buildPlaces({
+      lang: 'nb',
+      translate,
+      allowed: () => true,
+      vocabulary: VOCABULARY,
+      outputs: OUTPUTS,
+      menu: {
+        areas: [{ ...menuArea, items: menuArea.items.filter((i) => i.key === 'risk') }],
+        unselectedModules: ['assets', 'ai_governance'],
+      },
+    });
+    expect(places.some((p) => p.url === '/risk')).toBe(true);
+    expect(places.some((p) => p.url === '/ai-governance')).toBe(false);
+    expect(places.some((p) => p.url === '/annual-cycle')).toBe(false);
+    expect(places.some((p) => p.url === '/assets/calibration')).toBe(false);
   });
 
   it('links outputs to the module library or to their own flow', () => {

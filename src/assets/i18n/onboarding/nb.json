@@ -1,0 +1,192 @@
+{
+  "title": "Kom i gang med CoreFlow",
+  "subtitle": "Tre korte steg. Alt kan endres senere under Standarder og tillegg.",
+  "progressLabel": "Fremdrift i oppstarten",
+  "back": "Tilbake",
+  "steps": {
+    "start": "Kom i gang",
+    "needs": "Hva trenger dere?",
+    "ready": "Klar!"
+  },
+  "start": {
+    "title": "Kom i gang",
+    "body": "Skriv inn organisasjonsnummeret, så henter vi fakta om bedriften fra Brønnøysundregistrene.",
+    "lookupTitle": "Organisasjonsnummer",
+    "lookupHint": "Ni siffer. Vi bruker det til å foreslå hva dere trenger.",
+    "orgnr": "Organisasjonsnummer",
+    "orgnrPlaceholder": "123 456 789",
+    "lookup": "Hent fakta",
+    "manual": "Fyll inn selv",
+    "factsSource": "Hentet fra Brønnøysundregistrene",
+    "facts": {
+      "name": "Navn",
+      "orgnr": "Org.nr.",
+      "industry": "Bransje",
+      "employees": "Ansatte",
+      "address": "Forretningsadresse",
+      "dagligLeder": "Daglig leder",
+      "founded": "Selskapsform · stiftet"
+    },
+    "foundedOn": "stiftet",
+    "confirm": "Stemmer, gå videre",
+    "wrong": "Noe er feil",
+    "continue": "Gå videre",
+    "correctTitle": "Rett opp fakta",
+    "manualTitle": "Fortell oss om bedriften",
+    "correctHint": "Antall ansatte og bransje styrer forslaget og eksempelprisen.",
+    "employees": "Antall ansatte",
+    "industry": "Bransje",
+    "industryPlaceholder": "For eksempel bygg og anlegg",
+    "usesAi": "Vi bruker eller lager KI-løsninger",
+    "errors": {
+      "invalid": "Organisasjonsnummeret må ha ni siffer.",
+      "notFound": "Fant ikke organisasjonsnummeret i Brønnøysundregistrene. Sjekk nummeret, eller fyll inn selv.",
+      "unavailable": "Brønnøysundregistrene svarer ikke akkurat nå. Fyll inn selv, eller prøv igjen senere."
+    }
+  },
+  "needs": {
+    "title": "Hva trenger dere?",
+    "body": "Grunnpakken er alltid med. Velg standardene dere jobber mot, nå eller snart.",
+    "noteRecommended": "Forslag for {{ sector }}: {{ standards }}",
+    "noteBaseOnly": "Grunnpakken dekker det loven krever. Legg til en standard hvis kunder eller anbud krever det.",
+    "submit": "Sett opp CoreFlow",
+    "errors": {
+      "save": "Kunne ikke sette opp CoreFlow. Prøv igjen."
+    }
+  },
+  "ready": {
+    "title": "Klar!",
+    "body": "Dette er satt opp for dere. Fortsett der det passer.",
+    "toast": "CoreFlow er satt opp.",
+    "starterFailed": "Noen av forslagene kunne ikke legges til. Du kan legge dem til senere fra hver modul.",
+    "toHome": "Gå til Oversikt",
+    "invite": "Inviter de ansatte",
+    "change": "Endre standarder",
+    "lines": {
+      "base": {
+        "handbook": "HMS-håndbok klar til å lages fra bedriftsdata",
+        "whistleblowing": "Varslingskanal klar",
+        "privacy": "Behandlingsprotokoll og personvernerklæring klare til å fylles ut",
+        "privacyCreated": "Behandlingsprotokoll påbegynt med {{ count }} behandlinger",
+        "annual": "Årshjul med vernerunder og brannøvelser",
+        "amu": "Verneombud og AMU med møteplan",
+        "laws": "Lover og regler som gjelder for dere",
+        "risks": "Risikovurderinger klare",
+        "risksCreated": "{{ count }} risikoer foreslått",
+        "policiesCreated": "{{ count }} policyer lagt til",
+        "annualCreated": "Årshjul med {{ count }} faste oppgaver planlagt",
+        "lawsCreated": "{{ count }} lover og regler som gjelder for dere, lagt inn"
+      },
+      "iso45001": {
+        "l1": "Arbeidsmiljøkartlegging klar",
+        "l2": "Helseovervåking og mål for arbeidsmiljø"
+      },
+      "iso9001": {
+        "l1": "Prosesskart klart til å fylles ut",
+        "l2": "Kalibreringsregister og leverandørevaluering"
+      },
+      "iso14001": {
+        "l1": "Miljøaspekter klare til vurdering",
+        "l2": "Krav for Miljøfyrtårn lagt inn"
+      },
+      "iso27001": {
+        "l1": "Kontrollene i ISO 27001 klare",
+        "l2": "Erklæring om anvendelse (SoA) påbegynt"
+      },
+      "nis2": {
+        "l1": "Egenvurdering: gjelder loven dere?",
+        "l2": "Rutine for hendelsesrapportering innen 24 timer"
+      },
+      "gdpr": {
+        "l1": "Mal for personvernkonsekvenser (DPIA)",
+        "l2": "Rutine for bruddvarsel innen 72 timer"
+      },
+      "ai": {
+        "l1": "Register over KI-systemer",
+        "l2": "Risikoklassifisering etter EU AI Act"
+      },
+      "rekruttering": "Rekruttering: stillinger og kandidater",
+      "kontrakter": "Avtaleregister med frister"
+    },
+    "firstThings": "3 ting å gjøre først"
+  },
+  "groups": {
+    "hmsk": "Helse, miljø og kvalitet",
+    "sikkerhet": "Sikkerhet og personvern",
+    "teknologi": "Ny teknologi",
+    "addons": "Tillegg"
+  },
+  "packages": {
+    "alwaysOn": "Alltid med",
+    "includes": "Inneholder",
+    "typicalFor": "Typisk for:",
+    "inMenu": "I menyen:",
+    "choose": "Velg",
+    "chosen": "Valgt",
+    "addonPrice": "+ {{ price }} kr/mnd",
+    "sharedMenu": "Alle standarder gir også: {{ items }}.",
+    "badge": {
+      "recommended": "Anbefalt for dere",
+      "optional": "Kan være aktuelt"
+    },
+    "base": {
+      "name": "Grunnpakke",
+      "short": "Grunnpakke",
+      "lead": "Det loven krever av alle med ansatte.",
+      "menu": "Å gjøre, Avvik, Årshjul, Håndbok, Dokumenter, Folk, Kontakter, Rapporter",
+      "price": "Grunnpakken alene: {{ price }} kr/mnd (eksempelpris)"
+    },
+    "iso45001": {
+      "name": "ISO 45001 (Arbeidsmiljø)",
+      "short": "ISO 45001"
+    },
+    "iso9001": {
+      "name": "ISO 9001 (Kvalitet)",
+      "short": "ISO 9001"
+    },
+    "iso14001": {
+      "name": "ISO 14001 (Miljø) + Miljøfyrtårn",
+      "short": "ISO 14001"
+    },
+    "iso27001": {
+      "name": "ISO 27001 (Informasjonssikkerhet)",
+      "short": "ISO 27001"
+    },
+    "nis2": {
+      "name": "NIS2 / digitalsikkerhetsloven",
+      "short": "NIS2"
+    },
+    "gdpr": {
+      "name": "GDPR utvidet",
+      "short": "GDPR"
+    },
+    "ai": {
+      "name": "ISO 42001 + EU AI Act (KI-styring)",
+      "short": "KI"
+    },
+    "rekruttering": {
+      "name": "Rekruttering",
+      "short": "Rekruttering"
+    },
+    "kontrakter": {
+      "name": "Kontrakter og frister",
+      "short": "Kontrakter"
+    }
+  },
+  "price": {
+    "example": "Eksempelpris",
+    "perMonth": "{{ price }} kr/mnd",
+    "summary": "{{ standards }} standarder · {{ addons }} tillegg · {{ band }} ansatte",
+    "howTitle": "Slik regnes prisen",
+    "howBody": "Prisen følger antall standarder, ikke hvilke, og størrelsen på bedriften. Prisene er eksempler.",
+    "choice": "Valg",
+    "band": "{{ band }} ansatte",
+    "tiers": {
+      "t0": "Bare grunnpakke",
+      "t1": "Grunnpakke + 1 standard",
+      "t2": "Grunnpakke + 2 eller flere"
+    },
+    "addons": "Hvert tillegg koster {{ price }} kr/mnd.",
+    "noMore": "Fra to standarder koster det ikke mer å legge til flere."
+  }
+}

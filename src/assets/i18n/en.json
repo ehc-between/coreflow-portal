@@ -15,7 +15,7 @@
     },
     "dashboard": "Overview",
     "organizations": "Organizations",
-    "myWork": "My Work",
+    "myWork": "To do",
     "registers": "Registers",
     "review": "Needs your review",
     "inspections": "Inspections",
@@ -63,12 +63,8 @@
             "hint": "Something has happened"
           },
           "cases": {
-            "label": "All cases",
+            "label": "All deviations",
             "hint": "Deviations, incidents, breaches and complaints"
-          },
-          "myCases": {
-            "label": "My cases",
-            "hint": "What you follow up"
           },
           "actions": {
             "label": "Actions",
@@ -77,6 +73,18 @@
           "intake": {
             "label": "Whistleblowing",
             "hint": "Anonymous reports and whistleblowing"
+          },
+          "feedback": {
+            "label": "Customer feedback",
+            "hint": "Complaints, praise and customer surveys"
+          },
+          "securityIncidents": {
+            "label": "Security incidents",
+            "hint": "IT and information security incidents"
+          },
+          "breaches": {
+            "label": "Breach notice 72 h",
+            "hint": "Personal data breaches"
           }
         }
       },
@@ -87,17 +95,37 @@
             "label": "The year planner",
             "hint": "Everything that should happen this year"
           },
+          "safetyRounds": {
+            "label": "Safety rounds",
+            "hint": "With a checklist on your phone"
+          },
+          "fireDrills": {
+            "label": "Fire drills",
+            "hint": "Practise evacuation at least once a year"
+          },
+          "inspections": {
+            "label": "Inspections",
+            "hint": "Checks with a checklist"
+          },
           "audits": {
             "label": "Audits",
             "hint": "Internal and external audits"
           },
-          "inspections": {
-            "label": "Inspections and safety rounds",
-            "hint": "With a checklist on your phone"
-          },
           "managementReview": {
             "label": "Management review",
             "hint": "The input is gathered automatically"
+          },
+          "calibration": {
+            "label": "Calibration",
+            "hint": "Measuring equipment to check"
+          },
+          "accessReviews": {
+            "label": "Access review",
+            "hint": "Who should still have access"
+          },
+          "exercises": {
+            "label": "Emergency exercises",
+            "hint": "Practise the emergency plans"
           },
           "recurring": {
             "label": "Recurring tasks",
@@ -108,41 +136,145 @@
       "company": {
         "label": "Company",
         "items": {
-          "interestedParties": {
-            "label": "Interested parties",
-            "hint": "Who has requirements of you"
-          },
-          "policies": {
-            "label": "Policies",
-            "hint": "What management commits to"
-          },
           "responsibilities": {
             "label": "Roles and responsibilities",
             "hint": "Who does what"
-          },
-          "objectives": {
-            "label": "Objectives and KPIs",
-            "hint": "What you want to achieve"
-          },
-          "risk": {
-            "label": "Risks and opportunities",
-            "hint": "What can go wrong"
           },
           "obligations": {
             "label": "Laws and regulations",
             "hint": "What you have to comply with"
           },
+          "risk": {
+            "label": "Risk assessments",
+            "hint": "What can go wrong"
+          },
+          "sja": {
+            "label": "Safe job analysis",
+            "hint": "Before risky work"
+          },
+          "chemicals": {
+            "label": "Chemicals",
+            "hint": "Substance register and safety data sheets"
+          },
+          "privacy": {
+            "label": "Privacy",
+            "hint": "Records of processing and privacy notice"
+          },
+          "opportunities": {
+            "label": "Risks and opportunities",
+            "hint": "What could go better or worse"
+          },
+          "objectives": {
+            "label": "Objectives and KPIs",
+            "hint": "What you want to achieve"
+          },
+          "policies": {
+            "label": "Policies",
+            "hint": "What management commits to"
+          },
+          "interestedParties": {
+            "label": "Interested parties",
+            "hint": "Who has requirements of you"
+          },
           "scope": {
-            "label": "Scope and context",
-            "hint": "What the system covers"
+            "label": "Scope and SoA",
+            "hint": "What the system covers and which controls apply"
           },
           "projects": {
             "label": "Projects",
             "hint": "What you are working on now"
           },
-          "topics": {
-            "label": "Topic areas",
-            "hint": "Privacy, IT, AI, environment and continuity"
+          "aiSystems": {
+            "label": "AI systems",
+            "hint": "AI you use or build"
+          },
+          "aiClassification": {
+            "label": "Risk classification",
+            "hint": "Under the EU AI Act"
+          }
+        }
+      },
+      "environment": {
+        "label": "Environment",
+        "items": {
+          "aspects": {
+            "label": "Environmental aspects",
+            "hint": "What the company affects"
+          },
+          "emissions": {
+            "label": "Emissions and waste",
+            "hint": "Emissions, waste and energy"
+          },
+          "report": {
+            "label": "Environmental report",
+            "hint": "Annual report, also for Eco-Lighthouse"
+          },
+          "goals": {
+            "label": "Environmental goals",
+            "hint": "What you want to improve"
+          }
+        }
+      },
+      "security": {
+        "label": "Security",
+        "intro": "Information and digital security: assets, access, preparedness and incidents.",
+        "items": {
+          "assets": {
+            "label": "Assets",
+            "hint": "IT, equipment and information"
+          },
+          "access": {
+            "label": "Access",
+            "hint": "Who has access to what"
+          },
+          "supplierRisk": {
+            "label": "Supplier risk",
+            "hint": "Supplier evaluations"
+          },
+          "continuity": {
+            "label": "Preparedness and continuity",
+            "hint": "Plans, impact analyses and ICT systems"
+          },
+          "changes": {
+            "label": "Changes",
+            "hint": "Changes to systems, with approval"
+          },
+          "soa": {
+            "label": "Statement of Applicability (SoA)",
+            "hint": "Which controls apply"
+          },
+          "incidentReporting": {
+            "label": "Incident reporting 24 h",
+            "hint": "Notify the authorities within the deadlines"
+          },
+          "selfAssessment": {
+            "label": "Self-assessment",
+            "hint": "Does the act apply to you?"
+          }
+        }
+      },
+      "privacy": {
+        "label": "Privacy",
+        "items": {
+          "ropa": {
+            "label": "Records of processing",
+            "hint": "Which personal data you process"
+          },
+          "dpias": {
+            "label": "Impact assessments (DPIA)",
+            "hint": "Assessment before high-risk processing"
+          },
+          "requests": {
+            "label": "Access and erasure",
+            "hint": "Requests from data subjects"
+          },
+          "processors": {
+            "label": "Data processors",
+            "hint": "With a data processing agreement"
+          },
+          "notice": {
+            "label": "Privacy notice",
+            "hint": "And the other privacy documents"
           }
         }
       },
@@ -150,7 +282,7 @@
         "label": "People",
         "items": {
           "employees": {
-            "label": "People",
+            "label": "Employees",
             "hint": "Employees and contractors"
           },
           "training": {
@@ -161,17 +293,29 @@
             "label": "Competence",
             "hint": "What each role requires"
           },
+          "ppe": {
+            "label": "Protective equipment",
+            "hint": "Who has received what"
+          },
+          "consultations": {
+            "label": "Safety reps and WEC",
+            "hint": "Participation and meeting plan"
+          },
+          "healthSurveillance": {
+            "label": "Health surveillance",
+            "hint": "Health checks for exposed workers"
+          },
+          "workEnvironment": {
+            "label": "Work environment survey",
+            "hint": "Map the work environment and follow up"
+          },
+          "securityTraining": {
+            "label": "Security training",
+            "hint": "Security awareness for everyone"
+          },
           "recruitment": {
             "label": "Recruitment",
             "hint": "Positions you are hiring for"
-          },
-          "hse": {
-            "label": "Health and safety",
-            "hint": "Safety rounds, near misses and protective equipment"
-          },
-          "access": {
-            "label": "Access",
-            "hint": "Who has access to what"
           }
         }
       },
@@ -186,30 +330,46 @@
             "label": "Suppliers",
             "hint": "With evaluation and risk"
           },
+          "supplierEvaluation": {
+            "label": "Supplier evaluation",
+            "hint": "Evaluate suppliers regularly"
+          },
           "processors": {
             "label": "Data processors",
             "hint": "With a data processing agreement"
           },
           "agreements": {
-            "label": "Agreements",
-            "hint": "All contracts and deadlines"
-          },
-          "surveys": {
-            "label": "Customer surveys",
-            "hint": "What your customers think"
+            "label": "Agreements and deadlines",
+            "hint": "Contracts, notice and renewal"
           }
         }
       },
       "handbook": {
         "label": "Handbook",
         "items": {
+          "hseHandbook": {
+            "label": "HSE handbook",
+            "hint": "Internal control required by law"
+          },
+          "procedures": {
+            "label": "Routines",
+            "hint": "Instructions and checklists"
+          },
+          "emergencyPlan": {
+            "label": "Emergency plan",
+            "hint": "What you do when something happens"
+          },
+          "emergencyPlanDocs": {
+            "label": "Emergency plan",
+            "hint": "What you do when something happens"
+          },
           "map": {
             "label": "Process map",
             "hint": "The whole company from start to finish"
           },
-          "procedures": {
-            "label": "All procedures",
-            "hint": "Instructions and checklists, by process"
+          "processes": {
+            "label": "Processes",
+            "hint": "All processes in one list"
           }
         },
         "kinds": {
@@ -221,61 +381,60 @@
       "documents": {
         "label": "Documents",
         "items": {
-          "policies": {
-            "label": "Policies",
-            "hint": "What management commits to"
-          },
-          "plans": {
-            "label": "Plans",
-            "hint": "Emergency, training, audit"
+          "all": {
+            "label": "All documents",
+            "hint": "Policies, plans and instructions"
           },
           "templates": {
             "label": "Templates",
             "hint": "Start from a ready draft"
           },
-          "external": {
-            "label": "External documents",
-            "hint": "Standards and laws"
+          "readConfirm": {
+            "label": "Read confirmations",
+            "hint": "Who has read and confirmed"
           },
-          "archive": {
-            "label": "Archive",
-            "hint": "Locked reports and minutes"
-          },
-          "waiting": {
-            "label": "Waiting for you",
-            "hint": "Approval or read confirmation"
+          "control": {
+            "label": "Document control",
+            "hint": "Versions, approval and review"
           }
         }
       },
       "reports": {
         "label": "Reports",
         "items": {
-          "auditor": {
-            "label": "For the auditor",
-            "hint": "Audit pack and SoA"
-          },
-          "authority": {
-            "label": "For the data protection authority",
-            "hint": "Records of processing and breach notices"
+          "internalControl": {
+            "label": "Internal control on one page",
+            "hint": "Status and key figures"
           },
           "board": {
             "label": "For the board",
             "hint": "Management review"
           },
-          "people": {
-            "label": "For customers and employees",
-            "hint": "Privacy notice and handbook"
+          "auditor": {
+            "label": "For the auditor",
+            "hint": "Audit pack and SoA"
           },
-          "standards": {
-            "label": "Standards (expert view)",
-            "hint": "Requirement by requirement, for auditors and consultants"
+          "nis2": {
+            "label": "NIS2 reporting",
+            "hint": "Reports to the authorities"
+          },
+          "authority": {
+            "label": "For the data protection authority",
+            "hint": "Records of processing and breach notices"
+          },
+          "aiAct": {
+            "label": "EU AI Act documentation",
+            "hint": "Technical documentation and register"
           }
         }
       },
       "mainMenu": "Main menu",
       "seeAll": "See the whole overview →",
       "openMenu": "Show submenu for {{ area }}",
-      "menu": "Menu"
+      "kept": "Kept",
+      "keptHint": "You have data here, but it is not part of the standards you chose",
+      "addMore": "Add more →",
+      "empty": "Nothing here yet"
     }
   },
   "topbar": {
@@ -898,6 +1057,8 @@
         "membersHint": "Who has access, their access level, departments and two-step sign-in.",
         "modules": "Modules",
         "modulesHint": "Choose which modules the organisation uses.",
+        "standards": "Standards and add-ons",
+        "standardsHint": "The basic package, the standards you work towards and add-ons. Add or remove them here.",
         "notifications": "Notifications",
         "notificationsHint": "Which activities send notifications, and to whom.",
         "terminology": "Terminology",
@@ -938,7 +1099,8 @@
         "riskRegisters": "Risk registers",
         "questionnaires": "Questionnaires",
         "peopleChecklists": "Joiner and leaver checklists",
-        "privacyContacts": "Controller and contacts"
+        "privacyContacts": "Controller and contacts",
+        "healthExposures": "Exposures that require health surveillance"
       },
       "membersSection": "Members, departments and invitations",
       "groups": {
@@ -1424,7 +1586,7 @@
     }
   },
   "myWork": {
-    "title": "My Work",
+    "title": "To do",
     "subtitle": "What is on your plate in this organization.",
     "noAccess": "There is nothing assigned to you here for your role yet.",
     "loadFailed": "Could not load this list. Please try again.",
@@ -2149,7 +2311,7 @@
       "loadMore": "Load more",
       "unread": "Unread",
       "settings": "Notification settings",
-      "myWork": "Things to do are in My Work →"
+      "myWork": "Things to do are in To do →"
     },
     "preferences": {
       "title": "Notification settings",
@@ -2684,6 +2846,7 @@
       "continuity_exercise": "Continuity exercise",
       "sja": "Safe job analysis",
       "ppe_item": "PPE item",
+      "chemical": "Chemical",
       "worker_consultation": "Worker consultation",
       "customer_feedback": "Customer feedback",
       "survey": "Survey",

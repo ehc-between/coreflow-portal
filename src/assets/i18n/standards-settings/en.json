@@ -1,0 +1,78 @@
+{
+  "title": "Standards and add-ons",
+  "description": "The basic package is always included. Add the standards you work towards and the menu follows.",
+  "tabs": {
+    "label": "Standards and add-ons",
+    "packages": "Standards and add-ons",
+    "advanced": "Advanced: modules"
+  },
+  "actions": {
+    "add": "Add",
+    "remove": "Remove",
+    "addNamed": "Add {{ name }}",
+    "removeNamed": "Remove {{ name }}",
+    "openRequirements": "Open the requirements"
+  },
+  "price": {
+    "label": "Price per month",
+    "estimate": "Example price",
+    "total": "NOK {{ amount }}/month",
+    "estimateNote": "The price is an estimate that shows how it is calculated, not a quote.",
+    "level0": "Basic package only",
+    "level1": "Basic package + 1 standard",
+    "level2": "Basic package + {{ count }} standards",
+    "addons": "{{ count }} add-ons",
+    "band": "{{ band }} employees",
+    "nextStandard": "Next standard: NOK {{ amount }}/month in total",
+    "noMore": "More standards cost nothing extra"
+  },
+  "base": {
+    "title": "Basic package",
+    "always": "Always included",
+    "lead": "What the law requires of everyone with employees.",
+    "includes": "Includes"
+  },
+  "standards": {
+    "title": "Standards",
+    "lead": "Pick what you work towards. You can add and remove them at any time."
+  },
+  "groups": {
+    "hmsk": "Health, environment and quality",
+    "sikkerhet": "Security and privacy",
+    "teknologi": "New technology"
+  },
+  "addons": {
+    "title": "Add-ons",
+    "lead": "Separate areas you can add whatever the standard.",
+    "price": "NOK {{ amount }}/month"
+  },
+  "inMenu": "In the menu: {{ items }}",
+  "typicalFor": "Typical for {{ text }}",
+  "status": {
+    "active": "Active",
+    "inactive": "Not chosen",
+    "kept": "Kept"
+  },
+  "readOnly": "Only people who manage the organisation can change standards and add-ons. Ask an administrator if you need more.",
+  "toast": {
+    "added": "{{ name }} was added. New in the menu: {{ items }}",
+    "addedPlain": "{{ name }} was added.",
+    "removed": "{{ name }} was removed."
+  },
+  "confirm": {
+    "title": "Remove {{ name }}?",
+    "body": "Nothing is deleted. Areas that already hold content stay in the menu, marked \"Kept\". Empty areas are hidden until you add {{ name }} again.",
+    "confirm": "Remove"
+  },
+  "kept": {
+    "title": "Kept",
+    "lead": "These areas are no longer part of your selection, but they hold content and so stay in the menu.",
+    "afterRemove": "{{ name }} was removed. These areas hold content and were kept: {{ modules }}.",
+    "afterRemoveNone": "{{ name }} was removed. None of its areas held content, so they are hidden from the menu."
+  },
+  "errors": {
+    "load": "Could not load the standards and add-ons.",
+    "save": "The change was not saved. Try again.",
+    "forbidden": "You do not have access to change standards and add-ons."
+  }
+}

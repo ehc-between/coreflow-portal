@@ -729,5 +729,22 @@
       "update": "Oppdater",
       "done": "Ferdig"
     }
+  },
+  "nis2Triage": {
+    "title": "Vesentlig hendelse (NIS2)?",
+    "intro": "En vesentlig hendelse må meldes til nasjonalt responsmiljø: tidlig varsel innen 24 timer, hendelsesvarsel innen 72 timer og sluttrapport innen én måned.",
+    "answers": {
+      "yes": "Ja",
+      "no": "Nei",
+      "unknown": "Ikke vurdert"
+    },
+    "unassessed": "Ikke vurdert ennå. Fristene løper til dere har svart.",
+    "notSignificant": "Ikke vesentlig. Hendelsen skal ikke meldes etter NIS2.",
+    "stages": {
+      "nis2_early_warning": "Tidlig varsel (24 t)",
+      "nis2_notification": "Hendelsesvarsel (72 t)",
+      "nis2_final_report": "Sluttrapport (1 mnd)"
+    },
+    "savedToast": "Vurderingen er lagret."
   }
 }

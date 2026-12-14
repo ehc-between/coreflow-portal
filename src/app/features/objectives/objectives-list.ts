@@ -9,7 +9,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 import { providePageContext } from '../../core/ai/page-context';
@@ -69,6 +69,13 @@ import { OBJECTIVES_NAV } from './objectives-nav';
 import { FulfilsRequirements } from '../../shared/requirement-locations/fulfils-requirements';
 
 const PAGE_SIZE = 25;
+
+/** A `?system=` value, if it is a known management system. */
+export function initialSystem(raw: string | null): ManagementSystem | '' {
+  return (MANAGEMENT_SYSTEMS as readonly string[]).includes(raw ?? '')
+    ? (raw as ManagementSystem)
+    : '';
+}
 
 /** Status filter of the list: open work by default, or one status, or everything. */
 export type ObjectiveStatusFilter = 'open' | 'all' | ObjectiveStatus;
@@ -460,7 +467,10 @@ export class ObjectivesList {
 
   protected readonly q = signal('');
   protected readonly status = signal<ObjectiveStatusFilter>('open');
-  protected readonly system = signal<ManagementSystem | ''>('');
+  /** `?system=iso14001` (the menu's Miljømål) pre-selects the management system. */
+  protected readonly system = signal<ManagementSystem | ''>(
+    initialSystem(inject(ActivatedRoute).snapshot.queryParamMap.get('system')),
+  );
   protected readonly year = signal<number | null>(null);
   protected readonly sort = signal<ObjectiveSort>('due_date');
   protected readonly mine = signal(false);

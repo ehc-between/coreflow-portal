@@ -8,7 +8,11 @@ import {
   dateTile,
   greetingKey,
   isUrgent,
+  primaryReportKey,
   quickTiles,
+  shortcuts,
+  statusRings,
+  todoSummaryKey,
   shownStandards,
   summaryKey,
   upcomingDeadlines,
@@ -135,5 +139,100 @@ describe('oversikt helpers', () => {
     expect(shownStandards(all, false).hidden).toBe(1);
     expect(shownStandards(all, true).shown).toHaveLength(3);
     expect(shownStandards([fw('gdpr', false)], false).shown).toHaveLength(1);
+  });
+});
+
+describe('Oversikt v2 helpers', () => {
+  const fw = (over: Partial<FrameworkStatus>): FrameworkStatus => ({
+    ...makeHome().frameworks[0],
+    ...over,
+  });
+
+  it('counts the open work (not the suggestions) for the greeting', () => {
+    expect(todoSummaryKey(null)).toEqual({ key: 'home.oversikt.summaryTodo.none', count: 0 });
+    expect(todoSummaryKey({ all: 40, suggestions: 39 })).toEqual({
+      key: 'home.oversikt.summaryTodo.one',
+      count: 1,
+    });
+    expect(todoSummaryKey({ all: 52, suggestions: 39 }).count).toBe(13);
+  });
+
+  it('joins the frameworks of one standard, weighted by applicable requirements', () => {
+    const rings = statusRings(
+      [{ key: 'ai', frameworks: ['iso42001', 'eu_ai_act'] }],
+      [
+        fw({ framework: 'iso42001', percent: 40, applicable: 300, remaining: 30 }),
+        fw({ framework: 'eu_ai_act', percent: 80, applicable: 100, remaining: 2 }),
+      ],
+      null,
+      () => null,
+    );
+    expect(rings).toHaveLength(1);
+    expect(rings[0]).toMatchObject({ key: 'ai', percent: 50, missing: 32, seeAllUrl: null });
+  });
+
+  it('puts the Grunnpakke first from the HMS basics', () => {
+    const rings = statusRings(
+      [],
+      [],
+      [
+        { key: 'first_sja', done: true, url: '/a' },
+        { key: 'first_ppe', done: false, url: '/b' },
+      ],
+      () => null,
+    );
+    expect(rings[0]).toMatchObject({ key: 'base', percent: 50, missing: 1 });
+    expect(rings[0].items[0].labelKey).toBe('home.oversikt.status.baseSteps.first_ppe');
+  });
+
+  it('takes the Grunnpakke ring from the no-ik-2026 readiness when it is there', () => {
+    const rings = statusRings(
+      [],
+      [fw({ framework: 'no_ik', percent: 64, applicable: 50, remaining: 18 })],
+      [{ key: 'first_sja', done: false, url: '/a' }],
+      () => null,
+    );
+    expect(rings).toHaveLength(1);
+    expect(rings[0]).toMatchObject({
+      key: 'base',
+      nameKey: 'home.oversikt.status.names.base',
+      percent: 64,
+      missing: 18,
+    });
+  });
+
+  it('skips a standard without coverage data and falls back to the targets without packages', () => {
+    expect(
+      statusRings([{ key: 'nis2', frameworks: ['nis2'] }], [fw({})], null, () => null),
+    ).toEqual([]);
+    const fallback = statusRings(
+      null,
+      [fw({}), fw({ framework: 'gdpr', is_target: false })],
+      null,
+      () => '/j',
+    );
+    expect(fallback.map((r) => r.key)).toEqual(['iso27001']);
+    expect(fallback[0].journeyUrl).toBe('/j');
+  });
+
+  it('picks shortcuts by standard, module and permission', () => {
+    const all = () => true;
+    const keys = (flags: Parameters<typeof shortcuts>[0], perms: string[]) =>
+      shortcuts(flags, perms, all).map((s) => s.key);
+    expect(
+      keys({ ohs: true, q: true }, [
+        'hse:write',
+        'feedback:write',
+        'suppliers:write',
+        'documents:draft',
+      ]),
+    ).toEqual(['sja', 'feedback', 'supplier', 'policy']);
+    expect(keys(null, [])).toEqual(['report']);
+  });
+
+  it('reports an incident in IT orgs, a deviation elsewhere', () => {
+    expect(primaryReportKey({ sec: true })).toBe('home.oversikt.primary.incident');
+    expect(primaryReportKey({ sec: true, ohs: true })).toBe('home.oversikt.primary.deviation');
+    expect(primaryReportKey(null)).toBe('home.oversikt.primary.deviation');
   });
 });

@@ -153,7 +153,7 @@
     "renewalDueOn": "Apply for renewal by",
     "evaluationRrule": "Evaluation frequency",
     "evaluationStart": "First evaluation due",
-    "evaluationLeadDays": "Show in My Work (days before)",
+    "evaluationLeadDays": "Show in To do (days before)",
     "customer": "Customer"
   },
   "form": {
@@ -181,7 +181,7 @@
     "jurisdictionPlaceholder": "For example: Oslo municipality",
     "issuerPlaceholder": "For example: the Labour Inspection Authority",
     "referencePlaceholder": "For example: LOV-2005-06-17-62 or permit 2019.0412.T",
-    "renewalHint": "Leave empty to use {{ days }} days. A renewal task is added to the owner's My Work.",
+    "renewalHint": "Leave empty to use {{ days }} days. A renewal task is added to the owner's To do.",
     "applicabilityPlaceholder": "Which sites, activities, products or people are covered, and what is out of scope.",
     "noRequirements": "No duties yet. Add the concrete things the obligation requires of you, or pick a law from the library.",
     "requirementLabel": "Duty {{ n }}",
@@ -507,7 +507,7 @@
   },
   "actions": {
     "title": "Planned evaluations and tasks",
-    "subtitle": "Evaluation, renewal and follow-up tasks for this obligation and its duties. They show in each person's My Work. The evaluation history is on the Details tab.",
+    "subtitle": "Evaluation, renewal and follow-up tasks for this obligation and its duties. They show in each person's To do. The evaluation history is on the Details tab.",
     "add": "Add task",
     "titleLabel": "What needs to be done",
     "description": "Details",
@@ -548,8 +548,8 @@
     "markAssessed": "Mark as handled",
     "removeTitle": "Delete this change note?",
     "removeMessage": "The note \"{{ title }}\" is removed from the obligation.",
-    "taskNote": "With medium or high impact and a date, a \"prepare for the change\" task is added to the owner's My Work.",
-    "prepareTask": "A task to prepare for the change is in My Work (takes effect {{ date }}).",
+    "taskNote": "With medium or high impact and a date, a \"prepare for the change\" task is added to the owner's To do.",
+    "prepareTask": "A task to prepare for the change is in To do (takes effect {{ date }}).",
     "updateObligation": "Update the obligation"
   },
   "notices": {

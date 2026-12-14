@@ -153,7 +153,7 @@
     "renewalDueOn": "Søk om fornyelse innen",
     "evaluationRrule": "Hvor ofte samsvaret vurderes",
     "evaluationStart": "Første vurdering forfaller",
-    "evaluationLeadDays": "Vis i Mitt arbeid (dager før)",
+    "evaluationLeadDays": "Vis i Å gjøre (dager før)",
     "customer": "Kunde"
   },
   "form": {
@@ -181,7 +181,7 @@
     "jurisdictionPlaceholder": "For eksempel: Oslo kommune",
     "issuerPlaceholder": "For eksempel: Arbeidstilsynet",
     "referencePlaceholder": "For eksempel: LOV-2005-06-17-62 eller tillatelse 2019.0412.T",
-    "renewalHint": "La feltet stå tomt for å bruke {{ days }} dager. Eieren får en oppgave om fornyelse i Mitt arbeid.",
+    "renewalHint": "La feltet stå tomt for å bruke {{ days }} dager. Eieren får en oppgave om fornyelse i Å gjøre.",
     "applicabilityPlaceholder": "Hvilke lokasjoner, aktiviteter, produkter eller personer som omfattes, og hva som faller utenfor.",
     "noRequirements": "Ingen plikter ennå. Legg til det forpliktelsen konkret krever av dere, eller velg en lov fra biblioteket.",
     "requirementLabel": "Plikt {{ n }}",
@@ -507,7 +507,7 @@
   },
   "actions": {
     "title": "Planlagte vurderinger og oppgaver",
-    "subtitle": "Vurderings-, fornyelses- og oppfølgingsoppgaver for forpliktelsen og pliktene. De vises i Mitt arbeid hos den som har dem. Vurderingshistorikken står under Detaljer.",
+    "subtitle": "Vurderings-, fornyelses- og oppfølgingsoppgaver for forpliktelsen og pliktene. De vises i Å gjøre hos den som har dem. Vurderingshistorikken står under Detaljer.",
     "add": "Legg til oppgave",
     "titleLabel": "Hva må gjøres",
     "description": "Detaljer",
@@ -548,8 +548,8 @@
     "markAssessed": "Merk som håndtert",
     "removeTitle": "Slette dette endringsnotatet?",
     "removeMessage": "Notatet «{{ title }}» fjernes fra forpliktelsen.",
-    "taskNote": "Med middels eller høy påvirkning og en dato får eieren en oppgave om å forberede endringen i Mitt arbeid.",
-    "prepareTask": "En oppgave om å forberede endringen ligger i Mitt arbeid (gjelder fra {{ date }}).",
+    "taskNote": "Med middels eller høy påvirkning og en dato får eieren en oppgave om å forberede endringen i Å gjøre.",
+    "prepareTask": "En oppgave om å forberede endringen ligger i Å gjøre (gjelder fra {{ date }}).",
     "updateObligation": "Oppdater forpliktelsen"
   },
   "notices": {

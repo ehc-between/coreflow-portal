@@ -296,13 +296,13 @@ import { SETTINGS_NAV_ITEM } from '../nav';
               </a>
               <a
                 role="menuitem"
-                routerLink="/settings/modules"
+                routerLink="/settings/standards"
                 data-testid="account-menu-modules"
                 (click)="close()"
                 [class]="row"
               >
                 <span class="flex text-fg-subtle"><app-icon name="grid" [size]="16" /></span>
-                {{ 'shell.account.modules' | transloco }}
+                {{ 'shell.account.standards' | transloco }}
               </a>
             }
             @if (canSetup()) {

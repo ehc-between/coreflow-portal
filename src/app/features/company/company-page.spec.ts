@@ -13,7 +13,8 @@ import { HomeApi } from '../dashboard/data/home-api';
 import { DocumentControlApi } from '../documents/data/document-control-api';
 import { PeopleApi } from '../people/data/people-api';
 import { CompanyPage } from './company-page';
-import { CompanyTopicsPage } from './company-topics-page';
+import { AreaDef } from '../../layout/areas';
+import { MenuAreas } from '../../layout/menu-areas';
 import { action, loc } from './hub-kit/hub.testing';
 
 const COUNTS = [
@@ -26,7 +27,13 @@ const COUNTS = [
 ];
 
 function setup(
-  opts: { permissions?: string[]; counts?: ReturnType<typeof loc>[]; disabled?: string[] } = {},
+  opts: {
+    permissions?: string[];
+    counts?: ReturnType<typeof loc>[];
+    disabled?: string[];
+    /** The visible Bedriften menu (null: packages not known yet). */
+    menu?: Pick<AreaDef, 'items'> | null;
+  } = {},
 ) {
   const permissions = opts.permissions ?? [
     'org:manage',
@@ -113,6 +120,13 @@ function setup(
         },
       },
       {
+        provide: MenuAreas,
+        useValue: {
+          context: () => ({ packages: opts.menu ? {} : undefined }),
+          area: () => opts.menu ?? null,
+        },
+      },
+      {
         provide: LanguageService,
         useValue: {
           active: signal('nb'),
@@ -126,7 +140,7 @@ function setup(
 }
 
 describe('CompanyPage', () => {
-  it('shows the company on one page: facts, key facts, cards and topics', async () => {
+  it('shows the company on one page: facts, key facts and cards (no Fagområder)', async () => {
     const { listEmployees } = setup();
     const fixture = TestBed.createComponent(CompanyPage);
     fixture.detectChanges();
@@ -156,12 +170,7 @@ describe('CompanyPage', () => {
     expect(policies?.textContent?.trim()).toBe('5');
     expect(hub.querySelector('[data-key="processes"]')?.getAttribute('href')).toBe('/handbook');
 
-    const topics = el.querySelector('[data-testid="company-topics"]')!;
-    expect(
-      [...topics.querySelectorAll('[data-testid="hub-tile"]')].map((a) =>
-        a.getAttribute('data-key'),
-      ),
-    ).toEqual(['privacy', 'assets']);
+    expect(el.querySelector('[data-testid="company-topics"]')).toBeNull();
     expect(el.querySelector('[data-testid="company-starter"]')).toBeNull();
   });
 
@@ -185,16 +194,27 @@ describe('CompanyPage', () => {
   });
 });
 
-describe('CompanyTopicsPage', () => {
-  it('lists the topic areas with their status', async () => {
-    setup();
-    const fixture = TestBed.createComponent(CompanyTopicsPage);
+describe('CompanyPage package rules', () => {
+  it('filters the cards by the menu package rules and marks kept ones', async () => {
+    setup({
+      menu: {
+        items: [
+          { key: 'policies', kept: true } as AreaDef['items'][number],
+          { key: 'scope' } as AreaDef['items'][number],
+        ],
+      },
+    });
+    const fixture = TestBed.createComponent(CompanyPage);
     fixture.detectChanges();
     await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-    const tiles = [...el.querySelectorAll('[data-testid="hub-tile"]')];
-    expect(tiles.map((a) => a.getAttribute('href'))).toEqual(['/privacy', '/assets']);
-    expect(tiles[0].textContent).toContain('hubs.topics.status.attention');
-    expect(tiles[1].textContent).toContain('hubs.topics.status.ok');
+    const hub = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="company-hub"]',
+    )!;
+    const keys = [...hub.querySelectorAll('[data-testid="hub-tile"]')].map((a) =>
+      a.getAttribute('data-key'),
+    );
+    // interestedParties is not in the visible menu; processes has no menu item and stays.
+    expect(keys).toEqual(['policies', 'processes', 'scope']);
+    expect(hub.querySelector('[data-key="policies"]')?.textContent).toContain('nav.areas.keptHint');
   });
 });

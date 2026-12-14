@@ -1,5 +1,6 @@
 import { hasAnyPermission } from '../../../core/auth/permission';
 import { clauseLabel, splitUrl, Translate } from '../../dashboard/data/home-format';
+import { openTodoCount } from '../../../core/todo/todo.models';
 import {
   FrameworkStatus,
   MyWorkSummary,
@@ -274,4 +275,259 @@ export function shownStandards(
     return { shown: [...frameworks], hidden: 0 };
   }
   return { shown: targets, hidden: frameworks.length - targets.length };
+}
+
+// --- Oversikt v2 (simple-start-spec "Oversikt") -----------------------------------------
+
+/** The counts of the Å gjøre feed the greeting needs. */
+export interface TodoSummaryCounts {
+  readonly all: number;
+  readonly suggestions: number;
+}
+
+/** "Du har N ting å gjøre." (+ "Det viktigste: …" when there is a first row). */
+export function todoSummaryKey(counts: TodoSummaryCounts | null | undefined): {
+  key: string;
+  count: number;
+} {
+  const count = openTodoCount(counts);
+  if (count === 0) return { key: 'home.oversikt.summaryTodo.none', count };
+  return {
+    key: count === 1 ? 'home.oversikt.summaryTodo.one' : 'home.oversikt.summaryTodo.many',
+    count,
+  };
+}
+
+/** One line of a ring's "what is missing" list. */
+export interface RingMissing {
+  readonly key: string;
+  /** Literal text (a clause title) or null when `labelKey` is set. */
+  readonly text: string | null;
+  readonly labelKey: string | null;
+  readonly number: string | null;
+  readonly missing: number | null;
+  readonly total: number | null;
+  readonly url: string;
+}
+
+/** One ring of the status strip: the Grunnpakke or one chosen standard. */
+export interface StatusRing {
+  /** `base` or a standard key (`iso27001`, `ai`), or a framework key without packages. */
+  readonly key: string;
+  readonly nameKey: string;
+  readonly percent: number;
+  /** Requirements (or Grunnpakke steps) still missing. */
+  readonly missing: number;
+  readonly items: readonly RingMissing[];
+  readonly seeAllUrl: string | null;
+  readonly journeyUrl: string | null;
+}
+
+/** The Grunnpakke basics (HMS overview `getting_started.steps`). */
+export interface BaseStep {
+  readonly key: string;
+  readonly done: boolean;
+  readonly url: string;
+}
+
+/** The chosen standards with their frameworks (from the packages catalogue). */
+export interface ChosenStandard {
+  readonly key: string;
+  readonly frameworks: readonly string[];
+}
+
+/** The Grunnpakke's law catalogue (`no-ik-2026`) as a framework key. */
+export const BASE_FRAMEWORK = 'no_ik';
+
+/** Gaps listed per ring when it is opened. */
+export const MAX_RING_GAPS = 5;
+
+function frameworkRing(
+  key: string,
+  nameKey: string,
+  fws: readonly FrameworkStatus[],
+  journey: (framework: string) => string | null,
+): StatusRing {
+  const applicable = fws.reduce((n, f) => n + f.applicable, 0);
+  const percent = applicable
+    ? Math.round(fws.reduce((n, f) => n + f.percent * f.applicable, 0) / applicable)
+    : Math.round(fws.reduce((n, f) => n + f.percent, 0) / fws.length);
+  const items = fws
+    .flatMap((f) => f.top_gaps)
+    .slice(0, MAX_RING_GAPS)
+    .map((g) => ({
+      key: g.ref,
+      text: g.title,
+      labelKey: null,
+      number: g.number,
+      missing: g.missing,
+      total: g.total,
+      url: g.url,
+    }));
+  return {
+    key,
+    nameKey,
+    percent,
+    missing: fws.reduce((n, f) => n + f.remaining, 0),
+    items,
+    seeAllUrl: fws.length === 1 ? fws[0].remaining_url : null,
+    journeyUrl: journey(fws[0].framework),
+  };
+}
+
+/**
+ * The status strip: one ring for the Grunnpakke (readiness of the `no-ik-2026` catalogue;
+ * without it, the HMS basics done when the HMS overview is readable) and one per chosen standard (requirement coverage of its frameworks, weighted by
+ * applicable requirements; "ai" joins ISO 42001 and the AI Act). Without packages (not loaded,
+ * or an older backend) every target standard of `GET /home` gets its own ring.
+ */
+export function statusRings(
+  chosen: readonly ChosenStandard[] | null,
+  frameworks: readonly FrameworkStatus[],
+  baseSteps: readonly BaseStep[] | null,
+  journey: (framework: string) => string | null,
+): StatusRing[] {
+  const rings: StatusRing[] = [];
+  const byKey = new Map(frameworks.map((f) => [f.framework, f]));
+  // The Grunnpakke's law catalogue (`no-ik-2026`, framework `no_ik`): the same readiness as
+  // the other rings. The HMS basics are only the stand-in when the catalogue is not there.
+  const base = byKey.get(BASE_FRAMEWORK);
+  if (base) {
+    rings.push(frameworkRing('base', 'home.oversikt.status.names.base', [base], journey));
+  } else if (baseSteps?.length) {
+    const open = baseSteps.filter((s) => !s.done);
+    rings.push({
+      key: 'base',
+      nameKey: 'home.oversikt.status.names.base',
+      percent: Math.round(((baseSteps.length - open.length) / baseSteps.length) * 100),
+      missing: open.length,
+      items: open.map((s) => ({
+        key: s.key,
+        text: null,
+        labelKey: `home.oversikt.status.baseSteps.${s.key}`,
+        number: null,
+        missing: null,
+        total: null,
+        url: s.url,
+      })),
+      seeAllUrl: '/hse',
+      journeyUrl: null,
+    });
+  }
+  if (chosen) {
+    for (const std of chosen) {
+      const fws = std.frameworks.map((f) => byKey.get(f)).filter((f): f is FrameworkStatus => !!f);
+      if (fws.length) {
+        rings.push(frameworkRing(std.key, `home.oversikt.status.names.${std.key}`, fws, journey));
+      }
+    }
+    return rings;
+  }
+  for (const f of shownStandards(frameworks, false).shown) {
+    if (base && f.framework === BASE_FRAMEWORK) continue;
+    rings.push(frameworkRing(f.framework, `home.standards.${f.framework}.short`, [f], journey));
+  }
+  return rings;
+}
+
+/** Menu flags the shortcuts look at (`PackageFlags`, all optional). */
+export interface ShortcutFlags {
+  readonly ohs?: boolean;
+  readonly q?: boolean;
+  readonly sec?: boolean;
+  readonly nis?: boolean;
+  readonly gdpr?: boolean;
+}
+
+interface ShortcutDef extends TileDef {
+  readonly flag?: keyof ShortcutFlags;
+}
+
+/** Shortcuts by standard first (the industry's daily work), then the general ones. */
+const SHORTCUTS: readonly ShortcutDef[] = [
+  {
+    key: 'sja',
+    path: '/hse/sja/new',
+    query: {},
+    glyph: '!',
+    labelKey: 'home.oversikt.shortcuts.sja.label',
+    hintKey: 'home.oversikt.shortcuts.sja.hint',
+    module: 'hse',
+    permission: 'hse:write',
+    flag: 'ohs',
+  },
+  {
+    key: 'asset',
+    path: '/assets/new',
+    query: {},
+    glyph: '+',
+    labelKey: 'home.oversikt.shortcuts.asset.label',
+    hintKey: 'home.oversikt.shortcuts.asset.hint',
+    module: 'assets',
+    permission: 'assets:write',
+    flag: 'sec',
+  },
+  {
+    key: 'feedback',
+    path: '/feedback/items/new',
+    query: {},
+    glyph: '+',
+    labelKey: 'home.oversikt.shortcuts.feedback.label',
+    hintKey: 'home.oversikt.shortcuts.feedback.hint',
+    module: 'feedback',
+    permission: 'feedback:write',
+    flag: 'q',
+  },
+  {
+    key: 'breach',
+    path: '/privacy/breaches/new',
+    query: {},
+    glyph: '!',
+    labelKey: 'home.oversikt.shortcuts.breach.label',
+    hintKey: 'home.oversikt.shortcuts.breach.hint',
+    module: 'privacy',
+    permission: 'privacy:write',
+    flag: 'gdpr',
+  },
+  ...TILES.filter((t) => t.key !== 'speakUp'),
+  {
+    key: 'risk',
+    path: '/risk/risks/new',
+    query: {},
+    glyph: '?',
+    labelKey: 'home.oversikt.shortcuts.risk.label',
+    hintKey: 'home.oversikt.shortcuts.risk.hint',
+    module: 'risk',
+    permission: 'risk:write',
+  },
+];
+
+/** Shortcuts on Oversikt. */
+export const MAX_SHORTCUTS = 4;
+
+/**
+ * "Snarveier": four links that fit the org's standards (Meld avvik is the page's primary
+ * button, so it is not repeated). A shortcut needs its standard (when it has one), its
+ * module and its write permission.
+ */
+export function shortcuts(
+  flags: ShortcutFlags | null | undefined,
+  permissions: readonly string[],
+  isEnabled: (module: string) => boolean,
+): QuickTile[] {
+  return SHORTCUTS.filter(
+    (t) =>
+      (!t.flag || !!flags?.[t.flag]) &&
+      (!t.module || isEnabled(t.module)) &&
+      (!t.permission || hasAnyPermission(permissions, t.permission)),
+  )
+    .slice(0, MAX_SHORTCUTS)
+    .map(strip);
+}
+
+/** "Meld hendelse" for security orgs without the OHS standard (IT), else "Meld avvik". */
+export function primaryReportKey(flags: ShortcutFlags | null | undefined): string {
+  return (flags?.sec || flags?.nis) && !flags?.ohs
+    ? 'home.oversikt.primary.incident'
+    : 'home.oversikt.primary.deviation';
 }

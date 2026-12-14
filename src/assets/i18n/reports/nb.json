@@ -464,7 +464,7 @@
     "assignee": "Ansvarlig",
     "assigneeHint": "La feltet stå tomt for å få påminnelsen selv.",
     "submit": "Lagre planen",
-    "created": "Planen er lagret. Oppgaven vises under Mitt arbeid."
+    "created": "Planen er lagret. Oppgaven vises under Å gjøre."
   },
   "tasks": {
     "runReport": "Kjør rapporten: {{ name }}"

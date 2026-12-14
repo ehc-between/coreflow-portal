@@ -1,5 +1,6 @@
 import { LocationCount } from '../../core/locations/locations.models';
 import { NextAction } from '../dashboard/data/home.models';
+import type { AreaDef, AreaLink } from '../../layout/areas';
 import { HubTile, TileSpec, actionsFor, buildTiles } from './hub-kit/hub-data';
 
 /**
@@ -82,4 +83,32 @@ export function topicTiles(
         : { tone: 'ok' as const, key: 'hubs.topics.status.ok' },
     };
   });
+}
+
+/**
+ * The package rules of the menu applied to the cards (docs/packages-plan.md §2): a card
+ * with a Bedriften menu item (same key) shows only while that item is visible, and says
+ * "Beholdt" when it is only kept for its data. Cards without a menu item (Prosesser) stay.
+ * `area` null: the packages are not known yet, nothing is filtered.
+ */
+export function withMenuRules(
+  tiles: readonly HubTile[],
+  area: Pick<AreaDef, 'items'> | null,
+  menuItems: readonly Pick<AreaLink, 'key'>[],
+): HubTile[] {
+  if (!area) return [...tiles];
+  const inMenu = new Set(menuItems.map((i) => i.key));
+  const out: HubTile[] = [];
+  for (const tile of tiles) {
+    if (!inMenu.has(tile.key)) {
+      out.push(tile);
+      continue;
+    }
+    const item = area.items.find((i) => i.key === tile.key);
+    if (!item) continue;
+    out.push(
+      item.kept ? { ...tile, status: { tone: 'info' as const, key: 'nav.areas.keptHint' } } : tile,
+    );
+  }
+  return out;
 }

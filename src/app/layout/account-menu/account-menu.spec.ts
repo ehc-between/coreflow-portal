@@ -154,7 +154,7 @@ describe('AccountMenu (IA v2 §4.5)', () => {
     const { openMenu, byTestId } = setup({ permissions: ['org:manage'], superuser: true });
     openMenu();
     expect(byTestId('account-menu-settings')?.getAttribute('href')).toBe('/settings');
-    expect(byTestId('account-menu-modules')?.getAttribute('href')).toBe('/settings/modules');
+    expect(byTestId('account-menu-modules')?.getAttribute('href')).toBe('/settings/standards');
     expect(byTestId('account-menu-setup')?.getAttribute('href')).toBe('/setup');
     expect(byTestId('account-menu-organizations')?.getAttribute('href')).toBe(
       '/admin/organizations',

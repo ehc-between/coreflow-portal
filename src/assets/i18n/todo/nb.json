@@ -1,0 +1,146 @@
+{
+  "title": "Å gjøre",
+  "intro": "Alt som venter på deg, samlet i én liste. Det som haster står øverst.",
+  "filters": {
+    "label": "Vis",
+    "all": "Alle",
+    "mine": "Mine",
+    "waiting": "Venter på meg",
+    "overdue": "Forfalt",
+    "week": "Denne uken",
+    "messages": "Meldinger"
+  },
+  "types": {
+    "oppgave": "Oppgave",
+    "godkjenning": "Godkjenning",
+    "lesebekreftelse": "Lesebekreftelse",
+    "oppfolging": "Oppfølging",
+    "frist": "Frist",
+    "arshjul": "Årshjul",
+    "melding": "Melding"
+  },
+  "actions": {
+    "complete": "Fullfør",
+    "acknowledge": "Les og bekreft",
+    "approve": "Godkjenn",
+    "review": "Gå gjennom",
+    "follow_up": "Følg opp",
+    "open": "Åpne",
+    "triage": "Vurder",
+    "prepare": "Forbered",
+    "plan": "Planlegg",
+    "mark_read": "Merk som lest",
+    "reopen": "Gjenåpne",
+    "undo": "Angre",
+    "remind": "Send påminnelse"
+  },
+  "why": {
+    "workflow_approval": "Venter på at du godkjenner: {{ transition }}",
+    "workflow_approvalPlain": "Venter på at du godkjenner",
+    "intake_new": "Ny melding som må vurderes",
+    "intake_feedback": "Den som meldte fra venter på svar",
+    "deadline": "Frist for {{ entity }} du har ansvar for",
+    "deadlinePlain": "Frist du har ansvar for",
+    "annual_recurrence": "Neste gang i en fast oppgave i årshjulet",
+    "annual_gap": "Ingenting er planlagt de neste 12 månedene",
+    "mentioned": "Du ble nevnt",
+    "notification": "Nytt varsel",
+    "workflow_approved": "Godkjent",
+    "workflow_rejected": "Avvist",
+    "nis2_escalated": "Fristen for å melde til myndigheten er ute, og ansvarlig har ikke registrert meldingen",
+    "nis2_unowned": "Hendelsen har ingen ansvarlig, og fristen for å melde nærmer seg"
+  },
+  "titles": {
+    "intake": {
+      "anonymous": "Ny anonym melding",
+      "whistleblowing": "Ny varsling"
+    },
+    "nis2": {
+      "nis2_early_warning": "Tidlig varsel etter NIS2 for {{ code }} (24 timer)",
+      "nis2_notification": "Hendelsesvarsel etter NIS2 for {{ code }} (72 timer)",
+      "nis2_final_report": "Sluttrapport etter NIS2 for {{ code }} (én måned)"
+    }
+  },
+  "due": {
+    "overdue": "Forfalt {{ days }} dager siden",
+    "overdueOne": "Forfalt i går",
+    "today": "Frist i dag",
+    "tomorrow": "Frist i morgen",
+    "weekday": "Frist {{ day }}",
+    "date": "Frist {{ date }}"
+  },
+  "who": {
+    "from": "Fra {{ name }}",
+    "via": "Via {{ name }}"
+  },
+  "list": {
+    "label": "Det som venter på deg",
+    "open": "Åpne {{ title }}",
+    "more": "Vis flere",
+    "loadingFirst": "Samler alt som venter på deg …"
+  },
+  "suggestions": {
+    "title": "Forslag ({{ count }})",
+    "hint": "Ting CoreFlow foreslår at dere gjør. Ingenting av dette har frist."
+  },
+  "done": {
+    "title": "Ferdig i dag ✓ ({{ count }})",
+    "empty": "Ingenting er ferdig i dag ennå.",
+    "at": "Ferdig {{ time }}"
+  },
+  "messages": {
+    "title": "Meldinger",
+    "seeAll": "Se alle {{ count }} meldinger",
+    "markAllRead": "Merk alle som lest",
+    "settings": "Varselinnstillinger"
+  },
+  "menu": {
+    "label": "Flere valg for dette forslaget",
+    "snooze": "Skjul i {{ days }} dager",
+    "hide": "Ikke vis igjen"
+  },
+  "empty": {
+    "all": {
+      "title": "Ingenting venter på deg",
+      "body": "Når noe trenger deg, havner det her."
+    },
+    "mine": {
+      "title": "Du har ingen egne oppgaver nå",
+      "body": "Oppgaver som er tildelt deg, havner her."
+    },
+    "waiting": {
+      "title": "Ingen venter på deg",
+      "body": "Godkjenninger og lesebekreftelser havner her."
+    },
+    "overdue": {
+      "title": "Ingenting har forfalt",
+      "body": "Godt jobbet. Alt er innenfor fristen."
+    },
+    "week": {
+      "title": "Ingen frister denne uken",
+      "body": "Det som har frist de neste sju dagene, havner her."
+    },
+    "messages": {
+      "title": "Ingen nye meldinger",
+      "body": "Når noen nevner deg eller du får et varsel, havner det her."
+    }
+  },
+  "error": "Kunne ikke hente Å gjøre. Prøv igjen om litt.",
+  "toasts": {
+    "complete": "Oppgaven er fullført.",
+    "approve": "Godkjent.",
+    "mark_read": "Merket som lest.",
+    "reopen": "Oppgaven er åpnet igjen.",
+    "failed": "Kunne ikke gjøre dette. Prøv igjen, eller åpne saken.",
+    "allRead": "Alle meldinger er merket som lest.",
+    "hidden": "Forslaget vises ikke igjen.",
+    "snoozed": "Forslaget er skjult i {{ days }} dager.",
+    "dismissFailed": "Kunne ikke skjule forslaget. Prøv igjen."
+  },
+  "badge": {
+    "label": "Å gjøre",
+    "labelCount": "Å gjøre, {{ count }} åpne",
+    "chat": "Chat",
+    "chatCount": "Chat, {{ count }} uleste"
+  }
+}

@@ -33,28 +33,24 @@ const ALL_ON: AreaContext = {
     ...NAV_ITEMS.flatMap((i) => (typeof i.permission === 'string' ? [i.permission] : [])),
     'tasks:read',
     'deviations:intake',
+    'documents:approve',
+    'privacy:requests',
   ],
   superuser: false,
+  // Packages unavailable: only the module and permission gates apply.
+  packages: null,
 };
 
-describe('IA v2 areas (docs/ia-v2.md §2)', () => {
-  it('has the nine areas of the prototype, in order', () => {
-    expect(AREAS.map((a) => a.key)).toEqual([
-      'home',
-      'speakUp',
-      'annual',
-      'company',
-      'people',
-      'contacts',
-      'handbook',
-      'documents',
-      'reports',
-    ]);
+describe('Menu areas (layout/areas.ts)', () => {
+  it('labels the areas like the spec, in order', () => {
     expect(AREAS.map((a) => lookup(nb, a.labelKey))).toEqual([
       'Oversikt',
       'Avvik',
       'Årshjul',
       'Bedriften',
+      'Miljø',
+      'Sikkerhet',
+      'Personvern',
       'Folk',
       'Kontakter',
       'Håndbok',
@@ -77,6 +73,8 @@ describe('IA v2 areas (docs/ia-v2.md §2)', () => {
       expect(typeof lookup(nb, `nav.areas.handbook.kinds.${kind}`)).toBe('string');
     }
     expect(lookup(nb, 'nav.areas.seeAll')).toBe('Se hele oversikten →');
+    expect(lookup(nb, 'nav.areas.kept')).toBe('Beholdt');
+    expect(lookup(nb, 'nav.areas.addMore')).toBe('Legg til mer →');
   });
 
   it('keeps the global nav.areas and the shell scope at key parity', () => {
@@ -86,16 +84,14 @@ describe('IA v2 areas (docs/ia-v2.md §2)', () => {
     expect(lookup(shellNb, 'ask.label')).toBe('Spør CoreFlow');
   });
 
-  it('uses the prototype wording in the dropdowns', () => {
-    const label = (area: string, item: string) => lookup(nb, `nav.areas.${area}.items.${item}`);
-    expect(label('speakUp', 'cases')).toEqual({
-      label: 'Alle saker',
-      hint: 'Avvik, hendelser, brudd og klager',
-    });
-    expect(label('reports', 'standards')).toEqual({
-      label: 'Standarder (ekspertvisning)',
-      hint: 'Krav for krav, for revisorer og konsulenter',
-    });
+  it('uses the spec wording in the dropdowns', () => {
+    const label = (area: string, item: string) =>
+      lookup(nb, `nav.areas.${area}.items.${item}.label`);
+    expect(label('speakUp', 'cases')).toBe('Alle avvik');
+    expect(label('speakUp', 'breaches')).toBe('Bruddvarsel 72 t');
+    expect(label('people', 'consultations')).toBe('Verneombud og AMU');
+    expect(label('security', 'incidentReporting')).toBe('Hendelsesrapportering 24 t');
+    expect(label('reports', 'internalControl')).toBe('Internkontroll på ett ark');
   });
 
   it('hides items whose module is off or permission missing, never an open overview', () => {
@@ -103,39 +99,44 @@ describe('IA v2 areas (docs/ia-v2.md §2)', () => {
       isEnabled: (m) => m !== 'audits' && m !== 'processes',
       permissions: ['inspections:read'],
       superuser: false,
+      packages: null,
     });
     const annual = areas.find((a) => a.key === 'annual')!;
     expect(annual.items.map((i) => i.key)).toEqual(['cycle', 'inspections']);
-    // Every overview except Håndbok is open to all; Håndbok needs the processes module.
-    expect(areas.map((a) => a.key)).not.toContain('handbook');
-    expect(areas).toHaveLength(8);
-    // Reports: the four recipients are for everyone, the expert view needs standards:read.
+    // Håndbok, Miljø and Personvern sit on module roots and need their read permission.
+    const keys = areas.map((a) => a.key);
+    expect(keys).not.toContain('handbook');
+    expect(keys).not.toContain('environment');
+    expect(keys).not.toContain('privacy');
+    // NIS2-rapportering opens the NIS2 deviations: it needs deviations:read.
     expect(areas.find((a) => a.key === 'reports')!.items.map((i) => i.key)).toEqual([
+      'board',
       'auditor',
       'authority',
-      'board',
-      'people',
+      'aiAct',
     ]);
   });
 
-  it('shows everything to a user with every module and permission', () => {
+  it('shows everything to a user with every module and permission (no package data)', () => {
     const areas = visibleAreas(AREAS, ALL_ON);
-    expect(areas).toHaveLength(9);
+    expect(areas).toHaveLength(AREAS.length);
     for (const area of areas) {
-      expect(area.items.length).toBe(AREAS.find((a) => a.key === area.key)!.items.length);
+      const all = AREAS.find((a) => a.key === area.key)!.items;
+      // The plan documents stand in for the continuity plans only when continuity is off.
+      expect(area.items.length).toBe(all.filter((i) => !i.unlessModule).length);
     }
   });
 
-  it('shows Fagområder while any topic module is on and readable', () => {
-    const topics = AREAS.find((a) => a.key === 'company')!.items.find((i) => i.key === 'topics')!;
-    const ctx = (mods: string[], perms: string[]): AreaContext => ({
-      isEnabled: (m) => mods.includes(m),
+  it('checks one item with its module and permission', () => {
+    const intake = AREAS.find((a) => a.key === 'speakUp')!.items.find((i) => i.key === 'intake')!;
+    const ctx = (perms: string[]): AreaContext => ({
+      isEnabled: () => true,
       permissions: perms,
       superuser: false,
+      packages: null,
     });
-    expect(itemVisible(topics, ctx(['environment'], ['environment:read']))).toBe(true);
-    expect(itemVisible(topics, ctx([], ['environment:read']))).toBe(false);
-    expect(itemVisible(topics, ctx(['privacy'], []))).toBe(false);
+    expect(itemVisible(intake, ctx(['deviations:intake']))).toBe(true);
+    expect(itemVisible(intake, ctx(['deviations:read']))).toBe(false);
   });
 
   it('highlights the area of a URL by its longest prefix (§2.1)', () => {
@@ -151,21 +152,23 @@ describe('IA v2 areas (docs/ia-v2.md §2)', () => {
       ['/deviations/123', 'speakUp'],
       ['/privacy/breaches/1', 'speakUp'],
       ['/privacy/processors/1', 'contacts'],
-      ['/privacy/ropa', 'company'],
-      ['/privacy', 'company'],
+      ['/privacy/ropa', 'privacy'],
       ['/feedback/items/1', 'speakUp'],
-      ['/feedback', 'contacts'],
-      ['/feedback/surveys/1', 'contacts'],
+      ['/feedback', 'speakUp'],
       ['/annual-cycle', 'annual'],
       ['/audits/plans/1', 'annual'],
+      ['/hse/safety-rounds', 'annual'],
       ['/management-review/reviews', 'annual'],
       ['/context/policies', 'company'],
       ['/company/topics', 'company'],
-      ['/assets/123', 'company'],
-      ['/assets/access-reviews/1', 'people'],
+      ['/hse/sja/1', 'company'],
+      ['/assets/123', 'security'],
+      ['/assets/calibration', 'annual'],
+      ['/environment/aspects', 'environment'],
       ['/people', 'people'],
       ['/training/courses/1', 'people'],
-      ['/hse/sja', 'people'],
+      ['/hse/consultations', 'people'],
+      ['/hse', 'handbook'],
       ['/contacts/acme', 'contacts'],
       ['/suppliers/1', 'contacts'],
       ['/contracts', 'contacts'],

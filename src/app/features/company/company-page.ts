@@ -22,7 +22,9 @@ import { AuditsApi } from '../audits/data/audits-api';
 import { frameworkShortKey } from '../dashboard/data/home-format';
 import { DocumentControlApi } from '../documents/data/document-control-api';
 import { PeopleApi } from '../people/data/people-api';
-import { CONTEXT_STARTER, companyTiles, topicTiles } from './company-tiles';
+import { AREAS } from '../../layout/areas';
+import { MenuAreas } from '../../layout/menu-areas';
+import { CONTEXT_STARTER, companyTiles, withMenuRules } from './company-tiles';
 import {
   COMPANY_MODULES,
   actionsFor,
@@ -38,11 +40,15 @@ import { provideHubsScope } from './hub-kit/hub-scope';
 import { BTN_PRIMARY, BTN_SECONDARY, EYEBROW, LINK, PAGE } from './hub-kit/hub-styles';
 import { HubTiles } from './hub-kit/hub-tiles';
 
+/** Bedriften's dropdown items (unfiltered): the keys the package rules apply to. */
+const COMPANY_MENU_ITEMS = AREAS.find((a) => a.key === 'company')?.items ?? [];
+
 /**
  * Bedriften (`/company`, docs/ia-v2.md §5.4, prototype `bedriften`): the company on
  * one page. A header card with the profile facts and four key facts, the "Alt om
- * bedriften" cards (one door per register, with counts), and the Fagområder
- * (privacy, IT, AI, environment, continuity). Every card hides when its module is off.
+ * bedriften" cards (one door per register, with counts). Every card hides when its module
+ * is off, and follows the menu's package rules. The old Fagområder (privacy, IT, AI,
+ * environment, continuity) are menu areas now.
  */
 @Component({
   selector: 'app-company-page',
@@ -192,22 +198,6 @@ import { HubTiles } from './hub-kit/hub-tiles';
               </p>
             </section>
           }
-
-          @if (topics().length) {
-            <section data-testid="company-topics">
-              <div class="mb-4">
-                <h2 class="font-display text-section font-semibold text-fg">
-                  <a routerLink="/company/topics" class="text-fg no-underline hover:underline">{{
-                    'hubs.topics.title' | transloco
-                  }}</a>
-                </h2>
-                <p class="mt-1.5 max-w-[62ch] text-body text-fg-muted">
-                  {{ 'hubs.topics.intro' | transloco }}
-                </p>
-              </div>
-              <app-hub-tiles [tiles]="topics()" />
-            </section>
-          }
         }
       }
     </div>
@@ -220,6 +210,7 @@ export class CompanyPage {
   private readonly people = inject(PeopleApi);
   private readonly documents = inject(DocumentControlApi);
   private readonly language = inject(LanguageService);
+  private readonly menu = inject(MenuAreas);
 
   protected readonly page = PAGE;
   protected readonly eyebrow = EYEBROW;
@@ -269,8 +260,15 @@ export class CompanyPage {
     () => actionsFor(this.hub.actions(), COMPANY_MODULES).length,
   );
 
-  protected readonly tiles = computed(() => companyTiles(this.hub.counts(), this.policyCount()));
-  protected readonly topics = computed(() => topicTiles(this.hub.counts(), this.hub.actions()));
+  /** The cards, by the menu's package rules (Bedriften's dropdown; kept ones say "Beholdt"). */
+  protected readonly tiles = computed(() => {
+    const known = this.menu.context().packages !== undefined;
+    return withMenuRules(
+      companyTiles(this.hub.counts(), this.policyCount()),
+      known ? this.menu.area('company') : null,
+      COMPANY_MENU_ITEMS,
+    );
+  });
 
   /** An org with no context yet: offer the four-question interview up front. */
   protected readonly showStarter = computed(
