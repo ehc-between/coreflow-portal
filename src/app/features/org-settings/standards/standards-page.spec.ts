@@ -180,7 +180,9 @@ describe('StandardsPage', () => {
     expect(q(root, 'standards-status-iso14001')?.textContent).toContain(
       'standardsSettings.status.inactive',
     );
-    expect(q(root, 'standards-menu-iso14001')?.textContent).toContain('standardsSettings.inMenu');
+    // Details are on demand.
+    expect(q(root, 'standards-details-iso14001')).toBeNull();
+    expect(q(root, 'standards-base')?.textContent).toContain('standardsSettings.base.summary');
     expect(q(root, 'standards-price-total')?.textContent).toContain(
       'standardsSettings.price.total',
     );
@@ -191,6 +193,38 @@ describe('StandardsPage', () => {
     expect(q(root, 'standards-remove-iso45001')).not.toBeNull();
     expect(q(root, 'standards-add-iso14001')).not.toBeNull();
     expect(q(root, 'standards-read-only')).toBeNull();
+  });
+
+  it('lists the menu items every standard adds once and shows only own items on demand', async () => {
+    const shared = ['Revisjoner', 'Policyer'];
+    const base = state(['iso45001']);
+    const catalogue = base.catalogue.map((e) =>
+      e.kind === 'standard' ? { ...e, menu: [...shared, ...e.menu] } : e,
+    );
+    const root = await setup(['org:manage'], { ...base, catalogue });
+
+    expect(q(root, 'standards-shared-menu')?.textContent).toContain('standardsSettings.sharedMenu');
+
+    const toggle = q(root, 'standards-details-toggle-iso14001')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await fixture.whenStable();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const details = q(root, 'standards-details-iso14001')!;
+    expect(details.textContent).toContain('Includes iso14001');
+    expect(q(root, 'standards-menu-iso14001')?.textContent).toContain('standardsSettings.inMenu');
+    const iso14001 = catalogue.find((e) => e.key === 'iso14001')!;
+    expect(fixture.componentInstance['ownMenuOf'](iso14001)).toEqual([
+      'Miljøaspekter',
+      'Utslipp og avfall',
+    ]);
+    expect(fixture.componentInstance['sharedMenu']()).toEqual(shared);
+    expect(q(root, 'standards-details-iso45001')).toBeNull();
+
+    toggle.click();
+    await fixture.whenStable();
+    expect(q(root, 'standards-details-iso14001')).toBeNull();
   });
 
   it('says more standards cost nothing extra from two standards on', async () => {

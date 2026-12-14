@@ -13,6 +13,8 @@ import {
   PackagesStore,
   isAddonKey,
   isStandardKey,
+  ownMenu,
+  sharedStandardMenu,
 } from '../../../core/packages';
 import { LocalNumberPipe } from '../../../shared/locale/locale-pipes';
 import {
@@ -37,9 +39,10 @@ interface RemovalNotice {
 
 /**
  * Innstillinger › Standarder og tillegg (WP-P4, docs/prototype/simple-start-spec.md):
- * the always-on Grunnpakke, the seven standards by group and the add-ons, each with what it
- * puts in the menu, its status and "Legg til" / "Fjern", plus the example price and what the
- * next standard costs. Reads and writes through the shared {@link PackagesStore}, so the menu
+ * the always-on Grunnpakke, the seven standards by group and the add-ons as a compact grid of
+ * cards (name, area, status, "Typisk for", "Legg til" / "Fjern"); "Hva følger med?" opens what a
+ * package includes and its own menu items. The items every standard adds are listed once above
+ * the standards. Plus the example price and what the next standard costs. Reads and writes through the shared {@link PackagesStore}, so the menu
  * follows a change at once. Any member may look; only `org:manage` sees the buttons.
  * Removing asks in-page first (nothing is deleted; areas with data stay as "Beholdt").
  */
@@ -177,37 +180,28 @@ interface RemovalNotice {
           @if (base(); as b) {
             <app-card [padded]="false">
               <section
-                class="p-5"
+                class="flex flex-col gap-2 p-4"
                 aria-labelledby="standards-base-heading"
                 data-testid="standards-base"
               >
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2
-                    id="standards-base-heading"
-                    class="font-display text-section font-bold text-fg"
-                  >
+                  <h2 id="standards-base-heading" class="font-display text-card font-bold text-fg">
                     {{ 'standardsSettings.base.title' | transloco }}
                   </h2>
-                  <app-badge tone="pass">{{
+                  <app-badge tone="pass" size="sm">{{
                     'standardsSettings.base.always' | transloco
                   }}</app-badge>
                 </div>
-                <p class="mt-1 text-body text-fg-muted">
-                  {{ 'standardsSettings.base.lead' | transloco }}
+                <p class="text-ui text-fg-muted">
+                  {{ 'standardsSettings.base.summary' | transloco }}
                 </p>
-                @if (b.includes.length > 0) {
-                  <p class="mt-3 text-ui text-fg">
-                    <span class="font-semibold"
-                      >{{ 'standardsSettings.base.includes' | transloco }}:</span
-                    >
-                    {{ b.includes.join(' · ') }}
-                  </p>
-                }
-                @if (b.menu.length > 0) {
-                  <p class="mt-1 text-ui text-fg-muted">
-                    {{ 'standardsSettings.inMenu' | transloco: { items: b.menu.join(', ') } }}
-                  </p>
-                }
+                <ng-container
+                  [ngTemplateOutlet]="details"
+                  [ngTemplateOutletContext]="{
+                    $implicit: b,
+                    name: ('standardsSettings.base.title' | transloco),
+                  }"
+                />
               </section>
             </app-card>
           }
@@ -221,12 +215,19 @@ interface RemovalNotice {
               <p class="mt-1 text-body text-fg-muted">
                 {{ 'standardsSettings.standards.lead' | transloco }}
               </p>
+              @if (sharedMenu().length > 0) {
+                <p class="mt-1 text-meta text-fg-subtle" data-testid="standards-shared-menu">
+                  {{
+                    'standardsSettings.sharedMenu' | transloco: { items: sharedMenu().join(', ') }
+                  }}
+                </p>
+              }
             </div>
             @for (group of groups(); track group.key) {
               <h3 class="mt-2 text-meta font-semibold tracking-wide text-fg-muted uppercase">
                 {{ 'standardsSettings.groups.' + group.key | transloco }}
               </h3>
-              <ul class="flex flex-col gap-3">
+              <ul class="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @for (entry of group.entries; track entry.key) {
                   <li>
                     <ng-container
@@ -253,7 +254,7 @@ interface RemovalNotice {
                   {{ 'standardsSettings.addons.lead' | transloco }}
                 </p>
               </div>
-              <ul class="flex flex-col gap-3">
+              <ul class="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @for (entry of addons(); track entry.key) {
                   <li>
                     <ng-container
@@ -300,55 +301,52 @@ interface RemovalNotice {
     <ng-template #row let-entry>
       @let on = entry.selected;
       <app-card [padded]="false">
-        <div
-          class="flex flex-wrap items-start gap-x-4 gap-y-3 p-5"
-          [attr.data-testid]="'standards-row-' + entry.key"
-        >
-          <div class="min-w-0 flex-1 basis-[min(100%,360px)]">
-            <div class="flex flex-wrap items-center gap-2">
-              <h4 class="font-display text-card font-bold text-fg">{{ entry.name }}</h4>
-              <app-badge
-                [tone]="on ? 'pass' : 'neutral'"
-                size="sm"
-                [attr.data-testid]="'standards-status-' + entry.key"
-              >
-                @if (on) {
-                  <app-icon name="check" [size]="12" />
-                }
-                {{
-                  (on ? 'standardsSettings.status.active' : 'standardsSettings.status.inactive')
-                    | transloco
-                }}
-              </app-badge>
-              @if (entry.price) {
-                <span class="text-meta text-fg-subtle">{{
-                  'standardsSettings.addons.price'
-                    | transloco: { amount: entry.price | localNumber }
-                }}</span>
-              }
+        <div class="flex flex-col gap-2 p-4" [attr.data-testid]="'standards-row-' + entry.key">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h4 class="font-display text-card font-bold text-fg">
+                {{ 'standardsSettings.packages.' + entry.key + '.name' | transloco }}
+              </h4>
+              <p class="text-meta text-fg-muted">
+                {{ 'standardsSettings.packages.' + entry.key + '.area' | transloco }}
+              </p>
             </div>
-            @if (entry.includes.length > 0) {
-              <p class="mt-2 text-ui text-fg">{{ entry.includes.join(' · ') }}</p>
-            }
-            @if (entry.menu.length > 0) {
-              <p
-                class="mt-1 text-ui text-fg-muted"
-                [attr.data-testid]="'standards-menu-' + entry.key"
-              >
-                {{ 'standardsSettings.inMenu' | transloco: { items: entry.menu.join(', ') } }}
-              </p>
-            }
-            @if (entry.typical_for) {
-              <p class="mt-1 text-meta text-fg-subtle">
-                {{ 'standardsSettings.typicalFor' | transloco: { text: entry.typical_for } }}
-              </p>
-            }
+            <app-badge
+              class="shrink-0"
+              [tone]="on ? 'pass' : 'neutral'"
+              size="sm"
+              [attr.data-testid]="'standards-status-' + entry.key"
+            >
+              @if (on) {
+                <app-icon name="check" [size]="12" />
+              }
+              {{
+                (on ? 'standardsSettings.status.active' : 'standardsSettings.status.inactive')
+                  | transloco
+              }}
+            </app-badge>
           </div>
-          @if (canManage()) {
-            <div class="shrink-0">
+          @if (entry.typical_for) {
+            <p class="truncate text-meta text-fg-subtle" [title]="entry.typical_for">
+              {{ 'standardsSettings.typicalFor' | transloco: { text: entry.typical_for } }}
+            </p>
+          } @else if (entry.price) {
+            <p class="text-meta text-fg-subtle">
+              {{
+                'standardsSettings.addons.price' | transloco: { amount: entry.price | localNumber }
+              }}
+            </p>
+          }
+          <div class="mt-1 flex flex-wrap items-center justify-between gap-2">
+            <ng-container
+              [ngTemplateOutlet]="detailsToggle"
+              [ngTemplateOutletContext]="{ $implicit: entry, name: entry.name }"
+            />
+            @if (canManage()) {
               @if (on) {
                 <app-button
                   variant="secondary"
+                  size="sm"
                   [disabled]="busy() !== null"
                   [loading]="busy() === entry.key"
                   [attr.aria-label]="
@@ -361,6 +359,7 @@ interface RemovalNotice {
                 </app-button>
               } @else {
                 <app-button
+                  size="sm"
                   [disabled]="busy() !== null"
                   [loading]="busy() === entry.key"
                   [attr.aria-label]="
@@ -373,10 +372,83 @@ interface RemovalNotice {
                   {{ 'standardsSettings.actions.add' | transloco }}
                 </app-button>
               }
-            </div>
-          }
+            }
+          </div>
+          <ng-container
+            [ngTemplateOutlet]="detailsBody"
+            [ngTemplateOutletContext]="{ $implicit: entry }"
+          />
         </div>
       </app-card>
+    </ng-template>
+
+    <!-- Base card: toggle + body together. -->
+    <ng-template #details let-entry let-name="name">
+      <div>
+        <ng-container
+          [ngTemplateOutlet]="detailsToggle"
+          [ngTemplateOutletContext]="{ $implicit: entry, name: name }"
+        />
+      </div>
+      <ng-container
+        [ngTemplateOutlet]="detailsBody"
+        [ngTemplateOutletContext]="{ $implicit: entry }"
+      />
+    </ng-template>
+
+    <!-- "Hva følger med?" -->
+    <ng-template #detailsToggle let-entry let-name="name">
+      @let open = isOpen(entry.key);
+      <button
+        type="button"
+        class="-ml-1 inline-flex items-center gap-1 rounded-tile px-1 py-0.5 text-ui font-medium text-accent hover:underline focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+        [attr.aria-expanded]="open"
+        [attr.aria-controls]="'standards-details-' + entry.key"
+        [attr.aria-label]="'standardsSettings.details.showNamed' | transloco: { name }"
+        [attr.data-testid]="'standards-details-toggle-' + entry.key"
+        (click)="toggle(entry.key)"
+      >
+        {{
+          (open ? 'standardsSettings.details.hide' : 'standardsSettings.details.show') | transloco
+        }}
+        <app-icon
+          name="chevron"
+          [size]="14"
+          class="transition-transform"
+          [class.rotate-180]="open"
+        />
+      </button>
+    </ng-template>
+
+    <ng-template #detailsBody let-entry>
+      @if (isOpen(entry.key)) {
+        @let own = ownMenuOf(entry);
+        <div
+          [id]="'standards-details-' + entry.key"
+          class="flex flex-col gap-2 border-t border-border pt-3"
+          [attr.data-testid]="'standards-details-' + entry.key"
+        >
+          @if (entry.includes.length > 0) {
+            <div>
+              <p class="text-meta font-semibold text-fg-muted">
+                {{ 'standardsSettings.base.includes' | transloco }}
+              </p>
+              <ul class="mt-0.5 flex flex-col gap-0.5">
+                @for (item of entry.includes; track item) {
+                  <li class="flex gap-1.5 text-ui text-fg">
+                    <span class="text-accent" aria-hidden="true">•</span>{{ item }}
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+          @if (own.length > 0) {
+            <p class="text-meta text-fg-muted" [attr.data-testid]="'standards-menu-' + entry.key">
+              {{ 'standardsSettings.inMenu' | transloco: { items: own.join(', ') } }}
+            </p>
+          }
+        </div>
+      }
     </ng-template>
 
     @let pending = pendingRemove();
@@ -426,6 +498,29 @@ export class StandardsPage {
   protected readonly addons = computed(() =>
     this.store.catalogue().filter((e) => isAddonKey(e.key)),
   );
+  /** Menu items every standard adds: shown once above the standards, not on each card. */
+  protected readonly sharedMenu = computed(() => sharedStandardMenu(this.store.catalogue()));
+  /** Cards whose "Hva følger med?" is open. */
+  private readonly expanded = signal<ReadonlySet<string>>(new Set());
+
+  protected isOpen(key: string): boolean {
+    return this.expanded().has(key);
+  }
+
+  protected toggle(key: string): void {
+    this.expanded.update((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(key)) {
+        next.add(key);
+      }
+      return next;
+    });
+  }
+
+  /** The package's own menu items (the base keeps its full list). */
+  protected ownMenuOf(entry: PackageCatalogueEntry): string[] {
+    return entry.kind === 'base' ? [...entry.menu] : ownMenu(entry, this.sharedMenu());
+  }
 
   protected readonly levelKey = computed(() => {
     const tier = this.state()?.price.tier ?? 0;

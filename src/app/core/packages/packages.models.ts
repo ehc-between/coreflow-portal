@@ -239,3 +239,18 @@ export function bandFor(employees: number | null | undefined): PriceBand {
   }
   return employees <= 50 ? '11-50' : '51+';
 }
+
+/** Menu items every standard adds (Revisjoner, Ledelsens gjennomgang, ...): shown once. */
+export function sharedStandardMenu(catalogue: readonly PackageCatalogueEntry[]): string[] {
+  const standards = catalogue.filter((c) => c.kind === 'standard');
+  if (standards.length < 2) {
+    return [];
+  }
+  const [first, ...rest] = standards;
+  return first.menu.filter((item) => rest.every((s) => s.menu.includes(item)));
+}
+
+/** A standard's own menu items (without the ones every standard adds). */
+export function ownMenu(entry: PackageCatalogueEntry, shared: readonly string[]): string[] {
+  return entry.menu.filter((item) => !shared.includes(item));
+}

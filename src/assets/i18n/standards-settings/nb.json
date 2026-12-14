@@ -30,7 +30,8 @@
     "title": "Grunnpakke",
     "always": "Alltid med",
     "lead": "Det loven krever av alle med ansatte.",
-    "includes": "Inneholder"
+    "includes": "Inneholder",
+    "summary": "HMS og internkontroll, varsling, personvern, stoffkartotek, verneombud og årlig gjennomgang"
   },
   "standards": {
     "title": "Standarder",
@@ -74,5 +75,49 @@
     "load": "Kunne ikke hente standardene og tilleggene.",
     "save": "Endringen ble ikke lagret. Prøv igjen.",
     "forbidden": "Du har ikke tilgang til å endre standarder og tillegg."
+  },
+  "sharedMenu": "Alle standarder gir også: {{ items }}",
+  "details": {
+    "show": "Hva følger med?",
+    "hide": "Skjul",
+    "showNamed": "Hva følger med {{ name }}?"
+  },
+  "packages": {
+    "iso45001": {
+      "name": "ISO 45001",
+      "area": "Arbeidsmiljø"
+    },
+    "iso9001": {
+      "name": "ISO 9001",
+      "area": "Kvalitet"
+    },
+    "iso14001": {
+      "name": "ISO 14001 + Miljøfyrtårn",
+      "area": "Miljø"
+    },
+    "iso27001": {
+      "name": "ISO 27001",
+      "area": "Informasjonssikkerhet"
+    },
+    "nis2": {
+      "name": "NIS2",
+      "area": "Digitalsikkerhetsloven"
+    },
+    "gdpr": {
+      "name": "GDPR utvidet",
+      "area": "Personvern"
+    },
+    "ai": {
+      "name": "ISO 42001 + EU AI Act",
+      "area": "KI-styring"
+    },
+    "rekruttering": {
+      "name": "Rekruttering",
+      "area": "Stillinger og kandidater"
+    },
+    "kontrakter": {
+      "name": "Kontrakter og frister",
+      "area": "Avtaleregister"
+    }
   }
 }

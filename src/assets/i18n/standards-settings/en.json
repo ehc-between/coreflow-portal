@@ -30,7 +30,8 @@
     "title": "Basic package",
     "always": "Always included",
     "lead": "What the law requires of everyone with employees.",
-    "includes": "Includes"
+    "includes": "Includes",
+    "summary": "Health and safety and internal control, whistleblowing, privacy, chemical register, safety representative and annual review"
   },
   "standards": {
     "title": "Standards",
@@ -74,5 +75,49 @@
     "load": "Could not load the standards and add-ons.",
     "save": "The change was not saved. Try again.",
     "forbidden": "You do not have access to change standards and add-ons."
+  },
+  "sharedMenu": "Every standard also gives you: {{ items }}",
+  "details": {
+    "show": "What's included?",
+    "hide": "Hide",
+    "showNamed": "What's included in {{ name }}?"
+  },
+  "packages": {
+    "iso45001": {
+      "name": "ISO 45001",
+      "area": "Working environment"
+    },
+    "iso9001": {
+      "name": "ISO 9001",
+      "area": "Quality"
+    },
+    "iso14001": {
+      "name": "ISO 14001 + Eco-Lighthouse",
+      "area": "Environment"
+    },
+    "iso27001": {
+      "name": "ISO 27001",
+      "area": "Information security"
+    },
+    "nis2": {
+      "name": "NIS2",
+      "area": "Digital Security Act"
+    },
+    "gdpr": {
+      "name": "Extended GDPR",
+      "area": "Privacy"
+    },
+    "ai": {
+      "name": "ISO 42001 + EU AI Act",
+      "area": "AI governance"
+    },
+    "rekruttering": {
+      "name": "Recruitment",
+      "area": "Positions and candidates"
+    },
+    "kontrakter": {
+      "name": "Contracts and deadlines",
+      "area": "Contract register"
+    }
   }
 }
