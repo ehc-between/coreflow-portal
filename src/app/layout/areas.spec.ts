@@ -1,5 +1,12 @@
 import type { PackageFeature, PackageFlags } from '../core/packages/packages.models';
-import { AREAS, AreaContext, MenuPackages, activeAreaKey, visibleAreas } from './areas';
+import {
+  AREAS,
+  AreaContext,
+  MenuPackages,
+  activeAreaKey,
+  dropdownItems,
+  visibleAreas,
+} from './areas';
 
 /**
  * The menu follows the chosen standards (docs/prototype/simple-start-spec.md "Menu"):
@@ -163,9 +170,9 @@ describe('Menu by package (simple-start spec)', () => {
     expect(menu(org([]))).toEqual({
       home: [],
       speakUp: ['report', 'cases', 'actions', 'intake'],
-      annual: ['cycle', 'safetyRounds', 'fireDrills', 'inspections', 'recurring'],
-      company: ['responsibilities', 'obligations', 'risk', 'sja', 'chemicals', 'privacy'],
-      people: ['employees', 'training', 'competences', 'ppe', 'consultations'],
+      annual: ['cycle', 'safetyRounds', 'inspections', 'recurring'],
+      company: ['risk', 'responsibilities', 'obligations', 'sja', 'chemicals', 'privacy'],
+      people: ['employees', 'training', 'consultations', 'ppe', 'competences'],
       contacts: ['customers', 'suppliers'],
       handbook: ['hseHandbook', 'procedures', 'emergencyPlanDocs'],
       documents: ['all', 'templates', 'readConfirm'],
@@ -193,27 +200,24 @@ describe('Menu by package (simple-start spec)', () => {
   it('adds Sikkerhet and the security items for ISO 27001 + NIS2 (IT-konsulent)', () => {
     expect(menu(org(['iso27001', 'nis2']))).toEqual({
       home: [],
-      speakUp: ['report', 'cases', 'actions', 'intake', 'securityIncidents'],
+      speakUp: ['report', 'cases', 'actions', 'intake'],
       annual: [
         'cycle',
         'safetyRounds',
-        'fireDrills',
         'inspections',
         'audits',
         'managementReview',
-        'accessReviews',
         'exercises',
         'recurring',
       ],
       company: [
+        'risk',
         'responsibilities',
         'obligations',
-        'risk',
         'sja',
         'chemicals',
-        'privacy',
-        'opportunities',
         'objectives',
+        'privacy',
         'policies',
         'scope',
         'projects',
@@ -225,19 +229,18 @@ describe('Menu by package (simple-start spec)', () => {
         'continuity',
         'changes',
         'soa',
-        'incidentReporting',
         'selfAssessment',
       ],
-      people: ['employees', 'training', 'competences', 'ppe', 'consultations', 'securityTraining'],
+      people: ['employees', 'training', 'consultations', 'ppe', 'competences'],
       contacts: ['customers', 'suppliers'],
       handbook: ['hseHandbook', 'procedures', 'emergencyPlan'],
       documents: ['all', 'templates', 'readConfirm', 'control'],
-      reports: ['internalControl', 'board', 'auditor', 'nis2'],
+      reports: ['internalControl', 'board', 'auditor'],
     });
   });
 
   it('shows only the NIS2 rows of Sikkerhet for NIS2 alone', () => {
-    expect(menu(org(['nis2']))['security']).toEqual(['incidentReporting', 'selfAssessment']);
+    expect(menu(org(['nis2']))['security']).toEqual(['selfAssessment']);
   });
 
   it('adds Miljø and the quality items for ISO 9001 + ISO 14001 (mekanisk produksjon)', () => {
@@ -247,7 +250,6 @@ describe('Menu by package (simple-start spec)', () => {
       annual: [
         'cycle',
         'safetyRounds',
-        'fireDrills',
         'inspections',
         'audits',
         'managementReview',
@@ -255,22 +257,21 @@ describe('Menu by package (simple-start spec)', () => {
         'recurring',
       ],
       company: [
+        'risk',
         'responsibilities',
         'obligations',
-        'risk',
         'sja',
         'chemicals',
-        'privacy',
-        'opportunities',
         'objectives',
+        'privacy',
         'policies',
         'interestedParties',
         'projects',
       ],
       environment: ['aspects', 'emissions', 'report', 'goals'],
-      people: ['employees', 'training', 'competences', 'ppe', 'consultations'],
+      people: ['employees', 'training', 'consultations', 'ppe', 'competences'],
       contacts: ['customers', 'suppliers', 'supplierEvaluation'],
-      handbook: ['hseHandbook', 'procedures', 'emergencyPlan', 'map', 'processes'],
+      handbook: ['hseHandbook', 'procedures', 'emergencyPlan', 'map'],
       documents: ['all', 'templates', 'readConfirm', 'control'],
       reports: ['internalControl', 'board', 'auditor'],
     });
@@ -302,6 +303,26 @@ describe('Menu by package (simple-start spec)', () => {
     expect(keys(['gdpr'])).toContain('privacy');
     // GDPR utvidet replaces the Bedriften › Personvern row with the area.
     expect(menu(org(['gdpr']))['company']).not.toContain('privacy');
+  });
+
+  it('keeps every dropdown at 6 doors or fewer, the rest on the area overview', () => {
+    const dropdown = (selected: string[]) =>
+      Object.fromEntries(
+        visibleAreas(AREAS, org(selected)).map((a) => [a.key, dropdownItems(a).map((i) => i.key)]),
+      );
+    for (const selected of [[], ['iso27001', 'nis2'], ['iso9001', 'iso14001'], ALL_PACKAGES]) {
+      for (const [area, keys] of Object.entries(dropdown(selected))) {
+        expect(keys.length, `${selected.join('+')} ${area}`).toBeLessThanOrEqual(6);
+      }
+    }
+    expect(dropdown(ALL_PACKAGES)).toMatchObject({
+      annual: ['cycle', 'safetyRounds', 'inspections', 'audits', 'managementReview', 'recurring'],
+      company: ['risk', 'responsibilities', 'obligations', 'sja', 'chemicals', 'objectives'],
+      security: ['assets', 'access', 'continuity', 'changes', 'soa', 'selfAssessment'],
+      people: ['employees', 'training', 'consultations', 'ppe', 'recruitment'],
+      contacts: ['customers', 'suppliers', 'processors', 'agreements'],
+      reports: ['internalControl', 'board', 'auditor'],
+    });
   });
 
   it('never shows a menu with a "Mer" area', () => {
@@ -345,10 +366,7 @@ describe('Kept data ("Beholdt")', () => {
     const company = visibleAreas(AREAS, org(['iso9001'], { kept_modules: ['ai_governance'] })).find(
       (a) => a.key === 'company',
     )!;
-    expect(company.items.filter((i) => i.kept).map((i) => i.key)).toEqual([
-      'aiSystems',
-      'aiClassification',
-    ]);
+    expect(company.items.filter((i) => i.kept).map((i) => i.key)).toEqual(['aiSystems']);
   });
 
   it('hides an empty module outside the selection (unselected_modules)', () => {
@@ -363,13 +381,7 @@ describe('Permission and module gates still apply', () => {
     const perms = ALL_PERMISSIONS.filter((p) => p !== 'deviations:intake' && p !== 'assets:read');
     const m = menu(org(ALL_PACKAGES, { permissions: perms }));
     expect(m['speakUp']).not.toContain('intake');
-    expect(m['security']).toEqual([
-      'supplierRisk',
-      'continuity',
-      'soa',
-      'incidentReporting',
-      'selfAssessment',
-    ]);
+    expect(m['security']).toEqual(['supplierRisk', 'continuity', 'soa', 'selfAssessment']);
     expect(m['annual']).not.toContain('calibration');
   });
 
@@ -385,13 +397,7 @@ describe('Permission and module gates still apply', () => {
     const m = menu(ctx);
     expect(m['security']).toBeUndefined();
     expect(m['environment']).toBeUndefined();
-    expect(m['annual']).toEqual([
-      'cycle',
-      'safetyRounds',
-      'fireDrills',
-      'inspections',
-      'recurring',
-    ]);
+    expect(m['annual']).toEqual(['cycle', 'safetyRounds', 'inspections', 'recurring']);
   });
 
   it('falls back to the module gates when the packages are unavailable', () => {

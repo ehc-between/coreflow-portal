@@ -55,6 +55,11 @@ export interface AreaLink {
   readonly unless?: MenuFlag;
   /** Package features behind the item (`packages.FEATURES`): a `kept` one keeps it visible. */
   readonly features?: readonly string[];
+  /**
+   * Not in the dropdown, only on the area overview page and in search: a tab, filter or
+   * sub-page of another item, or a less used page (the dropdown keeps at most 6 doors).
+   */
+  readonly overviewOnly?: boolean;
   /** Set by `visibleAreas`: shown only because the org has data here ("Beholdt"). */
   readonly kept?: boolean;
 }
@@ -92,6 +97,16 @@ function item(
     hintKey: `nav.areas.${area}.items.${key}.hint`,
     ...gate,
   };
+}
+
+/** The items of an area's dropdown: all visible items except the overview-only ones. */
+export function dropdownItems(area: Pick<AreaDef, 'items'>): AreaLink[] {
+  return area.items.filter((i) => !i.overviewOnly);
+}
+
+/** The visible items that only the area overview page shows (not the dropdown). */
+export function overviewOnlyItems(area: Pick<AreaDef, 'items'> | null): AreaLink[] {
+  return (area?.items ?? []).filter((i) => i.overviewOnly);
 }
 
 /** A module page gated like `moduleRoute()` in app.routes: module on + `<module>:read`. */
@@ -139,10 +154,6 @@ export const AREAS: readonly AreaDef[] = [
         when: ['q'],
         features: ['feedback.customer'],
       }),
-      item('speakUp', 'securityIncidents', '/cases?type=security_incident', {
-        when: ['sec', 'nis'],
-      }),
-      item('speakUp', 'breaches', '/cases?type=data_breach', { when: ['gdpr'] }),
     ],
   },
   {
@@ -165,8 +176,6 @@ export const AREAS: readonly AreaDef[] = [
         ...mod('hse'),
         features: ['hse.safety_rounds'],
       }),
-      // The fire drill is an Årshjul duty (`fire_drill`, module hse, Årshjul area `people`).
-      item('annual', 'fireDrills', '/annual-cycle?area=people', mod('hse')),
       item('annual', 'inspections', '/inspections', mod('inspections')),
       item('annual', 'audits', '/audits', {
         ...mod('audits'),
@@ -182,16 +191,13 @@ export const AREAS: readonly AreaDef[] = [
         ...mod('assets'),
         when: ['q'],
         features: ['assets.calibration'],
-      }),
-      item('annual', 'accessReviews', '/assets/access-reviews', {
-        ...mod('assets'),
-        when: ['sec'],
-        features: ['security.access'],
+        overviewOnly: true,
       }),
       item('annual', 'exercises', '/continuity/exercises', {
         ...mod('continuity'),
         when: ['nis', 'sec'],
         features: ['continuity.full'],
+        overviewOnly: true,
       }),
       item('annual', 'recurring', '/tasks/recurring', { permission: 'tasks:read' }),
     ],
@@ -215,55 +221,55 @@ export const AREAS: readonly AreaDef[] = [
     ],
     addMore: STANDARDS_SETTINGS_PATH,
     items: [
+      item('company', 'risk', '/risk', mod('risk')),
       item('company', 'responsibilities', '/context/responsibilities', {
         ...mod('context'),
         features: ['context.responsibilities'],
       }),
       item('company', 'obligations', '/obligations', mod('obligations')),
-      item('company', 'risk', '/risk', mod('risk')),
       item('company', 'sja', '/hse/sja', { ...mod('hse'), features: ['hse.sja'] }),
       // Stoffkartotek: a legal duty for everyone (Grunnpakke).
       item('company', 'chemicals', '/hse/chemicals', mod('hse')),
-      item('company', 'privacy', '/privacy', { ...mod('privacy'), unless: 'gdpr' }),
-      item('company', 'opportunities', '/risk/opportunities', {
-        ...mod('risk'),
-        when: ['any'],
-        features: ['risk.opportunities'],
-      }),
       item('company', 'objectives', '/objectives', {
         ...mod('objectives'),
         when: ['any'],
         features: ['objectives.kpis'],
       }),
+      // Below: on the Bedriften page only (its cards), not in the dropdown.
+      item('company', 'privacy', '/privacy', {
+        ...mod('privacy'),
+        unless: 'gdpr',
+        overviewOnly: true,
+      }),
       item('company', 'policies', '/context/policies', {
         ...mod('context'),
         when: ['any'],
         features: ['context.policies'],
+        overviewOnly: true,
       }),
       item('company', 'interestedParties', '/context/interested-parties', {
         ...mod('context'),
         when: ['q', 'env'],
         features: ['context.interested_parties'],
+        overviewOnly: true,
       }),
       item('company', 'scope', '/context/scopes', {
         ...mod('context'),
         when: ['sec'],
         features: ['context.scope'],
+        overviewOnly: true,
       }),
       item('company', 'projects', '/projects', {
         ...mod('projects'),
         when: ['q', 'sec'],
         features: ['projects.projects'],
+        overviewOnly: true,
       }),
       item('company', 'aiSystems', '/ai-governance', {
         ...mod('ai_governance'),
         when: ['ai'],
         features: ['ai.systems', 'ai.assessments', 'ai.literacy'],
-      }),
-      item('company', 'aiClassification', '/ai-governance/systems', {
-        ...mod('ai_governance'),
-        when: ['ai'],
-        features: ['ai.classification'],
+        overviewOnly: true,
       }),
     ],
   },
@@ -315,6 +321,7 @@ export const AREAS: readonly AreaDef[] = [
         ...mod('suppliers'),
         when: ['sec'],
         features: ['suppliers.evaluation'],
+        overviewOnly: true,
       }),
       item('security', 'continuity', '/continuity', {
         ...mod('continuity'),
@@ -330,10 +337,6 @@ export const AREAS: readonly AreaDef[] = [
         ...mod('standards'),
         when: ['sec'],
         features: ['risk.soa'],
-      }),
-      item('security', 'incidentReporting', '/cases?type=security_incident', {
-        when: ['nis'],
-        features: ['deviations.nis2_reporting'],
       }),
       item('security', 'selfAssessment', '/standards/journey/nis2', {
         ...mod('standards'),
@@ -374,33 +377,32 @@ export const AREAS: readonly AreaDef[] = [
     items: [
       item('people', 'employees', '/people/employees', mod('people')),
       item('people', 'training', '/training', mod('training')),
-      item('people', 'competences', '/people/competences', mod('people')),
-      item('people', 'ppe', '/hse/ppe', { ...mod('hse'), features: ['hse.ppe'] }),
       // Verneombud og AMU is a legal duty (arbeidsmiljøloven): Grunnpakke, always shown.
       item('people', 'consultations', '/hse/consultations', {
         ...mod('hse'),
         features: ['hse.consultations'],
       }),
-      item('people', 'healthSurveillance', '/people/health-surveillance', {
-        ...mod('people'),
-        when: ['ohs'],
-        features: ['hse.health_surveillance'],
-      }),
-      item('people', 'workEnvironment', '/people/work-environment', {
-        ...mod('hse'),
-        when: ['ohs'],
-        features: ['hse.work_environment_survey'],
-      }),
-      item('people', 'securityTraining', '/training/courses', {
-        ...mod('training'),
-        when: ['sec'],
-        features: ['training.security_awareness'],
-      }),
+      item('people', 'ppe', '/hse/ppe', { ...mod('hse'), features: ['hse.ppe'] }),
       item('people', 'recruitment', '/recruitment', {
         ...mod('recruitment'),
         when: ['rekruttering'],
         features: ['recruitment.recruitment'],
       }),
+      // Below: on the Folk page only, not in the dropdown.
+      item('people', 'competences', '/people/competences', {
+        ...mod('people'),
+        overviewOnly: true,
+      }),
+      item('people', 'healthSurveillance', '/people/health-surveillance', {
+        ...mod('people'),
+        when: ['ohs'],
+        features: ['hse.health_surveillance'],
+        overviewOnly: true,
+      }),
+      // Arbeidsmiljøkartlegging (/people/work-environment): hidden until its backend
+      // API ships. Re-enable: item('people', 'workEnvironment', '/people/work-environment',
+      // { ...mod('hse'), when: ['ohs'], features: ['hse.work_environment_survey'],
+      //   overviewOnly: true }),
     ],
   },
   {
@@ -415,6 +417,7 @@ export const AREAS: readonly AreaDef[] = [
         ...mod('suppliers'),
         when: ['q'],
         features: ['suppliers.evaluation'],
+        overviewOnly: true,
       }),
       item('contacts', 'processors', '/contacts?tab=processors', {
         ...mod('privacy'),
@@ -455,11 +458,6 @@ export const AREAS: readonly AreaDef[] = [
         when: ['q'],
         features: ['processes.map'],
       }),
-      item('handbook', 'processes', '/processes/all', {
-        ...mod('processes'),
-        when: ['q'],
-        features: ['processes.map'],
-      }),
     ],
     dynamicItems: 'processes',
   },
@@ -493,18 +491,6 @@ export const AREAS: readonly AreaDef[] = [
       item('reports', 'auditor', '/reports?to=auditor', {
         when: ['any'],
         features: ['reports.audit_pack'],
-      }),
-      // NIS2 reporting stages and drafts live on each incident: the NIS2 deviations.
-      item('reports', 'nis2', '/deviations/all?standard=nis2', {
-        ...mod('deviations'),
-        when: ['nis'],
-        features: ['deviations.nis2_reporting'],
-      }),
-      item('reports', 'authority', '/reports?to=authority&output=privacy.breach_log', {
-        when: ['gdpr'],
-      }),
-      item('reports', 'aiAct', '/reports?to=authority&output=ai_governance.technical_file', {
-        when: ['ai'],
       }),
     ],
   },

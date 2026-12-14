@@ -77,14 +77,6 @@
           "feedback": {
             "label": "Customer feedback",
             "hint": "Complaints, praise and customer surveys"
-          },
-          "securityIncidents": {
-            "label": "Security incidents",
-            "hint": "IT and information security incidents"
-          },
-          "breaches": {
-            "label": "Breach notice 72 h",
-            "hint": "Personal data breaches"
           }
         }
       },
@@ -98,10 +90,6 @@
           "safetyRounds": {
             "label": "Safety rounds",
             "hint": "With a checklist on your phone"
-          },
-          "fireDrills": {
-            "label": "Fire drills",
-            "hint": "Practise evacuation at least once a year"
           },
           "inspections": {
             "label": "Inspections",
@@ -118,10 +106,6 @@
           "calibration": {
             "label": "Calibration",
             "hint": "Measuring equipment to check"
-          },
-          "accessReviews": {
-            "label": "Access review",
-            "hint": "Who should still have access"
           },
           "exercises": {
             "label": "Emergency exercises",
@@ -160,10 +144,6 @@
             "label": "Privacy",
             "hint": "Records of processing and privacy notice"
           },
-          "opportunities": {
-            "label": "Risks and opportunities",
-            "hint": "What could go better or worse"
-          },
           "objectives": {
             "label": "Objectives and KPIs",
             "hint": "What you want to achieve"
@@ -187,10 +167,6 @@
           "aiSystems": {
             "label": "AI systems",
             "hint": "AI you use or build"
-          },
-          "aiClassification": {
-            "label": "Risk classification",
-            "hint": "Under the EU AI Act"
           }
         }
       },
@@ -242,10 +218,6 @@
           "soa": {
             "label": "Statement of Applicability (SoA)",
             "hint": "Which controls apply"
-          },
-          "incidentReporting": {
-            "label": "Incident reporting 24 h",
-            "hint": "Notify the authorities within the deadlines"
           },
           "selfAssessment": {
             "label": "Self-assessment",
@@ -309,10 +281,6 @@
             "label": "Work environment survey",
             "hint": "Map the work environment and follow up"
           },
-          "securityTraining": {
-            "label": "Security training",
-            "hint": "Security awareness for everyone"
-          },
           "recruitment": {
             "label": "Recruitment",
             "hint": "Positions you are hiring for"
@@ -366,10 +334,6 @@
           "map": {
             "label": "Process map",
             "hint": "The whole company from start to finish"
-          },
-          "processes": {
-            "label": "Processes",
-            "hint": "All processes in one list"
           }
         },
         "kinds": {
@@ -413,18 +377,6 @@
           "auditor": {
             "label": "For the auditor",
             "hint": "Audit pack and SoA"
-          },
-          "nis2": {
-            "label": "NIS2 reporting",
-            "hint": "Reports to the authorities"
-          },
-          "authority": {
-            "label": "For the data protection authority",
-            "hint": "Records of processing and breach notices"
-          },
-          "aiAct": {
-            "label": "EU AI Act documentation",
-            "hint": "Technical documentation and register"
           }
         }
       },
@@ -434,7 +386,8 @@
       "kept": "Kept",
       "keptHint": "You have data here, but it is not part of the standards you chose",
       "addMore": "Add more →",
-      "empty": "Nothing here yet"
+      "empty": "Nothing here yet",
+      "moreHeading": "More pages"
     }
   },
   "topbar": {

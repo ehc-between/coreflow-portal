@@ -18,6 +18,7 @@ import { NotificationService } from '../../core/notifications/notification.servi
 import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { internalLink } from '../../core/search/internal-link';
 import { ReqPills } from '../../shared/requirement-links/req-pills';
+import { AreaMoreTiles } from '../area-overview/area-more-tiles';
 import { pluralKey } from '../../shared/i18n/plural';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Button } from '../../shared/ui/button/button';
@@ -82,6 +83,7 @@ const PLAN = `${ACTION_BASE} border-transparent bg-accent text-white hover:bg-ac
     PageHeader,
     ProposeDialog,
     ReqPills,
+    AreaMoreTiles,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -298,6 +300,7 @@ const PLAN = `${ACTION_BASE} border-transparent bg-accent text-white hover:bg-ac
           }
         }
       }
+      <app-area-more-tiles area="annual" [keys]="moreKeys" />
     </div>
 
     <app-annual-propose-dialog
@@ -310,6 +313,9 @@ const PLAN = `${ACTION_BASE} border-transparent bg-accent text-white hover:bg-ac
   `,
 })
 export class AnnualCyclePage {
+  /** Årshjul items the dropdown leaves out (layout/areas.ts `overviewOnly`). */
+  protected readonly moreKeys = ['calibration', 'exercises'] as const;
+
   private readonly api = inject(AnnualCycleApi);
   private readonly reports = inject(ReportsApi);
   private readonly org = inject(SelectedOrgService);

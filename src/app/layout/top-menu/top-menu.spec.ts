@@ -204,7 +204,6 @@ describe('TopMenu', () => {
       'Prosesskart Hele bedriften fra start til slutt',
       'Salg og tilbud Kjerneprosess',
       'Strategi og mål Ledelsesprosess',
-      'Prosesser Alle prosessene i en liste',
       'Se hele oversikten →',
     ]);
   });

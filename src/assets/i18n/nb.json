@@ -77,14 +77,6 @@
           "feedback": {
             "label": "Kundetilbakemeldinger",
             "hint": "Reklamasjoner, ros og kundeundersøkelser"
-          },
-          "securityIncidents": {
-            "label": "Sikkerhetshendelser",
-            "hint": "Hendelser i IT og informasjonssikkerhet"
-          },
-          "breaches": {
-            "label": "Bruddvarsel 72 t",
-            "hint": "Brudd på personopplysningssikkerheten"
           }
         }
       },
@@ -98,10 +90,6 @@
           "safetyRounds": {
             "label": "Vernerunder",
             "hint": "Med sjekkliste på mobil"
-          },
-          "fireDrills": {
-            "label": "Brannøvelser",
-            "hint": "Øv på evakuering minst én gang i året"
           },
           "inspections": {
             "label": "Inspeksjoner",
@@ -118,10 +106,6 @@
           "calibration": {
             "label": "Kalibrering",
             "hint": "Måleutstyr som må kontrolleres"
-          },
-          "accessReviews": {
-            "label": "Tilgangsgjennomgang",
-            "hint": "Hvem skal fortsatt ha tilgang"
           },
           "exercises": {
             "label": "Beredskapsøvelser",
@@ -160,10 +144,6 @@
             "label": "Personvern",
             "hint": "Behandlingsprotokoll og personvernerklæring"
           },
-          "opportunities": {
-            "label": "Risikoer og muligheter",
-            "hint": "Det som kan gå bedre eller verre"
-          },
           "objectives": {
             "label": "Mål og KPI-er",
             "hint": "Hva dere vil oppnå"
@@ -187,10 +167,6 @@
           "aiSystems": {
             "label": "KI-systemer",
             "hint": "KI dere bruker eller lager"
-          },
-          "aiClassification": {
-            "label": "Risikoklassifisering",
-            "hint": "Etter EU AI Act"
           }
         }
       },
@@ -242,10 +218,6 @@
           "soa": {
             "label": "Erklæring om anvendelse (SoA)",
             "hint": "Hvilke tiltak som gjelder"
-          },
-          "incidentReporting": {
-            "label": "Hendelsesrapportering 24 t",
-            "hint": "Varsle myndighetene innen fristene"
           },
           "selfAssessment": {
             "label": "Egenvurdering",
@@ -309,10 +281,6 @@
             "label": "Arbeidsmiljøkartlegging",
             "hint": "Kartlegg arbeidsmiljøet og følg opp"
           },
-          "securityTraining": {
-            "label": "Opplæring i sikkerhet",
-            "hint": "Sikkerhetsbevissthet for alle"
-          },
           "recruitment": {
             "label": "Rekruttering",
             "hint": "Stillinger dere ansetter til"
@@ -366,10 +334,6 @@
           "map": {
             "label": "Prosesskart",
             "hint": "Hele bedriften fra start til slutt"
-          },
-          "processes": {
-            "label": "Prosesser",
-            "hint": "Alle prosessene i en liste"
           }
         },
         "kinds": {
@@ -413,18 +377,6 @@
           "auditor": {
             "label": "Til revisor",
             "hint": "Revisjonspakke og SoA"
-          },
-          "nis2": {
-            "label": "NIS2-rapportering",
-            "hint": "Rapporter til myndighetene"
-          },
-          "authority": {
-            "label": "Til Datatilsynet",
-            "hint": "Protokoll og bruddvarsel"
-          },
-          "aiAct": {
-            "label": "EU AI Act-dokumentasjon",
-            "hint": "Teknisk dokumentasjon og register"
           }
         }
       },
@@ -434,7 +386,8 @@
       "kept": "Beholdt",
       "keptHint": "Dere har data her, men det hører ikke til standardene dere har valgt",
       "addMore": "Legg til mer →",
-      "empty": "Ingenting her ennå"
+      "empty": "Ingenting her ennå",
+      "moreHeading": "Flere sider"
     }
   },
   "topbar": {

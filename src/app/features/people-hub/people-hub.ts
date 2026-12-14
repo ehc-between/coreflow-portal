@@ -10,6 +10,7 @@ import { HubLoader } from '../company/hub-kit/hub-loader';
 import { provideHubsScope } from '../company/hub-kit/hub-scope';
 import { BTN_PRIMARY, LINK, PAGE } from '../company/hub-kit/hub-styles';
 import { HubTiles } from '../company/hub-kit/hub-tiles';
+import { AreaMoreTiles } from '../area-overview/area-more-tiles';
 
 /** Folk's cards (docs/ia-v2.md §5.5, prototype `folk`), in prototype order. */
 export const PEOPLE_TILES: readonly TileSpec[] = [
@@ -41,6 +42,7 @@ const ATTENTION_MAX = 5;
     TranslocoPipe,
     AttentionList,
     ErrorState,
+    AreaMoreTiles,
     HubTiles,
     LoadingState,
     PageHeader,
@@ -108,10 +110,19 @@ const ATTENTION_MAX = 5;
           </p>
         }
       }
+      <app-area-more-tiles area="people" [keys]="moreKeys" />
     </div>
   `,
 })
 export class PeopleHub {
+  /** Folk items without a card above (the HMS-for-people pages, layout/areas.ts). */
+  protected readonly moreKeys = [
+    'consultations',
+    'ppe',
+    'healthSurveillance',
+    'workEnvironment',
+  ] as const;
+
   protected readonly hub = inject(HubLoader);
   protected readonly page = PAGE;
   protected readonly btnPrimary = BTN_PRIMARY;

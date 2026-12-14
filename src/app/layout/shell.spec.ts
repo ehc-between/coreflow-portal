@@ -88,9 +88,7 @@ describe('Menu areas (layout/areas.ts)', () => {
     const label = (area: string, item: string) =>
       lookup(nb, `nav.areas.${area}.items.${item}.label`);
     expect(label('speakUp', 'cases')).toBe('Alle avvik');
-    expect(label('speakUp', 'breaches')).toBe('Bruddvarsel 72 t');
     expect(label('people', 'consultations')).toBe('Verneombud og AMU');
-    expect(label('security', 'incidentReporting')).toBe('Hendelsesrapportering 24 t');
     expect(label('reports', 'internalControl')).toBe('Internkontroll på ett ark');
   });
 
@@ -108,12 +106,10 @@ describe('Menu areas (layout/areas.ts)', () => {
     expect(keys).not.toContain('handbook');
     expect(keys).not.toContain('environment');
     expect(keys).not.toContain('privacy');
-    // NIS2-rapportering opens the NIS2 deviations: it needs deviations:read.
+    // Internkontroll på ett ark needs the reports module's read permission.
     expect(areas.find((a) => a.key === 'reports')!.items.map((i) => i.key)).toEqual([
       'board',
       'auditor',
-      'authority',
-      'aiAct',
     ]);
   });
 

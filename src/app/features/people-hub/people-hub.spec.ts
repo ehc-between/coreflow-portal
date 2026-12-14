@@ -77,13 +77,18 @@ describe('PeopleHub', () => {
     const fixture = setup(['people:read', 'people:write', 'org:manage']);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const tiles = [...el.querySelectorAll('[data-testid="hub-tile"]')];
+    const tiles = [...el.querySelectorAll('[data-testid="hub-tile"]')].filter(
+      (t) => !t.closest('[data-testid="area-more"]'),
+    );
     expect(tiles.map((a) => a.getAttribute('href'))).toEqual([
       '/people/employees',
       '/training',
       '/people/competences',
       '/assets/access-reviews',
     ]);
+    // "Flere sider": the Folk items the dropdown leaves out (layout/areas.ts).
+    const more = [...el.querySelectorAll('[data-testid="area-more"] [data-testid="hub-tile"]')];
+    expect(more.map((a) => a.getAttribute('href'))).toContain('/people/health-surveillance');
     expect(tiles[0].querySelector('[data-testid="hub-tile-count"]')?.textContent?.trim()).toBe(
       '10',
     );

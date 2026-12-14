@@ -16,7 +16,7 @@ import { NavigationEnd, Router, RouterLink, UrlTree } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter } from 'rxjs';
 import { Icon } from '../../shared/ui/icon/icon';
-import { AreaDef, AreaKey, activeAreaKey } from '../areas';
+import { AreaDef, AreaKey, activeAreaKey, dropdownItems } from '../areas';
 import { MenuAreas } from '../menu-areas';
 import { HandbookMenu } from './handbook-menu';
 
@@ -223,11 +223,11 @@ export class TopMenu {
   });
 
   protected hasDropdown(area: AreaDef): boolean {
-    return area.items.length > 0;
+    return dropdownItems(area).length > 0;
   }
 
   private rowsFor(area: AreaDef): DropdownRow[] {
-    const rows: DropdownRow[] = area.items.map((i) => ({
+    const rows: DropdownRow[] = dropdownItems(area).map((i) => ({
       key: i.key,
       link: this.router.parseUrl(i.path),
       labelKey: i.labelKey,
