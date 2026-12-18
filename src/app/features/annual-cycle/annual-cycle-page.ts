@@ -2,11 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,7 +20,6 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { bcp47ForLang } from '../../core/i18n/locale';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
-import { internalLink } from '../../core/search/internal-link';
 import { ReqPills } from '../../shared/requirement-links/req-pills';
 import { AreaMoreTiles } from '../area-overview/area-more-tiles';
 import { pluralKey } from '../../shared/i18n/plural';
@@ -42,7 +45,13 @@ import {
   statusLabel,
 } from './data/annual-cycle.logic';
 import { AREA_FILTERS, AreaFilter, YearItem, YearResponse } from './data/annual-cycle.models';
+import { icsWindow, nextDeadlines } from './data/deadlines.logic';
+import { AnnualItemAction } from './item-action';
+import { AnnualNextDeadlines } from './next-deadlines';
 import { ProposeDialog } from './propose-dialog';
+
+/** `?view=year` shows the month strip and year list; the default is "Neste frister". */
+type View = 'deadlines' | 'year';
 
 type State =
   | { readonly status: 'loading' }
@@ -60,16 +69,21 @@ const CHIP =
   'inline-flex min-h-9 items-center rounded-full border px-3.5 text-ui whitespace-nowrap transition-colors';
 const CHIP_OFF = 'border-border bg-surface text-fg hover:bg-surface-2';
 const CHIP_ON = 'border-accent bg-accent-soft text-accent';
-const ACTION_BASE =
-  'inline-flex h-8 items-center justify-center gap-2 rounded-tile border px-3 text-ui font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60';
-const ACTION = `${ACTION_BASE} border-border bg-surface text-fg hover:border-border-strong hover:bg-surface-2`;
-const PLAN = `${ACTION_BASE} border-transparent bg-accent text-white hover:bg-accent-2`;
+const TAB =
+  'inline-flex min-h-9 items-center rounded-tile px-3.5 text-ui font-semibold whitespace-nowrap focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none';
+const TAB_ON = 'bg-surface text-fg shadow-sm';
+const TAB_OFF = 'text-fg-muted hover:text-fg';
+const TEXT_LINK =
+  'font-semibold text-accent underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none';
 
 /**
- * Årshjul `/annual-cycle` (IA v2 §5.3, prototype `arshjul`): a 12-month strip with a
- * dot per item (coloured by status) and the year list grouped by month, every row with
- * one action (open, remind the owner, or plan a missing duty). "Foreslå årshjul"
- * opens the rule-based proposal. Filters in the URL: `?area=`, `?mine=1`.
+ * Årshjul `/annual-cycle` (IA v2 §5.3, prototype `arshjul`; S5 #150). It leads with
+ * "Neste frister" (overdue, this week, later this month), next to alerts (link to the
+ * user's notification settings) and the calendar file. "Hele året" (`?view=year`) is the
+ * secondary view: a 12-month strip with a dot per item (coloured by status) and the year
+ * list grouped by month. Every row has one action (open, remind the owner, or plan a
+ * missing duty). "Foreslå årshjul" opens the rule-based proposal. Filters in the URL:
+ * `?area=`, `?mine=1`; they apply to both views.
  */
 @Component({
   selector: 'app-annual-cycle-page',
@@ -84,11 +98,13 @@ const PLAN = `${ACTION_BASE} border-transparent bg-accent text-white hover:bg-ac
     ProposeDialog,
     ReqPills,
     AreaMoreTiles,
+    AnnualItemAction,
+    AnnualNextDeadlines,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-[1240px] px-4 py-7 sm:px-6">
-      <app-page-header titleKey="annual.title" descriptionKey="annual.intro">
+      <app-page-header titleKey="annual.pageTitle" descriptionKey="annual.intro">
         @if (canSubscribe()) {
           <app-button
             secondary
@@ -147,6 +163,33 @@ const PLAN = `${ACTION_BASE} border-transparent bg-accent text-white hover:bg-ac
         </button>
       </div>
 
+      <div
+        class="mb-5 inline-flex gap-1 rounded-card border border-border bg-surface-2 p-1"
+        role="group"
+        [attr.aria-label]="'annual.views.label' | transloco"
+        data-testid="annual-views"
+      >
+        <button
+          type="button"
+          [class]="tab(view() === 'deadlines')"
+          [attr.aria-pressed]="view() === 'deadlines'"
+          (click)="setView('deadlines')"
+          data-testid="annual-view-deadlines"
+        >
+          {{ 'annual.views.deadlines' | transloco }}
+        </button>
+        <button
+          type="button"
+          [class]="tab(view() === 'year')"
+          [attr.aria-pressed]="view() === 'year'"
+          (click)="setView('year')"
+          data-testid="annual-view-year"
+          #yearTab
+        >
+          {{ 'annual.views.year' | transloco }}
+        </button>
+      </div>
+
       @switch (state().status) {
         @case ('loading') {
           <app-loading-state [rows]="6" />
@@ -156,147 +199,192 @@ const PLAN = `${ACTION_BASE} border-transparent bg-accent text-white hover:bg-ac
         }
         @case ('ready') {
           @if (data(); as d) {
-            <nav
-              class="mb-6 grid grid-cols-6 gap-1.5 min-[700px]:grid-cols-12"
-              [attr.aria-label]="'annual.strip.label' | transloco"
-              data-testid="annual-strip"
-            >
-              @for (m of d.months; track m.month; let first = $first) {
-                <button
-                  type="button"
-                  class="min-h-[78px] rounded-[10px] border bg-surface px-1 py-2.5 text-center hover:bg-surface-2"
-                  [class.border-accent]="first && isNow(m.month)"
-                  [class.shadow-[inset_0_0_0_1px_var(--color-accent)]]="first && isNow(m.month)"
-                  [class.border-border]="!(first && isNow(m.month))"
-                  [attr.aria-current]="isNow(m.month) ? 'date' : null"
-                  [attr.aria-label]="
-                    pluralKey('annual.strip.month', total(m))
-                      | transloco: { month: heading(m.month), count: total(m) }
-                  "
-                  (click)="scrollTo(m.month)"
-                >
-                  <span
-                    class="block text-[12px] font-semibold tracking-[.06em] text-fg-subtle uppercase"
-                    >{{ short(m.month) }}</span
-                  >
-                  <span class="mt-2 flex flex-wrap justify-center gap-1" aria-hidden="true">
-                    @for (dot of dots(m); track $index) {
-                      <i class="block size-2 rounded-full" [class]="dotClass(dot)"></i>
-                    }
-                  </span>
-                </button>
-              }
-            </nav>
-
-            @if (d.truncated) {
-              <p class="mb-3 text-meta text-fg-muted">{{ 'annual.truncated' | transloco }}</p>
-            }
-
-            @if (groups().length === 0) {
-              <div class="rounded-card border border-border bg-surface p-6 text-center">
-                @if (area() || mine()) {
-                  <p class="text-body text-fg-muted">{{ 'annual.empty.filtered' | transloco }}</p>
-                } @else {
-                  <h2 class="font-display text-section font-bold text-fg">
-                    {{ 'annual.empty.title' | transloco }}
+            @if (view() === 'deadlines') {
+              <div
+                class="grid grid-cols-1 gap-6 min-[960px]:grid-cols-[minmax(0,1fr)_300px]"
+                data-testid="annual-deadlines"
+              >
+                <div class="min-w-0">
+                  <h2 class="mb-3 font-display text-section font-bold text-fg">
+                    {{ 'annual.views.deadlines' | transloco }}
                   </h2>
-                  <p class="mt-1 text-body text-fg-muted">{{ 'annual.empty.body' | transloco }}</p>
+                  @if (d.truncated) {
+                    <p class="mb-3 text-meta text-fg-muted" data-testid="deadlines-truncated">
+                      {{ 'annual.truncated' | transloco }}
+                    </p>
+                  }
+                  @if (d.items.length === 0 && !area() && !mine()) {
+                    <div class="rounded-card border border-border bg-surface p-6 text-center">
+                      <h3 class="font-display text-section font-bold text-fg">
+                        {{ 'annual.empty.title' | transloco }}
+                      </h3>
+                      <p class="mt-1 text-body text-fg-muted">
+                        {{ 'annual.empty.body' | transloco }}
+                      </p>
+                    </div>
+                  } @else {
+                    <app-annual-next-deadlines
+                      [deadlines]="deadlines()"
+                      [filtered]="!!area() || mine()"
+                      [canPlan]="d.can_propose"
+                      [reminded]="reminded()"
+                      [reminding]="reminding()"
+                      (remind)="remind($event)"
+                      (plan)="openProposal($event)"
+                      (showYear)="showYear()"
+                    />
+                  }
+                </div>
+                <aside
+                  class="h-fit rounded-card border border-border bg-surface p-4"
+                  [attr.aria-label]="'annual.alerts.title' | transloco"
+                  data-testid="annual-alerts"
+                >
+                  <h2 class="font-display text-card font-bold text-fg">
+                    {{ 'annual.alerts.title' | transloco }}
+                  </h2>
+                  <p class="mt-1 text-meta text-fg-muted">
+                    {{ 'annual.alerts.body' | transloco }}
+                  </p>
+                  <a
+                    routerLink="/account/notifications"
+                    [class]="textLink"
+                    class="mt-1 inline-block text-ui"
+                    data-testid="annual-alerts-settings"
+                    >{{ 'annual.alerts.settings' | transloco }}</a
+                  >
+                  <h3 class="mt-4 text-ui font-bold text-fg">
+                    {{ 'annual.alerts.calendarTitle' | transloco }}
+                  </h3>
+                  @if (canSubscribe()) {
+                    <p class="mt-1 text-meta text-fg-muted">
+                      {{ 'annual.alerts.calendarBody' | transloco }}
+                    </p>
+                    <div class="mt-2">
+                      <app-button
+                        variant="secondary"
+                        size="sm"
+                        [loading]="exporting()"
+                        (click)="subscribe()"
+                        data-testid="annual-alerts-ics"
+                      >
+                        {{ 'annual.alerts.download' | transloco }}
+                      </app-button>
+                    </div>
+                  } @else {
+                    <p class="mt-1 text-meta text-fg-muted">
+                      {{ 'annual.alerts.calendarNoAccess' | transloco }}
+                    </p>
+                  }
+                </aside>
+              </div>
+            } @else {
+              <nav
+                class="mb-6 grid grid-cols-6 gap-1.5 min-[700px]:grid-cols-12"
+                [attr.aria-label]="'annual.strip.label' | transloco"
+                data-testid="annual-strip"
+              >
+                @for (m of d.months; track m.month; let first = $first) {
+                  <button
+                    type="button"
+                    class="min-h-[78px] rounded-[10px] border bg-surface px-1 py-2.5 text-center hover:bg-surface-2"
+                    [class.border-accent]="first && isNow(m.month)"
+                    [class.shadow-[inset_0_0_0_1px_var(--color-accent)]]="first && isNow(m.month)"
+                    [class.border-border]="!(first && isNow(m.month))"
+                    [attr.aria-current]="isNow(m.month) ? 'date' : null"
+                    [attr.aria-label]="
+                      pluralKey('annual.strip.month', total(m))
+                        | transloco: { month: heading(m.month), count: total(m) }
+                    "
+                    (click)="scrollTo(m.month)"
+                  >
+                    <span
+                      class="block text-[12px] font-semibold tracking-[.06em] text-fg-subtle uppercase"
+                      >{{ short(m.month) }}</span
+                    >
+                    <span class="mt-2 flex flex-wrap justify-center gap-1" aria-hidden="true">
+                      @for (dot of dots(m); track $index) {
+                        <i class="block size-2 rounded-full" [class]="dotClass(dot)"></i>
+                      }
+                    </span>
+                  </button>
+                }
+              </nav>
+
+              @if (d.truncated) {
+                <p class="mb-3 text-meta text-fg-muted">{{ 'annual.truncated' | transloco }}</p>
+              }
+
+              @if (groups().length === 0) {
+                <div class="rounded-card border border-border bg-surface p-6 text-center">
+                  @if (area() || mine()) {
+                    <p class="text-body text-fg-muted">{{ 'annual.empty.filtered' | transloco }}</p>
+                  } @else {
+                    <h2 class="font-display text-section font-bold text-fg">
+                      {{ 'annual.empty.title' | transloco }}
+                    </h2>
+                    <p class="mt-1 text-body text-fg-muted">
+                      {{ 'annual.empty.body' | transloco }}
+                    </p>
+                  }
+                </div>
+              }
+
+              <div data-testid="annual-yearlist">
+                @for (g of groups(); track g.month) {
+                  <section [id]="anchor(g.month)" class="scroll-mt-24">
+                    <h3 class="mt-6 mb-2 font-display text-section font-bold text-fg">
+                      {{ heading(g.month) }}
+                    </h3>
+                    @for (item of visible(g.month, g.items); track item.id) {
+                      <div
+                        class="mb-2 grid grid-cols-1 items-center gap-3 rounded-[10px] border border-border bg-surface px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+                        data-testid="annual-row"
+                      >
+                        <div class="min-w-0">
+                          <b class="block font-semibold [overflow-wrap:anywhere] text-fg">{{
+                            item.title
+                          }}</b>
+                          <span class="block text-meta text-fg-muted">{{ subtitle(item) }}</span>
+                          <app-req-pills [refs]="item.requirement_refs" />
+                        </div>
+                        <div class="flex items-center justify-between gap-3 sm:contents">
+                          <div>
+                            <app-badge [tone]="tone(item)">
+                              {{ status(item).key | transloco: status(item).params }}
+                            </app-badge>
+                          </div>
+                          <div>
+                            <app-annual-item-action
+                              [item]="item"
+                              [canPlan]="d.can_propose"
+                              [reminded]="reminded().has(item.id)"
+                              [busy]="reminding() === item.id"
+                              (remind)="remind($event)"
+                              (plan)="openProposal($event)"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    }
+                    @if (g.items.length > rowsPerMonth) {
+                      <button
+                        type="button"
+                        class="mt-1 text-ui font-semibold text-accent hover:underline"
+                        (click)="toggleMonth(g.month)"
+                        [attr.aria-expanded]="expanded().has(g.month)"
+                      >
+                        @if (expanded().has(g.month)) {
+                          {{ 'annual.list.showLess' | transloco }}
+                        } @else {
+                          {{ 'annual.list.showAll' | transloco: { count: g.items.length } }}
+                        }
+                      </button>
+                    }
+                  </section>
                 }
               </div>
             }
-
-            <div data-testid="annual-yearlist">
-              @for (g of groups(); track g.month) {
-                <section [id]="anchor(g.month)" class="scroll-mt-24">
-                  <h3 class="mt-6 mb-2 font-display text-section font-bold text-fg">
-                    {{ heading(g.month) }}
-                  </h3>
-                  @for (item of visible(g.month, g.items); track item.id) {
-                    <div
-                      class="mb-2 grid grid-cols-1 items-center gap-3 rounded-[10px] border border-border bg-surface px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
-                      data-testid="annual-row"
-                    >
-                      <div class="min-w-0">
-                        <b class="block font-semibold [overflow-wrap:anywhere] text-fg">{{
-                          item.title
-                        }}</b>
-                        <span class="block text-meta text-fg-muted">{{ subtitle(item) }}</span>
-                        <app-req-pills [refs]="item.requirement_refs" />
-                      </div>
-                      <div class="flex items-center justify-between gap-3 sm:contents">
-                        <div>
-                          <app-badge [tone]="tone(item)">
-                            {{ status(item).key | transloco: status(item).params }}
-                          </app-badge>
-                        </div>
-                        <div>
-                          @switch (item.action.kind) {
-                            @case ('remind') {
-                              <button
-                                type="button"
-                                [class]="actionClass"
-                                [disabled]="reminded().has(item.id) || reminding() === item.id"
-                                (click)="remind(item)"
-                              >
-                                {{
-                                  (reminded().has(item.id)
-                                    ? 'annual.actions.reminded'
-                                    : item.action.label_key
-                                  ) | transloco
-                                }}
-                              </button>
-                            }
-                            @case ('plan') {
-                              @if (d.can_propose) {
-                                <button
-                                  type="button"
-                                  [class]="planClass"
-                                  (click)="openProposal(item)"
-                                >
-                                  {{ item.action.label_key | transloco }}
-                                </button>
-                              } @else if (link(item); as l) {
-                                <!-- No tasks:write: plan it in the module itself. -->
-                                <a
-                                  [class]="actionClass"
-                                  [routerLink]="l.path"
-                                  [queryParams]="l.queryParams"
-                                  >{{ 'annual.actions.open' | transloco }}</a
-                                >
-                              }
-                            }
-                            @default {
-                              @if (link(item); as l) {
-                                <a
-                                  [class]="actionClass"
-                                  [routerLink]="l.path"
-                                  [queryParams]="l.queryParams"
-                                  >{{ item.action.label_key | transloco }}</a
-                                >
-                              }
-                            }
-                          }
-                        </div>
-                      </div>
-                    </div>
-                  }
-                  @if (g.items.length > rowsPerMonth) {
-                    <button
-                      type="button"
-                      class="mt-1 text-ui font-semibold text-accent hover:underline"
-                      (click)="toggleMonth(g.month)"
-                      [attr.aria-expanded]="expanded().has(g.month)"
-                    >
-                      @if (expanded().has(g.month)) {
-                        {{ 'annual.list.showLess' | transloco }}
-                      } @else {
-                        {{ 'annual.list.showAll' | transloco: { count: g.items.length } }}
-                      }
-                    </button>
-                  }
-                </section>
-              }
-            </div>
           }
         }
       }
@@ -325,14 +413,18 @@ export class AnnualCyclePage {
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly yearTab = viewChild<ElementRef<HTMLButtonElement>>('yearTab');
 
   protected readonly areas = AREA_FILTERS;
   protected readonly rowsPerMonth = ROWS_PER_MONTH;
-  protected readonly actionClass = ACTION;
-  protected readonly planClass = PLAN;
+  protected readonly textLink = TEXT_LINK;
   protected readonly pluralKey = pluralKey;
 
   protected readonly state = signal<State>({ status: 'loading' });
+  protected readonly view = signal<View>(
+    this.route.snapshot.queryParamMap.get('view') === 'year' ? 'year' : 'deadlines',
+  );
   protected readonly area = signal<AreaFilter | null>(this.initialArea());
   protected readonly mine = signal(this.route.snapshot.queryParamMap.get('mine') === '1');
   protected readonly expanded = signal<ReadonlySet<string>>(new Set());
@@ -357,6 +449,9 @@ export class AnnualCyclePage {
     const d = this.data();
     return d ? groupByMonth(d.months, d.items) : [];
   });
+  protected readonly deadlines = computed(() =>
+    nextDeadlines(this.data()?.items ?? [], this.today),
+  );
   protected readonly canPropose = computed(() => this.data()?.can_propose ?? false);
   protected readonly canSubscribe = computed(
     () => this.org.currentOrg()?.permissions.includes('reports:read') ?? false,
@@ -404,10 +499,33 @@ export class AnnualCyclePage {
     this.syncUrl();
   }
 
+  protected tab(on: boolean): string {
+    return `${TAB} ${on ? TAB_ON : TAB_OFF}`;
+  }
+
+  /**
+   * From a link inside "Neste frister" (the button that was clicked is gone after the
+   * switch): open the year view and put focus on its toggle, so keyboard and screen
+   * reader users land where the new content starts.
+   */
+  protected showYear(): void {
+    this.setView('year');
+    afterNextRender(() => this.yearTab()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected setView(view: View): void {
+    this.view.set(view);
+    this.syncUrl();
+  }
+
   private syncUrl(): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { area: this.area(), mine: this.mine() ? '1' : null },
+      queryParams: {
+        area: this.area(),
+        mine: this.mine() ? '1' : null,
+        view: this.view() === 'year' ? 'year' : null,
+      },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -489,10 +607,6 @@ export class AnnualCyclePage {
     return parts.filter(Boolean).join(' · ');
   }
 
-  protected link(item: YearItem) {
-    return internalLink(item.action.url);
-  }
-
   protected remind(item: YearItem): void {
     const orgId = this.org.currentOrgId();
     if (!orgId) {
@@ -540,7 +654,8 @@ export class AnnualCyclePage {
       return;
     }
     this.exporting.set(true);
-    this.reports.calendarIcs(orgId).subscribe({
+    // The endpoint defaults to the next 31 days; the file covers the next 12 months.
+    this.reports.calendarIcs(orgId, icsWindow(this.today)).subscribe({
       next: (blob) => {
         this.exporting.set(false);
         saveBlob(blob, 'arshjul.ics');

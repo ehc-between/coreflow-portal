@@ -32,7 +32,8 @@
     "gdpr": "GDPR – data protection",
     "eu_ai_act": "EU AI Act",
     "nis2": "NIS2 – cybersecurity",
-    "hs": "Common ISO requirements"
+    "hs": "Common ISO requirements",
+    "no_ik": "Statutory baseline (Norway)"
   },
   "formats": {
     "csv": "CSV",
@@ -795,5 +796,54 @@
       "title": "Everything CoreFlow can make",
       "description": "Every document and report you can make, with search and filters by module and standard."
     }
+  },
+  "statusLink": {
+    "body": "The full status, with key figures and trends, is in one place:",
+    "link": "Status and key figures"
+  },
+  "readiness": {
+    "title": "Ready for audit",
+    "intro": "For each standard: what is documented, what is missing and where to fill it in, and the reports you can make.",
+    "pick": "Standard",
+    "error": "We could not load the status for this standard. Try again.",
+    "empty": {
+      "title": "No standards chosen yet",
+      "body": "Choose the standards the organisation follows. Then you see what is missing before an audit.",
+      "cta": "Choose standards"
+    },
+    "coverage": "{{score}} % requirement coverage",
+    "counts": "{{covered}} of {{applicable}} requirements are documented",
+    "partial": "{{count}} partly documented",
+    "partialOne": "partly documented",
+    "nextAudit": "Next audit {{date}}",
+    "auditOverdue": "The audit was due {{date}}",
+    "stale": "{{count}} requirements have documentation older than a year",
+    "steps": {
+      "fill": {
+        "title": "Fill in what is missing",
+        "done": "All requirements are documented.",
+        "missing": "{{count}} requirements are missing documentation. Each one links to where you fill it in."
+      },
+      "make": {
+        "title": "Review and make the report",
+        "body": "Before the file is made you see what is still missing. You can make it anyway; the gaps are marked in the report."
+      },
+      "share": {
+        "title": "Download and share",
+        "body": "Made reports are kept with their version and date, so you can find what you sent."
+      }
+    },
+    "stepState": {
+      "done": "done",
+      "current": "next step",
+      "todo": "later"
+    },
+    "allGaps": "See all {{count}} missing",
+    "allGapsOne": "See the missing requirement",
+    "evidence": "See the documentation for each requirement",
+    "noReports": "There are no reports for this standard yet.",
+    "make": "Review and make",
+    "archive": "Open the archive",
+    "byRecipient": "Reports by recipient"
   }
 }

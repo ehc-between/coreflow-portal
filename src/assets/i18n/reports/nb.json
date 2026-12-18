@@ -32,7 +32,8 @@
     "gdpr": "GDPR – personvern",
     "eu_ai_act": "KI-forordningen (EU)",
     "nis2": "NIS2 – cybersikkerhet",
-    "hs": "Felles ISO-krav"
+    "hs": "Felles ISO-krav",
+    "no_ik": "Lovkrav i Grunnpakken"
   },
   "formats": {
     "csv": "CSV",
@@ -795,5 +796,54 @@
       "title": "Alt CoreFlow kan lage",
       "description": "Alle dokumenter og rapporter du kan lage, med søk og filter på modul og standard."
     }
+  },
+  "statusLink": {
+    "body": "Hele statusen, med nøkkeltall og utvikling, finner du på ett sted:",
+    "link": "Status og nøkkeltall"
+  },
+  "readiness": {
+    "title": "Klar for revisjon",
+    "intro": "For hver standard: hva som er dokumentert, hva som mangler og hvor du fyller det ut, og rapportene du kan lage.",
+    "pick": "Standard",
+    "error": "Vi fikk ikke hentet statusen for denne standarden. Prøv igjen.",
+    "empty": {
+      "title": "Ingen standarder er valgt ennå",
+      "body": "Velg standardene organisasjonen følger. Da ser du hva som mangler før en revisjon.",
+      "cta": "Velg standarder"
+    },
+    "coverage": "{{score}} % kravdekning",
+    "counts": "{{covered}} av {{applicable}} krav har dokumentasjon",
+    "partial": "{{count}} delvis dokumentert",
+    "partialOne": "delvis dokumentert",
+    "nextAudit": "Neste revisjon {{date}}",
+    "auditOverdue": "Revisjonen skulle vært {{date}}",
+    "stale": "{{count}} krav har dokumentasjon som er eldre enn ett år",
+    "steps": {
+      "fill": {
+        "title": "Fyll ut det som mangler",
+        "done": "Alle krav har dokumentasjon.",
+        "missing": "{{count}} krav mangler dokumentasjon. Hvert av dem lenker dit du fyller det ut."
+      },
+      "make": {
+        "title": "Se gjennom og lag rapporten",
+        "body": "Før filen lages, ser du hva som fortsatt mangler. Du kan lage den likevel; manglene merkes i rapporten."
+      },
+      "share": {
+        "title": "Last ned og del",
+        "body": "Ferdige rapporter lagres med versjon og dato, så du finner igjen det du sendte."
+      }
+    },
+    "stepState": {
+      "done": "ferdig",
+      "current": "neste steg",
+      "todo": "senere"
+    },
+    "allGaps": "Se alle {{count}} mangler",
+    "allGapsOne": "Se kravet som mangler",
+    "evidence": "Se dokumentasjonen for hvert krav",
+    "noReports": "Det finnes ingen rapporter for denne standarden ennå.",
+    "make": "Se gjennom og lag",
+    "archive": "Åpne arkivet",
+    "byRecipient": "Rapporter etter mottaker"
   }
 }

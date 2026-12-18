@@ -1,9 +1,9 @@
 {
   "title": "Year planner",
-  "intro": "Everything that happens regularly, in one place. We remind you well before each deadline.",
+  "intro": "Every deadline from all of CoreFlow in one place: what is overdue, what is coming up, and the recurring year planner.",
   "propose": "Suggest a year plan",
   "proposeFor": "Suggest a year plan for {{year}}",
-  "subscribe": "Subscribe in your calendar",
+  "subscribe": "Add to calendar",
   "subscribeFailed": "Could not create the calendar file. Try again.",
   "filters": {
     "label": "Show",
@@ -86,5 +86,47 @@
     "acceptedOne": "1 duty added to the year planner",
     "acceptFailed": "Could not add the duties to the year planner. Try again."
   },
-  "retry": "Try again"
+  "retry": "Try again",
+  "views": {
+    "label": "View",
+    "deadlines": "Next deadlines",
+    "year": "The whole year"
+  },
+  "deadlines": {
+    "groups": {
+      "overdue": "Overdue ({{count}})",
+      "week": "This week ({{count}})",
+      "month": "Later this month ({{count}})"
+    },
+    "due": "Due {{date}}",
+    "ownerNotSet": "Owner: Not set",
+    "noneOverdue": "Nothing is overdue.",
+    "unplanned": "{{count}} recurring duties have no plan yet.",
+    "unplannedOne": "1 recurring duty has no plan yet.",
+    "seeUnplanned": "See what is missing",
+    "later": "{{count}} more deadlines later in the year.",
+    "laterOne": "1 more deadline later in the year.",
+    "clear": {
+      "title": "No deadlines this month",
+      "later": "The next {{count}} deadlines come later in the year.",
+      "laterOne": "The next deadline comes later in the year.",
+      "nothingLater": "There are no deadlines in the next 12 months."
+    }
+  },
+  "why": {
+    "due": "Deadline set in {{module}}",
+    "review": "{{module}}: must be reviewed to stay valid",
+    "action": "{{module}}: closes a deviation or finding",
+    "recurring": "Recurring duty in {{module}}"
+  },
+  "alerts": {
+    "title": "Alerts and calendar",
+    "body": "You get a reminder before your own deadlines. Choose how you are notified.",
+    "settings": "Change alerts",
+    "calendarTitle": "In your calendar",
+    "calendarBody": "Download the deadlines for the next 12 months as a calendar file (.ics) and open it in Outlook, Google or Apple Calendar. Download it again to get new deadlines.",
+    "download": "Download calendar file",
+    "calendarNoAccess": "You need access to reports to download the calendar file."
+  },
+  "pageTitle": "Deadlines and year planner"
 }

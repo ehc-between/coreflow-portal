@@ -1,9 +1,9 @@
 {
   "title": "Årshjul",
-  "intro": "Alt som skal skje jevnlig, samlet på ett sted. Vi sier fra i god tid før fristen.",
+  "intro": "Alle frister fra hele CoreFlow på ett sted: det som har forfalt, det som kommer, og det faste årshjulet.",
   "propose": "Foreslå årshjul",
   "proposeFor": "Foreslå årshjul for {{year}}",
-  "subscribe": "Abonner i kalenderen",
+  "subscribe": "Legg i kalenderen",
   "subscribeFailed": "Kunne ikke lage kalenderfilen. Prøv igjen.",
   "filters": {
     "label": "Vis",
@@ -86,5 +86,47 @@
     "acceptedOne": "1 gjøremål er lagt i årshjulet",
     "acceptFailed": "Kunne ikke legge gjøremålene i årshjulet. Prøv igjen."
   },
-  "retry": "Prøv igjen"
+  "retry": "Prøv igjen",
+  "views": {
+    "label": "Visning",
+    "deadlines": "Neste frister",
+    "year": "Hele året"
+  },
+  "deadlines": {
+    "groups": {
+      "overdue": "Forfalt ({{count}})",
+      "week": "Denne uken ({{count}})",
+      "month": "Senere denne måneden ({{count}})"
+    },
+    "due": "Frist {{date}}",
+    "ownerNotSet": "Ansvarlig: Ikke satt",
+    "noneOverdue": "Ingenting har forfalt.",
+    "unplanned": "{{count}} faste gjøremål er ikke planlagt ennå.",
+    "unplannedOne": "1 fast gjøremål er ikke planlagt ennå.",
+    "seeUnplanned": "Se hva som mangler",
+    "later": "{{count}} frister til senere i året.",
+    "laterOne": "1 frist til senere i året.",
+    "clear": {
+      "title": "Ingen frister denne måneden",
+      "later": "De neste {{count}} fristene kommer senere i året.",
+      "laterOne": "Neste frist kommer senere i året.",
+      "nothingLater": "Det er ingen frister de neste 12 månedene."
+    }
+  },
+  "why": {
+    "due": "Frist satt i {{module}}",
+    "review": "{{module}}: må gjennomgås for å være gyldig",
+    "action": "{{module}}: lukker et avvik eller funn",
+    "recurring": "Fast gjøremål i {{module}}"
+  },
+  "alerts": {
+    "title": "Varsler og kalender",
+    "body": "Du får en påminnelse før dine egne frister. Velg hvordan du vil bli varslet.",
+    "settings": "Endre varsler",
+    "calendarTitle": "I kalenderen din",
+    "calendarBody": "Last ned fristene for de neste 12 månedene som en kalenderfil (.ics) og åpne den i Outlook, Google eller Apple Kalender. Last ned på nytt for å få med nye frister.",
+    "download": "Last ned kalenderfil",
+    "calendarNoAccess": "Du trenger tilgang til rapporter for å laste ned kalenderfilen."
+  },
+  "pageTitle": "Frister og årshjul"
 }

@@ -47,6 +47,7 @@ import { EntityTypesService } from '../../../core/kit/entity-types.service';
 import { providePageContext } from '../../../core/ai/page-context';
 import { pluralKey } from '../../../shared/i18n/plural';
 import { BasisSummary } from '../../../shared/requirement-locations/basis-summary';
+import { ReportsStatusLink } from '../../reports/components/status-link';
 
 /** Each readiness segment opens the requirements behind it in the workspace. */
 export function segmentLinks(
@@ -122,6 +123,7 @@ export function evidenceSources(
     ProgressRing,
     ReadinessBar,
     BasisSummary, // requirement-locations (L4)
+    ReportsStatusLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -136,6 +138,8 @@ export function evidenceSources(
       />
 
       <app-help-strip scope="standards" page="readiness" lesson="readiness" />
+      <!-- S5 #150: Rapporter › Status is the one full status view. -->
+      <app-reports-status-link class="mb-4" />
 
       @if (loading()) {
         <app-loading-state [rows]="3" />

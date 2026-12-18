@@ -242,3 +242,23 @@ export function shortStandardLabel(label: string): string {
   const cut = label.indexOf(' – ');
   return cut > 0 ? label.slice(0, cut) : label;
 }
+
+/**
+ * The report rows of one standard ("Klar for revisjon"): every per-standard output that
+ * makes a file, for that standard, with its own readiness.
+ */
+export function standardRows(std: StandardOutputs): ReportRow[] {
+  return std.items
+    .filter((o) => o.subject === 'standard' && o.kind !== 'register_export' && o.generates)
+    .map((output) => ({
+      id: `${output.key}:${std.standardKey}`,
+      output,
+      standardKey: std.standardKey,
+      standardLabelKey: std.labelKey,
+      standardCount: 1,
+      readiness: output.readiness,
+      file: null,
+      status: readinessStatus(output.readiness),
+      action: actionFor(output, output.readiness),
+    }));
+}

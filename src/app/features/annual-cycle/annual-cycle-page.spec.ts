@@ -73,7 +73,7 @@ const RESPONSE: YearResponse = {
   can_propose: true,
 };
 
-function setup(showReq = false) {
+function setup(showReq = false, view: string | null = 'year', permissions: string[] = []) {
   const api = {
     year: vi.fn(() => of(RESPONSE)),
     remind: vi.fn(() => of({ sent: true, already: false, recipient_name: 'Erik Larsen' })),
@@ -81,6 +81,7 @@ function setup(showReq = false) {
     accept: vi.fn(),
   };
   const notifications = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
+  const reports = { calendarIcs: vi.fn(() => of(new Blob())) };
   TestBed.configureTestingModule({
     imports: [AnnualCyclePage, TranslocoTestingModule.forRoot({ langs: { en: {} } })],
     providers: [
@@ -88,32 +89,33 @@ function setup(showReq = false) {
       provideRouter([]),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
+        useValue: { snapshot: { queryParamMap: convertToParamMap(view ? { view } : {}) } },
       },
       {
         provide: SelectedOrgService,
         useValue: {
           currentOrgId: signal('org-1'),
-          currentOrg: signal({ id: 'org-1', name: 'Acme', roles: [], permissions: [] }),
+          currentOrg: signal({ id: 'org-1', name: 'Acme', roles: [], permissions }),
         },
       },
       {
         provide: LanguageService,
         useValue: {
           active: signal('nb'),
+          locale: () => 'nb',
           translate: (key: string, params?: Record<string, unknown>) =>
             params ? `${key}:${JSON.stringify(params)}` : key,
         },
       },
       { provide: RequirementsVisibilityService, useValue: { show: signal(showReq) } },
       { provide: AnnualCycleApi, useValue: api },
-      { provide: ReportsApi, useValue: { calendarIcs: vi.fn() } },
+      { provide: ReportsApi, useValue: reports },
       { provide: NotificationService, useValue: notifications },
     ],
   });
   const fixture = TestBed.createComponent(AnnualCyclePage);
   fixture.detectChanges();
-  return { fixture, el: fixture.nativeElement as HTMLElement, api, notifications };
+  return { fixture, el: fixture.nativeElement as HTMLElement, api, notifications, reports };
 }
 
 describe('AnnualCyclePage', () => {
@@ -187,5 +189,81 @@ describe('AnnualCyclePage', () => {
     const gapRow = el.querySelectorAll('[data-testid="annual-row"]')[2];
     expect(gapRow.querySelector('button')).toBeNull();
     expect(gapRow.querySelector('a')?.getAttribute('href')).toBe('/audits');
+  });
+
+  it('leads with Neste frister: overdue and this week, one action each', async () => {
+    const { fixture, el } = setup(false, null);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="annual-strip"]')).toBeNull();
+    expect(el.querySelector('[data-testid="deadlines-overdue"]')).not.toBeNull();
+    const rows = Array.from(el.querySelectorAll('[data-testid="deadline-row"]'));
+    // The not-planned duty is summed up, not listed.
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row.querySelectorAll('a, button')).toHaveLength(1);
+    }
+    expect(rows[0].textContent).toContain('Brannvernopplæring');
+    expect(rows[0].textContent).toContain('annual.owner');
+    expect(rows[1].textContent).toContain('annual.deadlines.ownerNotSet');
+    expect(el.querySelector('[data-testid="deadlines-unplanned"]')).not.toBeNull();
+    // Alerts link to the user's own notification settings.
+    expect(el.querySelector('[data-testid="annual-alerts-settings"]')?.getAttribute('href')).toBe(
+      '/account/notifications',
+    );
+    // Without reports:read there is no calendar file.
+    expect(el.querySelector('[data-testid="annual-alerts-ics"]')).toBeNull();
+  });
+
+  it('switches to the year view from the unplanned banner', async () => {
+    const { fixture, el } = setup(false, null);
+    await fixture.whenStable();
+    el.querySelector<HTMLButtonElement>('[data-testid="deadlines-unplanned"] button')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="annual-strip"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="annual-view-year"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    // The clicked button is gone: focus lands on the year toggle.
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(el.querySelector('[data-testid="annual-view-year"]'));
+  });
+
+  it('shows the truncated notice in Neste frister too', async () => {
+    const { fixture, el, api } = setup(false, null);
+    api.year.mockReturnValue(of({ ...RESPONSE, truncated: true }));
+    (fixture.componentInstance as unknown as { load(): void }).load();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="deadlines-truncated"]')).not.toBeNull();
+  });
+
+  it('says all is clear when nothing is due this month', async () => {
+    const { fixture, el, api } = setup(false, null);
+    api.year.mockReturnValue(
+      of({
+        ...RESPONSE,
+        items: [item({ status: 'planned', due_at: '2099-01-01T00:00:00', month: '2099-01' })],
+      }),
+    );
+    (fixture.componentInstance as unknown as { load(): void }).load();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="deadlines-clear"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="deadline-row"]')).toBeNull();
+  });
+
+  it('downloads 12 months of deadlines as a calendar file with reports:read', async () => {
+    const { fixture, el, reports } = setup(false, null, ['reports:read']);
+    await fixture.whenStable();
+    URL.createObjectURL = vi.fn(() => 'blob:x');
+    URL.revokeObjectURL = vi.fn();
+    el.querySelector<HTMLElement>('[data-testid="annual-alerts-ics"] button')!.click();
+    await fixture.whenStable();
+    const [, query] = reports.calendarIcs.mock.calls[0] as unknown as [
+      string,
+      { from: string; to: string },
+    ];
+    expect(Number(query.to.slice(0, 4)) - Number(query.from.slice(0, 4))).toBe(1);
   });
 });

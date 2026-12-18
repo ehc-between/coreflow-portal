@@ -106,8 +106,10 @@ describe('annual i18n', () => {
 
   it('uses the prototype wording', () => {
     expect(nb.title).toBe('Årshjul');
+    // S5 #150: the page says what it is for (deadlines first); the menu label stays.
+    expect(nb.pageTitle).toBe('Frister og årshjul');
     expect(nb.intro).toBe(
-      'Alt som skal skje jevnlig, samlet på ett sted. Vi sier fra i god tid før fristen.',
+      'Alle frister fra hele CoreFlow på ett sted: det som har forfalt, det som kommer, og det faste årshjulet.',
     );
     expect(nb.proposeFor).toBe('Foreslå årshjul for {{year}}');
     expect(nb.status.overdue).toBe('Forfalt');

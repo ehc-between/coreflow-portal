@@ -43,11 +43,14 @@ import {
   isRecipient,
   shortStandardLabel,
 } from './report-groups';
+import { StandardReadiness } from './standard-readiness';
 
 interface HubData {
   readonly catalogue: readonly Output[];
   readonly standards: readonly StandardOutputs[];
   readonly choices: readonly StandardChoice[];
+  /** The enabled standards could not be read (not the same as none enabled). */
+  readonly standardsFailed: boolean;
   readonly files: readonly GeneratedOutput[];
   readonly pack: AuditPack | null;
 }
@@ -87,6 +90,7 @@ const FILES_LIMIT = 100;
     GenerateDialog,
     LoadingState,
     LocalDatePipe,
+    StandardReadiness,
   ],
   viewProviders: [provideSharedScope('reports', 'outputs')],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,6 +135,19 @@ const FILES_LIMIT = 100;
           <app-error-state bodyKey="reports.hub.error" (retry)="reload()" />
         }
         @case ('loaded') {
+          @if (canStandards() && !recipient()) {
+            <app-standard-readiness
+              [standards]="choices()"
+              [outputs]="standardOutputs()"
+              [archiveLink]="archiveLink()"
+              [failed]="standardsFailed()"
+              (retry)="reload()"
+              (make)="openDialog($event)"
+            />
+            <h2 class="mb-3 font-display text-section font-bold text-fg">
+              {{ 'reports.readiness.byRecipient' | transloco }}
+            </h2>
+          }
           <div
             class="grid grid-cols-1 gap-[18px]"
             [class.min-[860px]:grid-cols-2]="!recipient()"
@@ -367,6 +384,11 @@ export class ReportsHub {
   });
   protected readonly pack = computed(() => this.data()?.pack ?? null);
   protected readonly choices = computed(() => this.data()?.choices ?? []);
+  protected readonly standardOutputs = computed(() => this.data()?.standards ?? []);
+  protected readonly standardsFailed = computed(() => this.data()?.standardsFailed ?? false);
+  protected readonly archiveLink = computed(() =>
+    this.reportsOpen() ? '/reports/saved' : '/library/saved',
+  );
 
   private readonly groups = computed<ReportGroup[]>(() => {
     const data = this.data();
@@ -503,7 +525,7 @@ export class ReportsHub {
           forkJoin({
             standards: withStandards
               ? this.loadStandards(orgId, lang, list.items)
-              : of({ standards: [], choices: [] }),
+              : of({ standards: [], choices: [], failed: false }),
             files: this.outputs.generated(orgId, { current: true, limit: FILES_LIMIT }).pipe(
               map((g) => g.items),
               catchError(() => of([] as GeneratedOutput[])),
@@ -521,6 +543,7 @@ export class ReportsHub {
                 catalogue: list.items,
                 standards: rest.standards.standards,
                 choices: rest.standards.choices,
+                standardsFailed: rest.standards.failed,
                 files: rest.files,
                 pack: rest.pack,
               }),
@@ -542,7 +565,7 @@ export class ReportsHub {
     orgId: string,
     lang: string,
     catalogue: readonly Output[],
-  ): Observable<{ standards: StandardOutputs[]; choices: StandardChoice[] }> {
+  ): Observable<{ standards: StandardOutputs[]; choices: StandardChoice[]; failed: boolean }> {
     const wanted = new Set(
       catalogue
         .filter((o) => o.subject === 'standard' && o.kind !== 'register_export')
@@ -554,7 +577,7 @@ export class ReportsHub {
         const choices = enabled.map((f) => ({ key: f.standard_key, name: f.name }));
         const used = enabled.filter((f) => wanted.has(frameworkOf(f.standard_key)));
         if (used.length === 0) {
-          return of({ standards: [], choices });
+          return of({ standards: [], choices, failed: false });
         }
         return forkJoin(
           used.map((f) =>
@@ -573,10 +596,12 @@ export class ReportsHub {
           map((all) => ({
             standards: all.filter((s): s is StandardOutputs => s !== null),
             choices,
+            failed: false,
           })),
         );
       }),
-      catchError(() => of({ standards: [], choices: [] })),
+      // Not "no standards": the readiness section shows an error with retry.
+      catchError(() => of({ standards: [], choices: [], failed: true })),
     );
   }
 }

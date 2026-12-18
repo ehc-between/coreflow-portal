@@ -240,4 +240,25 @@ describe('library redirects', () => {
     await router.navigateByUrl('/library?module=privacy');
     expect(router.url).toBe('/library?module=privacy');
   });
+
+  it('says the standards could not be read instead of "none chosen" when frameworks fail', async () => {
+    const http = setup(['reports:read', 'standards:read'], ['reports', 'standards']);
+    const fixture = TestBed.createComponent(ReportsHub);
+    fixture.detectChanges();
+    await tick();
+    http
+      .expectOne((r) => r.url === `${ROOT}/outputs` && r.params.get('readiness') === 'true')
+      .flush({ items: [output()], audiences: [], kinds: [] });
+    http.expectOne((r) => r.url === `${ROOT}/generated-outputs`).flush({ items: [], total: 0 });
+    http
+      .expectOne(`${ROOT}/frameworks`)
+      .flush({ detail: 'down' }, { status: 500, statusText: 'Server Error' });
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="standard-readiness-failed"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="standard-readiness-empty"]')).toBeNull();
+    // The recipient groups still show.
+    expect(el.querySelector('[data-testid="reports-group-auditor"]')).not.toBeNull();
+  });
 });
