@@ -694,5 +694,9 @@
       "approved": "Accepted",
       "rejected": "Rejected"
     }
+  },
+  "policyHome": {
+    "text": "Policies live in Documents. The Company page shows them together with roles, objectives and scope.",
+    "link": "Go to Company"
   }
 }

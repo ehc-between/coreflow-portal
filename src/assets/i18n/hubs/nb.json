@@ -143,11 +143,10 @@
   },
   "documents": {
     "title": "Dokumenter",
-    "introBefore": "Alt som ikke er en arbeidsprosedyre: policyer, planer, avtalemaler, eksterne standarder og lover, og arkivet. Prosedyrene finner du i ",
+    "introBefore": "Finn, legg til og hold styrende dokumenter og dokumentasjon oppdatert. Arbeidsprosedyrene finner du i ",
     "introLink": "Håndbok",
     "introAfter": ".",
-    "newDocument": "+ Nytt dokument",
-    "addExternal": "Registrer eksternt dokument",
+    "newDocument": "Legg til dokument",
     "tiles": {
       "policies": {
         "label": "Policyer",
@@ -163,15 +162,15 @@
       },
       "external": {
         "label": "Eksterne dokumenter",
-        "hint": "Standarder, lover og kundekrav"
+        "hint": "Standarder, lover, kundekrav og sertifikater"
       },
       "archive": {
-        "label": "Arkiv",
-        "hint": "Godkjente rapporter og referater"
+        "label": "Ferdige rapporter",
+        "hint": "Rapporter og referater som er laget og lagret. Ikke utgåtte dokumenter."
       },
-      "waiting": {
-        "label": "Venter på deg",
-        "hint": "Godkjenning eller lesebekreftelse"
+      "procedures": {
+        "label": "Rutiner og prosedyrer",
+        "hint": "Slik gjør vi det. Ligger i Håndbok."
       }
     },
     "otherPlans": "Planer i andre registre:",
@@ -182,7 +181,9 @@
       "document": "Dokument",
       "type": "Type",
       "status": "Status",
-      "nextReview": "Neste gjennomgang"
+      "nextReview": "Neste gjennomgang",
+      "owner": "Eier",
+      "action": "Neste steg"
     },
     "version": "versjon {{rev}}",
     "allDocuments": "Alle dokumenter →",
@@ -203,12 +204,113 @@
     "links": {
       "register": "Dokumentregister",
       "campaigns": "Lesekampanjer",
-      "readConfirm": "Lesebekreftelser"
+      "readConfirm": "Lesebekreftelser",
+      "all": "Alle dokumenter",
+      "types": "Dokumenttyper og nummerering",
+      "retention": "Oppbevaringsregler",
+      "waiting": "Venter på deg",
+      "retired": "Utgåtte dokumenter"
     },
     "systemTypes": {
       "process": "Prosessbeskrivelse",
       "scope": "Omfang",
       "context_analysis": "Kontekstanalyse"
+    },
+    "search": {
+      "label": "Finn et dokument",
+      "placeholder": "Søk etter tittel, nummer, eier eller innhold",
+      "results": "Treff for «{{query}}»",
+      "clear": "Fjern søket",
+      "count": "{{count}} treff",
+      "noneTitle": "Ingen dokumenter passer",
+      "noneBody": "Prøv et annet ord, eller se gjennom alle dokumentene.",
+      "all": "Se alle dokumenter",
+      "partial": "Søket i innholdet svarte ikke. Treffene over er bare fra titler og nummer."
+    },
+    "needs": {
+      "title": "Trenger handling",
+      "waiting": "Venter på deg ({{count}}) →",
+      "kind": {
+        "reviewOverdue": "Gjennomgang forfalt",
+        "missingPolicy": "Mangler",
+        "awaitingApproval": "Venter på godkjenning",
+        "reviewSoon": "Gjennomgang snart"
+      },
+      "why": {
+        "reviewOverdue": "Et dokument som ikke er gjennomgått, kan være utdatert.",
+        "missingPolicy": "Standardene organisasjonen følger, krever denne policyen.",
+        "awaitingApproval": "Dokumentet gjelder ikke før det er godkjent.",
+        "reviewSoon": "Sjekk at innholdet fortsatt stemmer før fristen."
+      },
+      "owner": "Eier: {{name}}",
+      "noOwner": "Ikke satt",
+      "due": "Frist: {{date}}",
+      "action": {
+        "review": "Gjennomgå",
+        "approve": "Godkjenn",
+        "open": "Åpne",
+        "draft": "Lag utkast",
+        "seePolicies": "Se policyene"
+      },
+      "actionAria": "{{action}}: {{title}}",
+      "showAll": "Vis alle ({{count}})",
+      "allCurrentTitle": "Alt er à jour",
+      "allCurrentBody": "Ingen dokumenter, rutiner eller prosedyrer har forfalt gjennomgang. Ingen dokumenter her venter på godkjenning, og ingen påkrevde policyer mangler.",
+      "handbookNote": "Gjennomganger av rutiner og prosedyrer er tatt med. Alt annet om dem finner du i Håndbok.",
+      "handbookLink": "Gå til Håndbok",
+      "inHandbook": "I Håndbok",
+      "proceduresFailed": "Kunne ikke hente gjennomgangene for rutiner og prosedyrer. Resten av listen er oppdatert. Se rutinene i Håndbok."
+    },
+    "browse": {
+      "title": "Finn etter hva dokumentet er til",
+      "intro": "Du trenger ikke vite hvor et dokument er lagret. Velg det som ligner mest."
+    },
+    "policyHome": {
+      "text": "Policyene har hjemmet sitt her, med versjoner og godkjenning. Bedriften viser dem sammen med roller, mål og omfang.",
+      "link": "Gå til Bedriften"
+    },
+    "rowAction": {
+      "approve": "Godkjenn",
+      "review": "Gjennomgå",
+      "continue": "Fortsett",
+      "open": "Åpne"
+    },
+    "structure": {
+      "title": "Etter oppbygning",
+      "intro": "For deg som vil se hvordan dokumentene er organisert: register, typer og regler."
+    },
+    "add": {
+      "title": "Hva vil du legge til?",
+      "intro": "Velg det som passer best. Du kan endre type senere.",
+      "close": "Lukk",
+      "choices": {
+        "policy": {
+          "label": "En policy",
+          "hint": "Det ledelsen forplikter seg til, for eksempel informasjonssikkerhet eller kvalitet"
+        },
+        "procedure": {
+          "label": "En rutine eller prosedyre",
+          "hint": "Hvordan en jobb gjøres, steg for steg."
+        },
+        "plan": {
+          "label": "En plan",
+          "hint": "Beredskap, opplæring, revisjon eller annen plan"
+        },
+        "external": {
+          "label": "En fil fra andre",
+          "hint": "Standard, lov, kundekrav, sertifikat eller rapport. Du legger ved filen."
+        },
+        "template": {
+          "label": "Noe fra en mal",
+          "hint": "Start fra et ferdig utkast"
+        },
+        "other": {
+          "label": "Noe annet",
+          "hint": "Et annet styrende dokument"
+        }
+      },
+      "inHandbook": "Vises i Håndbok.",
+      "pickType": "Du velger type i skjemaet."
     }
   },
   "templates": {
@@ -221,14 +323,15 @@
     "emptyBody": "Maler lages i Innstillinger under Dokumenter."
   },
   "archive": {
-    "title": "Arkiv",
-    "intro": "Godkjente rapporter og referater som er låst og arkivert. Hver versjon lagres uendret.",
-    "total": "{{count}} filer i arkivet",
+    "title": "Ferdige rapporter",
+    "intro": "Rapporter og referater som er låst og lagret. Hver versjon lagres uendret. Utgåtte styrende dokumenter ligger ikke her.",
+    "total": "{{count}} lagrede filer",
     "more": "Vis flere",
-    "emptyTitle": "Arkivet er tomt",
+    "emptyTitle": "Ingen ferdige rapporter ennå",
     "emptyBody": "Rapporter du lager under Rapporter, havner her når de er ferdige.",
     "emptyCta": "Gå til Rapporter",
-    "deleted": "Slettede dokumenter"
+    "deleted": "Slettede dokumenter",
+    "retired": "Utgåtte dokumenter →"
   },
   "waiting": {
     "title": "Venter på deg",

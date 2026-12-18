@@ -90,13 +90,21 @@ type State = 'loading' | 'error' | 'ready';
               ctaLink="/reports"
             />
           }
-          @if (canManageOrg()) {
-            <p class="mt-4 text-ui">
+          <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-ui">
+            <!-- Saved reports are not retired controlled documents (S4, #149). -->
+            <a
+              routerLink="/documents/all"
+              [queryParams]="{ status: 'obsolete' }"
+              [class]="link"
+              data-testid="archive-retired"
+              >{{ 'hubs.archive.retired' | transloco }}</a
+            >
+            @if (canManageOrg()) {
               <a routerLink="/settings/deleted-documents" [class]="link">{{
                 'hubs.archive.deleted' | transloco
               }}</a>
-            </p>
-          }
+            }
+          </p>
         }
       }
     </div>

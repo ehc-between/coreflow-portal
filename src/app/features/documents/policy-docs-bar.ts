@@ -29,7 +29,7 @@ export const CONTEXT_DOCUMENT_TYPES = ['policy', 'scope', 'context_analysis'] as
 @Component({
   selector: 'app-policy-docs-bar',
   imports: [RouterLink, TranslocoPipe, Icon],
-  viewProviders: [provideSharedScope('context')],
+  viewProviders: [provideSharedScope('context', 'documents')],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mb-3 flex flex-col gap-3" data-testid="policy-docs-bar">
@@ -60,6 +60,14 @@ export const CONTEXT_DOCUMENT_TYPES = ['policy', 'scope', 'context_analysis'] as
           </a>
         }
       </div>
+      @if (type() === 'policy') {
+        <p class="text-ui text-fg-muted" data-testid="policy-home">
+          {{ 'documents.policyHome.text' | transloco }}
+          <a routerLink="/company" class="font-semibold text-accent hover:underline">{{
+            'documents.policyHome.link' | transloco
+          }}</a>
+        </p>
+      }
       @if (type() === 'policy' && missing().length) {
         <div
           class="flex flex-col gap-2 rounded-tile border border-warn/40 bg-warn-soft p-3"

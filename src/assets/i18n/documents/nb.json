@@ -694,5 +694,9 @@
       "approved": "Godtatt",
       "rejected": "Avvist"
     }
+  },
+  "policyHome": {
+    "text": "Policyene har hjemmet sitt i Dokumenter. Bedriften viser dem sammen med roller, mål og omfang.",
+    "link": "Gå til Bedriften"
   }
 }

@@ -150,6 +150,184 @@ export function sortWaiting(items: readonly WorkItem[]): WorkItem[] {
   });
 }
 
+// --- Trenger handling (S4, #149) ------------------------------------------------------
+
+/** Days ahead a periodic review counts as "due soon" in Trenger handling. */
+export const REVIEW_SOON_DAYS = 30;
+
+/** Why an item is in Trenger handling. */
+export type NeedKind = 'reviewOverdue' | 'missingPolicy' | 'awaitingApproval' | 'reviewSoon';
+
+/** One item of "Trenger handling": what, why, who, when and one action. */
+export interface NeedItem {
+  readonly id: string;
+  readonly kind: NeedKind;
+  /** The document title, or null when `titleKey` names it (a missing policy). */
+  readonly title: string | null;
+  readonly titleKey: string | null;
+  readonly owner: string | null;
+  /** ISO date the item is due, when it has one. */
+  readonly due: string | null;
+  readonly overdue: boolean;
+  readonly tone: BadgeTone;
+  /** `hubs.documents.needs.action.<action>`. */
+  readonly action: 'review' | 'approve' | 'open' | 'draft' | 'seePolicies';
+  readonly link: string | readonly string[];
+  readonly query?: Readonly<Record<string, string>>;
+  /** A work procedure (Håndbok), listed here so its review is not missed. */
+  readonly handbook?: boolean;
+}
+
+/** What the user may do, as far as Trenger handling needs it. */
+export interface NeedPermissions {
+  readonly draft: boolean;
+  readonly approve: boolean;
+  /** May draft a policy from Bedriften's policy form (`context:write`). */
+  readonly writePolicies: boolean;
+}
+
+const NEED_ORDER: Readonly<Record<NeedKind, number>> = {
+  reviewOverdue: 0,
+  missingPolicy: 1,
+  awaitingApproval: 2,
+  reviewSoon: 3,
+};
+
+/**
+ * Trenger handling: approved documents whose review is overdue or due within 30 days,
+ * documents waiting for approval, and policies the standards expect that the
+ * organisation does not have yet. Overdue first, then missing, waiting, due soon.
+ * `procedures` (Håndbok documents) add their overdue and due-soon reviews only, marked
+ * `handbook`; one already among `documents` is not listed twice.
+ */
+export function needsAction(
+  documents: readonly DocumentSummary[],
+  missingPolicyKinds: readonly string[],
+  can: NeedPermissions,
+  now: Date = new Date(),
+  procedures: readonly DocumentSummary[] = [],
+): NeedItem[] {
+  const items: NeedItem[] = [];
+  const review = (doc: DocumentSummary, handbook: boolean): void => {
+    if (doc.status !== 'approved' || !doc.next_review_at) {
+      return;
+    }
+    const days = daysUntil(doc.next_review_at, now);
+    const overdue = days < 0 || !!doc.review_overdue;
+    if (!overdue && days > REVIEW_SOON_DAYS) {
+      return;
+    }
+    items.push({
+      title: doc.title,
+      titleKey: null,
+      owner: doc.owner_name ?? null,
+      id: `review-${doc.id}`,
+      kind: overdue ? 'reviewOverdue' : 'reviewSoon',
+      due: doc.next_review_at,
+      overdue,
+      tone: overdue ? 'fail' : 'warn',
+      action: can.draft ? 'review' : 'open',
+      link: ['/documents', doc.id],
+      ...(handbook ? { handbook: true } : {}),
+    });
+  };
+  const listed = new Set(documents.map((d) => d.id));
+  for (const doc of documents) {
+    const base = { title: doc.title, titleKey: null, owner: doc.owner_name ?? null };
+    if (doc.status === 'in_review') {
+      items.push({
+        ...base,
+        id: `approve-${doc.id}`,
+        kind: 'awaitingApproval',
+        due: null,
+        overdue: false,
+        tone: 'warn',
+        action: can.approve ? 'approve' : 'open',
+        link: ['/documents', doc.id],
+      });
+      continue;
+    }
+    review(doc, false);
+  }
+  for (const doc of procedures) {
+    if (!listed.has(doc.id)) {
+      listed.add(doc.id);
+      review(doc, true);
+    }
+  }
+  for (const kind of missingPolicyKinds) {
+    items.push({
+      id: `missing-${kind}`,
+      kind: 'missingPolicy',
+      title: null,
+      titleKey: `context.policyKinds.${kind}`,
+      owner: null,
+      due: null,
+      overdue: false,
+      tone: 'warn',
+      action: can.writePolicies ? 'draft' : 'seePolicies',
+      link: can.writePolicies ? '/context/policies/new' : '/documents/all',
+      query: can.writePolicies ? { kind } : { kind: 'policy' },
+    });
+  }
+  return items.sort(
+    (a, b) =>
+      NEED_ORDER[a.kind] - NEED_ORDER[b.kind] ||
+      (a.due ?? '9999').localeCompare(b.due ?? '9999') ||
+      (a.title ?? '').localeCompare(b.title ?? ''),
+  );
+}
+
+/** The one action of a document row (`hubs.documents.rowAction.<action>`). */
+export type RowAction = 'approve' | 'review' | 'continue' | 'open';
+
+export function rowAction(
+  doc: DocumentSummary,
+  can: Pick<NeedPermissions, 'draft' | 'approve'>,
+  now: Date = new Date(),
+): RowAction {
+  if (doc.status === 'in_review') {
+    return can.approve ? 'approve' : 'open';
+  }
+  if (doc.status === 'draft') {
+    return can.draft ? 'continue' : 'open';
+  }
+  if (
+    doc.status === 'approved' &&
+    can.draft &&
+    doc.next_review_at &&
+    (doc.review_overdue || daysUntil(doc.next_review_at, now) <= REVIEW_SOON_DAYS)
+  ) {
+    return 'review';
+  }
+  return 'open';
+}
+
+/** Search a loaded list by title, number, type or owner (instant, before the server answers). */
+export function matchesQuery(
+  doc: Pick<DocumentSummary, 'title' | 'doc_code' | 'type_name' | 'owner_name'>,
+  query: string,
+): boolean {
+  const q = query.trim().toLocaleLowerCase();
+  if (!q) {
+    return true;
+  }
+  return [doc.title, doc.doc_code, doc.type_name, doc.owner_name].some((v) =>
+    (v ?? '').toLocaleLowerCase().includes(q),
+  );
+}
+
+/** Documents in Håndbok, counted from the types' own counts (null when unknown). */
+export function handbookCount(
+  types: readonly (TypeFlag & { readonly document_count?: number })[],
+): number | null {
+  const handbook = types.filter((t) => isHandbookType(t.key, types));
+  if (!handbook.length) {
+    return null;
+  }
+  return handbook.reduce((sum, t) => sum + (t.document_count ?? 0), 0);
+}
+
 /** Unique readable requirement labels of a row (`iso27001-2022:A.5.15.r1` -> one chip). */
 export function requirementLabels(
   refs: readonly string[] | null | undefined,

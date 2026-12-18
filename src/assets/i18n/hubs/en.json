@@ -143,11 +143,10 @@
   },
   "documents": {
     "title": "Documents",
-    "introBefore": "Everything that is not a work procedure: policies, plans, agreement templates, external standards and laws, and the archive. You find the procedures in the ",
+    "introBefore": "Find, add and keep controlled documents and evidence up to date. Work procedures are in the ",
     "introLink": "Handbook",
     "introAfter": ".",
-    "newDocument": "+ New document",
-    "addExternal": "Register external document",
+    "newDocument": "Add document",
     "tiles": {
       "policies": {
         "label": "Policies",
@@ -155,23 +154,23 @@
       },
       "plans": {
         "label": "Plans",
-        "hint": "Preparedness, training, audits"
+        "hint": "Emergency, training, audit"
       },
       "templates": {
         "label": "Templates",
-        "hint": "Start from a ready draft"
+        "hint": "Start from a ready-made draft"
       },
       "external": {
         "label": "External documents",
-        "hint": "Standards, laws and customer requirements"
+        "hint": "Standards, laws, customer requirements and certificates"
       },
       "archive": {
-        "label": "Archive",
-        "hint": "Approved reports and minutes"
+        "label": "Finished reports",
+        "hint": "Reports and minutes that have been produced and saved. Not retired documents."
       },
-      "waiting": {
-        "label": "Waiting for you",
-        "hint": "Approval or read confirmation"
+      "procedures": {
+        "label": "Routines and procedures",
+        "hint": "How we do things. Kept in the Handbook."
       }
     },
     "otherPlans": "Plans in other registers:",
@@ -182,7 +181,9 @@
       "document": "Document",
       "type": "Type",
       "status": "Status",
-      "nextReview": "Next review"
+      "nextReview": "Next review",
+      "owner": "Owner",
+      "action": "Next step"
     },
     "version": "version {{rev}}",
     "allDocuments": "All documents →",
@@ -203,12 +204,113 @@
     "links": {
       "register": "Document register",
       "campaigns": "Read campaigns",
-      "readConfirm": "Read confirmations"
+      "readConfirm": "Read confirmations",
+      "all": "All documents",
+      "types": "Document types and numbering",
+      "retention": "Retention rules",
+      "waiting": "Waiting for you",
+      "retired": "Retired documents"
     },
     "systemTypes": {
       "process": "Process description",
       "scope": "Scope",
       "context_analysis": "Context analysis"
+    },
+    "search": {
+      "label": "Find a document",
+      "placeholder": "Search by title, number, owner or content",
+      "results": "Results for “{{query}}”",
+      "clear": "Clear search",
+      "count": "{{count}} results",
+      "noneTitle": "No documents match",
+      "noneBody": "Try another word, or browse all documents.",
+      "all": "See all documents",
+      "partial": "The content search did not respond. The results above are from titles and numbers only."
+    },
+    "needs": {
+      "title": "Needs action",
+      "waiting": "Waiting for you ({{count}}) →",
+      "kind": {
+        "reviewOverdue": "Review overdue",
+        "missingPolicy": "Missing",
+        "awaitingApproval": "Waiting for approval",
+        "reviewSoon": "Review soon"
+      },
+      "why": {
+        "reviewOverdue": "A document that has not been reviewed may be out of date.",
+        "missingPolicy": "The standards the organisation follows require this policy.",
+        "awaitingApproval": "The document does not apply until it is approved.",
+        "reviewSoon": "Check that the content is still right before the due date."
+      },
+      "owner": "Owner: {{name}}",
+      "noOwner": "Not set",
+      "due": "Due: {{date}}",
+      "action": {
+        "review": "Review",
+        "approve": "Approve",
+        "open": "Open",
+        "draft": "Draft it",
+        "seePolicies": "See policies"
+      },
+      "actionAria": "{{action}}: {{title}}",
+      "showAll": "Show all ({{count}})",
+      "allCurrentTitle": "Everything is up to date",
+      "allCurrentBody": "No document, routine or procedure has an overdue review. No document here is waiting for approval, and no required policy is missing.",
+      "handbookNote": "Reviews of routines and procedures are included. Everything else about them is in the Handbook.",
+      "handbookLink": "Go to the Handbook",
+      "inHandbook": "In the Handbook",
+      "proceduresFailed": "Could not load the reviews of routines and procedures. The rest of the list is up to date. See the routines in the Handbook."
+    },
+    "browse": {
+      "title": "Find by what the document is for",
+      "intro": "You do not need to know where a document is stored. Pick the closest match."
+    },
+    "policyHome": {
+      "text": "Policies live here, with versions and approval. The Company page shows them together with roles, objectives and scope.",
+      "link": "Go to Company"
+    },
+    "rowAction": {
+      "approve": "Approve",
+      "review": "Review",
+      "continue": "Continue",
+      "open": "Open"
+    },
+    "structure": {
+      "title": "By structure",
+      "intro": "For when you want to see how the documents are organised: register, types and rules."
+    },
+    "add": {
+      "title": "What do you want to add?",
+      "intro": "Pick the closest match. You can change the type later.",
+      "close": "Close",
+      "choices": {
+        "policy": {
+          "label": "A policy",
+          "hint": "What management commits to, for example information security or quality"
+        },
+        "procedure": {
+          "label": "A routine or procedure",
+          "hint": "How a job is done, step by step."
+        },
+        "plan": {
+          "label": "A plan",
+          "hint": "Emergency, training, audit or another plan"
+        },
+        "external": {
+          "label": "A file from others",
+          "hint": "A standard, law, customer requirement, certificate or report. You attach the file."
+        },
+        "template": {
+          "label": "Something from a template",
+          "hint": "Start from a ready-made draft"
+        },
+        "other": {
+          "label": "Something else",
+          "hint": "Another controlled document"
+        }
+      },
+      "inHandbook": "Shows in the Handbook.",
+      "pickType": "You pick the type in the form."
     }
   },
   "templates": {
@@ -221,14 +323,15 @@
     "emptyBody": "Templates are created in Settings under Documents."
   },
   "archive": {
-    "title": "Archive",
-    "intro": "Approved reports and minutes, locked and archived. Every version is kept unchanged.",
-    "total": "{{count}} files in the archive",
+    "title": "Finished reports",
+    "intro": "Reports and minutes that are locked and saved. Every version is kept unchanged. Retired controlled documents are not here.",
+    "total": "{{count}} saved files",
     "more": "Show more",
-    "emptyTitle": "The archive is empty",
+    "emptyTitle": "No finished reports yet",
     "emptyBody": "Reports you create under Reports land here when they are final.",
     "emptyCta": "Go to Reports",
-    "deleted": "Deleted documents"
+    "deleted": "Deleted documents",
+    "retired": "Retired documents →"
   },
   "waiting": {
     "title": "Waiting for you",
