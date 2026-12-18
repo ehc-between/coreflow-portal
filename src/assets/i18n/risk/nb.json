@@ -56,7 +56,18 @@
     "acceptedAbove": "{{ count }} akseptert over den",
     "awaitingCheck": "{{ count }} fullførte tiltak venter på kontroll av effekt.",
     "seeAll": "Se alle",
-    "aboveAppetitePlain": "Høyere enn dere godtar"
+    "aboveAppetitePlain": "Høyere enn dere godtar",
+    "purpose": "Se hva som trenger oppfølging, finn en risiko i registeret og se helheten i varmekartet.",
+    "registerTitle": "Risikoregisteret",
+    "registerHint": "Søk i alle risikoer, eller åpne en av snarveiene under.",
+    "searchLabel": "Søk i risikoregisteret",
+    "searchPlaceholder": "Søk på tittel eller kode",
+    "searchAction": "Søk",
+    "openRegister": "Åpne hele registeret ({{ count }})",
+    "analysisTitle": "Analyse",
+    "analysisHint": "Varmekart, status og anvendelseserklæring for deg som vil se helheten.",
+    "reportHazard": "Meld fra om en fare",
+    "readerHint": "Du kan lese risikoene. Ser du en fare eller noe som nesten gikk galt, meld fra. Det registreres som et avvik og følges opp som en HMS-hendelse."
   },
   "setup": {
     "done": "Risikostyring er satt opp med en 5x5-matrise og et risikoregister for virksomheten.",
@@ -264,7 +275,8 @@
       "ownership": "Eier og gjennomgang",
       "contextHint": "Hva som er utsatt, og hva som kan gå galt.",
       "residualHint": "Risikoen som er igjen når tiltakene er på plass.",
-      "ownershipHint": "Hvem som følger opp, og hvor ofte den gjennomgås."
+      "ownershipHint": "Hvem som følger opp, og hvor ofte den gjennomgås.",
+      "review": "Kontroller vurderingen"
     },
     "inherentLegend": "Vurder risikoen slik den er i dag, før planlagte tiltak",
     "residualLegend": "Vurder risikoen du forventer når tiltakene er på plass",
@@ -278,12 +290,14 @@
     "steps": {
       "describe": "Beskriv",
       "assess": "Vurder",
-      "treat": "Behandle"
+      "treat": "Behandle",
+      "review": "Kontroller og lagre"
     },
     "stepHints": {
       "describe": "Si hva som kan gå galt, hva det rammer og hvem som eier risikoen.",
       "assess": "Vurder risikoen slik den er i dag, med kontrollene dere allerede har.",
-      "treat": "Bestem hva som skal gjøres, hvilke kontroller som gjelder og hva som gjenstår."
+      "treat": "Bestem hva som skal gjøres, hvilke kontroller som gjelder og hva som gjenstår.",
+      "review": "Se over det du har fylt inn. Velg Endre for å gå tilbake til et steg."
     },
     "next": "Neste",
     "back": "Tilbake",
@@ -292,7 +306,33 @@
     "controlsHint": "Valgte kontroller merkes som dokumentert av denne risikoen.",
     "appetiteNote": "Risikoer med mer enn {{ score }} poeng må behandles eller aksepteres formelt.",
     "residualAfterStrategy": "Velg en behandlingsstrategi først. Vurder deretter risikoen du forventer etter tiltakene.",
-    "fixFields": "Rett feltene som er markert."
+    "fixFields": "Rett feltene som er markert.",
+    "stepKinds": {
+      "input": "Du fyller inn",
+      "review": "Se over, lagre"
+    },
+    "review": {
+      "incomplete": "Vurderingen er ikke fullført: sannsynlighet og konsekvens mangler. Du kan lagre nå og fullføre senere.",
+      "goAssess": "Gå til Vurder",
+      "residualMissing": "Du har valgt å redusere risikoen, men ikke vurdert restrisikoen. Du kan gjøre det når tiltakene er planlagt.",
+      "change": "Endre",
+      "changeField": "Endre {{ field }}",
+      "controls": "{{ count }} valgt",
+      "intervalDefault": "Settes ut fra registerets intervall"
+    },
+    "output": {
+      "title": "Når du lagrer",
+      "created": "Risikoen får en kode og legges i risikoregisteret.",
+      "updated": "Endringene lagres på risikoen.",
+      "heatmap": "Den vises i varmekartet med {{ score }} poeng.",
+      "unrated": "Den vises under Trenger oppfølging til den er vurdert.",
+      "aboveAppetite": "Den er over risikoappetitten og vises under Trenger oppfølging til den har tiltak eller er akseptert.",
+      "needsAcceptance": "Den er over risikoappetitten. Noen med myndighet må akseptere den formelt.",
+      "controls": "{{ count }} kontroller merkes som dokumentert av denne risikoen.",
+      "nextReview": "Neste gjennomgang er {{ date }}.",
+      "nextReviewDefault": "Neste gjennomgang settes ut fra registerets intervall.",
+      "history": "Historikken viser hvem som endret hva, og når."
+    }
   },
   "detail": {
     "assessment": "Vurdering",
@@ -936,5 +976,47 @@
     "save": "Legg til risikoen",
     "later": "Tiltak og eier legger du til på risikosiden.",
     "saved": "Risikoen er lagt til."
+  },
+  "attention": {
+    "title": "Trenger oppfølging",
+    "introBefore": "Det viktigste først: risikoer over",
+    "appetiteWord": "risikoappetitten",
+    "introAfter": "uten tiltak, deretter tiltak og gjennomganger som har passert fristen.",
+    "allClearTitle": "Alt er under kontroll",
+    "allClearBody": "Ingen risikoer over risikoappetitten mangler tiltak, ingen gjennomganger har forfalt, og ingen tiltak har frist de neste {{ days }} dagene.",
+    "kinds": {
+      "untreated": "Over risikoappetitten",
+      "treatmentOverdue": "Tiltak forfalt",
+      "reviewOverdue": "Gjennomgang forfalt",
+      "unrated": "Ufullstendig vurdering",
+      "effectiveness": "Sjekk effekten",
+      "treatmentDue": "Frist snart"
+    },
+    "forRisk": "Tiltak for: {{ title }}",
+    "dates": {
+      "next": "Neste gjennomgang",
+      "due": "Frist",
+      "completed": "Fullført"
+    },
+    "overdue": "Forfalt",
+    "showAll": "Vis alle ({{ count }})",
+    "showFewer": "Vis færre",
+    "reasons": {
+      "untreated": "Risikoen har {{ score }} poeng, og grensen er {{ max }}. Ingen tiltak er planlagt.",
+      "untreatedAccept": "Strategien er å akseptere risikoen, men ingen har godkjent det ennå.",
+      "reviewOverdue": "Datoen for neste gjennomgang har passert. Risikobildet kan ha endret seg siden sist.",
+      "unrated": "Sannsynlighet og konsekvens er ikke vurdert, så ingen vet hvor alvorlig risikoen er.",
+      "treatmentOverdue": "Fristen har passert. Risikoen {{ code }} blir ikke redusert før tiltaket er gjort.",
+      "treatmentDue": "Fristen nærmer seg for dette tiltaket på {{ code }}.",
+      "effectiveness": "Tiltaket er gjennomført. Sjekk om det faktisk reduserte risikoen {{ code }}."
+    },
+    "actions": {
+      "open": "Åpne risikoen",
+      "planTreatment": "Planlegg tiltak",
+      "reassess": "Vurder på nytt",
+      "completeAssessment": "Fullfør vurderingen",
+      "followUp": "Følg opp tiltak",
+      "checkEffect": "Sjekk effekten"
+    }
   }
 }

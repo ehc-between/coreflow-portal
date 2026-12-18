@@ -59,8 +59,8 @@ import { MenuItem } from '../../../shared/ui/overflow-menu/overflow-menu';
 import { StarterSetup } from '../../../shared/starter-setup/starter-setup';
 import { StarterSetupPrompt } from '../../../shared/starter-setup/starter-setup-prompt';
 
-/** The starter-setup provider of the risk register ("Kom i gang med et forslag"). */
-export const RISK_STARTER_PROVIDER = 'risk.risks';
+import { RISK_STARTER_PROVIDER } from '../shared/risk-starter';
+export { RISK_STARTER_PROVIDER };
 
 const PAGE_SIZE = 50;
 

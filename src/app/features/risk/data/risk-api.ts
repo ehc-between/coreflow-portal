@@ -160,6 +160,7 @@ export class RiskApi {
         source_type: query.source_type,
         review_due: query.review_due,
         above_appetite: query.above_appetite,
+        rated: query.rated,
         source_entity_type: query.source_entity_type,
         source_entity_id: query.source_entity_id,
         include_closed: query.include_closed,

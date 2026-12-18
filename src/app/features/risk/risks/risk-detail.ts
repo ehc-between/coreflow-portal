@@ -10,7 +10,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 import { AiAssistApi } from '../../../core/ai/ai-assist-api';
@@ -840,6 +840,7 @@ type RiskAssist = 'controls' | 'plan';
 export class RiskDetailPage {
   private readonly api = inject(RiskApi);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly toasts = inject(NotificationService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
@@ -851,6 +852,12 @@ export class RiskDetailPage {
   readonly id = input.required<string>();
   /** `?treatment=<id>` (entity URL of a treatment). */
   readonly treatment = input<string | undefined>(undefined);
+  /**
+   * `?action=review|treatment` (from "Trenger oppfølging" on the overview): once the risk
+   * has loaded, open the review dialog or the new-treatment panel (if the caller may).
+   */
+  readonly action = input<string | undefined>(undefined);
+  private actionHandled = false;
 
   private readonly treatmentsRef = viewChild(RiskTreatments);
 
@@ -963,6 +970,29 @@ export class RiskDetailPage {
       const orgId = this.perms.orgId();
       const id = this.id();
       untracked(() => this.load(orgId, id));
+    });
+    effect(() => {
+      const action = this.action();
+      const ready = this.state() === 'ready';
+      untracked(() => {
+        if (!ready || !action || this.actionHandled) {
+          return;
+        }
+        this.actionHandled = true;
+        if (action === 'review' && this.canReview()) {
+          this.reviewOpen.set(true);
+        } else if (action === 'treatment' && this.canReview()) {
+          // The treatments section renders with the risk; open its panel after that.
+          setTimeout(() => this.addTreatment());
+        }
+        // A reload or a shared link must not reopen it.
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { action: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
+      });
     });
     inject(DestroyRef).onDestroy(() => {
       this.sub?.unsubscribe();

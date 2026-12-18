@@ -22,6 +22,10 @@ import { NotificationService } from '../../../core/notifications/notification.se
 import { AcceptedSuggestion, FormSuggest } from '../../../shared/ask/form-suggest';
 import { suggestDefs, suggestPatch, suggestValues } from '../../../shared/ask/form-suggest-map';
 import { RISK_SUGGEST_FIELDS, RISK_SUGGEST_KEY } from './risk-suggest';
+import { Term } from '../../../shared/guidance/term';
+import { formatLocalDay } from '../../../shared/locale/locale-pipes';
+import { AssigneeOptionsService } from '../../../shared/tasks/assignee-options';
+import { RatingBadge } from '../shared/rating-badge';
 import { AskAbout } from '../../../shared/ask/ask-about';
 import { FieldHelp } from '../../../shared/guidance/field-help';
 import { FlowBanner } from '../../../shared/kit/flow-banner';
@@ -38,6 +42,7 @@ import { LoadingState } from '../../../shared/ui/loading-state/loading-state';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { RiskApi } from '../data/risk-api';
 import {
+  bandFor,
   canonicalControlRef,
   frameworksForCategory,
   fromDateInput,
@@ -68,8 +73,11 @@ import { RiskField } from '../shared/risk-field';
 import { RiskPermissions } from '../shared/risk-permissions';
 import { SubjectPicker } from '../shared/subject-picker';
 
-/** The three steps of a risk assessment: describe it, rate it, decide what to do. */
-export const RISK_FORM_STEPS = ['describe', 'assess', 'treat'] as const;
+/**
+ * The steps of a risk assessment: three input steps (describe it, rate it, decide what to
+ * do), then "Kontroller og lagre" (review what was entered, see what saving produces, save).
+ */
+export const RISK_FORM_STEPS = ['describe', 'assess', 'treat', 'review'] as const;
 export type RiskFormStep = (typeof RISK_FORM_STEPS)[number];
 
 /** The editable fields of a risk, as the form holds them. */
@@ -121,6 +129,91 @@ export function emptyRiskForm(registerId = '', ownerId = ''): RiskFormValue {
     review_interval_months: '',
     next_review_at: '',
   };
+}
+
+/** A rating as the matrix scores it (null while half or not rated). */
+export interface RatingPreview {
+  readonly score: number;
+  readonly level: string | null;
+  readonly label: string | null;
+  readonly color: string | null;
+}
+
+export function previewRating(matrix: Matrix | null, value: RatingValue): RatingPreview | null {
+  const { likelihood, consequence } = value;
+  if (!matrix || likelihood === null || consequence === null) {
+    return null;
+  }
+  const band = bandFor(matrix, likelihood, consequence);
+  return {
+    score: likelihood * consequence,
+    level: band?.key ?? null,
+    label: band?.label ?? null,
+    color: band?.color ?? null,
+  };
+}
+
+/** What the review step shows: the ratings, and what is still missing. */
+export interface AssessmentSummary {
+  readonly inherent: RatingPreview | null;
+  readonly residual: RatingPreview | null;
+  /** Residual when rated, else inherent (as the backend's "current"). */
+  readonly current: RatingPreview | null;
+  readonly aboveAppetite: boolean;
+  /** No inherent rating yet: the assessment is incomplete. */
+  readonly incomplete: boolean;
+  /** "Reduce" was chosen but the risk after treatment is not rated. */
+  readonly residualMissing: boolean;
+}
+
+export function assessmentSummary(v: RiskFormValue, matrix: Matrix | null): AssessmentSummary {
+  const inherent = previewRating(matrix, v.inherent);
+  const residual = previewRating(matrix, v.residual);
+  const current = residual ?? inherent;
+  const appetite = matrix?.acceptable_max_score ?? null;
+  return {
+    inherent,
+    residual,
+    current,
+    aboveAppetite: appetite !== null && !!current && current.score > appetite,
+    incomplete: !inherent,
+    residualMissing: v.treatment_strategy === 'mitigate' && !residual,
+  };
+}
+
+/** The "Når du lagrer" lines: what saving produces (i18n key + params). */
+export function saveOutputs(
+  v: RiskFormValue,
+  summary: AssessmentSummary,
+  editing: boolean,
+  formatDay: (value: string) => string,
+): { key: string; params?: Record<string, unknown> }[] {
+  const out: { key: string; params?: Record<string, unknown> }[] = [
+    { key: editing ? 'risk.form.output.updated' : 'risk.form.output.created' },
+  ];
+  if (summary.current) {
+    out.push({ key: 'risk.form.output.heatmap', params: { score: summary.current.score } });
+  } else {
+    out.push({ key: 'risk.form.output.unrated' });
+  }
+  if (summary.aboveAppetite) {
+    out.push({
+      key:
+        v.treatment_strategy === 'accept'
+          ? 'risk.form.output.needsAcceptance'
+          : 'risk.form.output.aboveAppetite',
+    });
+  }
+  if (v.control_refs.length) {
+    out.push({ key: 'risk.form.output.controls', params: { count: v.control_refs.length } });
+  }
+  out.push(
+    v.next_review_at
+      ? { key: 'risk.form.output.nextReview', params: { date: formatDay(v.next_review_at) } }
+      : { key: 'risk.form.output.nextReviewDefault' },
+  );
+  out.push({ key: 'risk.form.output.history' });
+  return out;
 }
 
 export function riskToForm(risk: Risk): RiskFormValue {
@@ -289,6 +382,8 @@ export function applyRiskPrefill(
     RatingPicker,
     RiskField,
     SubjectPicker,
+    RatingBadge,
+    Term,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -307,7 +402,10 @@ export function applyRiskPrefill(
       } @else if (state() === 'error') {
         <app-error-state (retry)="reload()" />
       } @else {
-        <ol class="grid grid-cols-3 gap-2" [attr.aria-label]="'risk.form.stepsLabel' | transloco">
+        <ol
+          class="grid grid-cols-2 gap-2 sm:grid-cols-4"
+          [attr.aria-label]="'risk.form.stepsLabel' | transloco"
+        >
           @for (s of steps; track s; let i = $index) {
             <li>
               <button
@@ -330,7 +428,13 @@ export function applyRiskPrefill(
                   aria-hidden="true"
                   >{{ i + 1 }}</span
                 >
-                <span class="min-w-0 truncate">{{ 'risk.form.steps.' + s | transloco }}</span>
+                <span class="flex min-w-0 flex-col">
+                  <span class="truncate">{{ 'risk.form.steps.' + s | transloco }}</span>
+                  <span class="truncate text-micro font-normal text-fg-muted">{{
+                    (s === 'review' ? 'risk.form.stepKinds.review' : 'risk.form.stepKinds.input')
+                      | transloco
+                  }}</span>
+                </span>
               </button>
             </li>
           }
@@ -713,6 +817,86 @@ export function applyRiskPrefill(
                 </app-risk-field>
               </app-form-section>
             }
+
+            @case ('review') {
+              @let sum = summary();
+              @if (sum.incomplete) {
+                <app-alert tone="info" data-testid="risk-review-incomplete">
+                  {{ 'risk.form.review.incomplete' | transloco }}
+                  <button
+                    type="button"
+                    class="ml-1 font-semibold underline focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                    (click)="goTo('assess')"
+                  >
+                    {{ 'risk.form.review.goAssess' | transloco }}
+                  </button>
+                </app-alert>
+              } @else if (sum.residualMissing) {
+                <app-alert tone="info" data-testid="risk-review-residual-missing">
+                  {{ 'risk.form.review.residualMissing' | transloco }}
+                </app-alert>
+              }
+              <app-form-section
+                [title]="'risk.form.sections.review' | transloco"
+                [description]="'risk.form.stepHints.review' | transloco"
+                [columns]="1"
+              >
+                <dl class="divide-y divide-border" data-testid="risk-review-summary">
+                  @for (row of reviewRows(); track row.labelKey) {
+                    <div class="flex flex-wrap items-start gap-x-4 gap-y-1 py-2.5">
+                      <dt class="w-full text-meta font-semibold text-fg-muted sm:w-44 sm:flex-none">
+                        @if (row.term) {
+                          <app-term scope="risk" [key]="row.term">{{
+                            row.labelKey | transloco
+                          }}</app-term>
+                        } @else {
+                          {{ row.labelKey | transloco }}
+                        }
+                      </dt>
+                      <dd class="min-w-0 flex-1 text-ui break-words text-fg">
+                        @if (row.rating !== undefined) {
+                          <app-rating-badge
+                            [score]="row.rating?.score"
+                            [level]="row.rating?.level"
+                            [label]="row.rating?.label"
+                            [color]="row.rating?.color"
+                          />
+                        } @else if (row.value) {
+                          {{ row.valueIsKey ? (row.value | transloco: row.params) : row.value }}
+                        } @else {
+                          <span class="text-fg-muted">{{ 'risk.common.notSet' | transloco }}</span>
+                        }
+                      </dd>
+                      <button
+                        type="button"
+                        class="rounded-tile px-2 py-0.5 text-meta font-semibold text-accent hover:underline focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        [attr.aria-label]="
+                          'risk.form.review.changeField'
+                            | transloco: { field: (row.labelKey | transloco) }
+                        "
+                        (click)="goTo(row.step)"
+                      >
+                        {{ 'risk.form.review.change' | transloco }}
+                      </button>
+                    </div>
+                  }
+                </dl>
+              </app-form-section>
+              <section
+                class="rounded-card border border-accent/30 bg-accent-soft p-4"
+                aria-labelledby="risk-output-title"
+                data-testid="risk-review-output"
+              >
+                <h3 id="risk-output-title" class="text-body font-semibold text-fg">
+                  {{ 'risk.form.output.title' | transloco }}
+                </h3>
+                <ul class="mt-2 flex list-disc flex-col gap-1 pl-5 text-ui text-fg">
+                  @for (line of outputs(); track line.key) {
+                    <li>{{ line.key | transloco: line.params }}</li>
+                  }
+                </ul>
+              </section>
+            }
           }
 
           @if (id()) {
@@ -786,6 +970,7 @@ export class RiskFormPage implements HasUnsavedChanges {
   private readonly auth = inject(AuthService);
   private readonly flows = inject(CreateFlowService);
   private readonly perms = inject(RiskPermissions);
+  private readonly assignees = inject(AssigneeOptionsService);
 
   /** Route param (edit mode); absent on `risks/new`. */
   readonly id = input<string | undefined>(undefined);
@@ -870,6 +1055,66 @@ export class RiskFormPage implements HasUnsavedChanges {
     return likelihood !== null && consequence !== null ? { likelihood, consequence } : null;
   });
 
+  protected readonly summary = computed(() => assessmentSummary(this.form(), this.matrix()));
+
+  /** The owner's name for the review step (from the people list, else the saved risk). */
+  private readonly ownerName = computed(() => {
+    const id = this.form().owner_user_id;
+    if (!id) {
+      return null;
+    }
+    const option = this.assignees.options().users.find((u) => u.value === `user:${id}`);
+    return (
+      option?.label ?? (this.original()?.owner?.id === id ? this.original()!.owner!.name : null)
+    );
+  });
+
+  /** "Kontroller og lagre": one row per input, each with a way back to its step. */
+  protected readonly reviewRows = computed(() => {
+    const f = this.form();
+    const sum = this.summary();
+    const row = (
+      labelKey: string,
+      step: RiskFormStep,
+      extra: {
+        value?: string | null;
+        valueIsKey?: boolean;
+        params?: Record<string, unknown>;
+        rating?: RatingPreview | null;
+        term?: string;
+      },
+    ) => ({ labelKey, step, value: null, valueIsKey: false, params: {}, ...extra });
+    return [
+      row('risk.fields.title', 'describe', { value: f.title.trim() || null }),
+      row('risk.fields.riskOwner', 'describe', { value: this.ownerName(), term: 'risk-owner' }),
+      row('risk.fields.threat', 'describe', { value: f.threat.trim() || null }),
+      row('risk.fields.inherent', 'assess', { rating: sum.inherent, term: 'inherent-risk' }),
+      row('risk.fields.strategy', 'treat', {
+        value: f.treatment_strategy ? `risk.strategies.${f.treatment_strategy}` : null,
+        valueIsKey: true,
+        term: 'risk-treatment',
+      }),
+      row('risk.fields.controlRefs', 'treat', {
+        value: f.control_refs.length ? 'risk.form.review.controls' : null,
+        valueIsKey: true,
+        params: { count: f.control_refs.length },
+      }),
+      row('risk.fields.residual', 'treat', { rating: sum.residual, term: 'residual-risk' }),
+      row('risk.fields.nextReview', 'treat', {
+        value: f.next_review_at
+          ? formatLocalDay(f.next_review_at, 'mediumDate', this.language.locale())
+          : 'risk.form.review.intervalDefault',
+        valueIsKey: !f.next_review_at,
+      }),
+    ];
+  });
+
+  protected readonly outputs = computed(() =>
+    saveOutputs(this.form(), this.summary(), !!this.id(), (d) =>
+      formatLocalDay(d, 'mediumDate', this.language.locale()),
+    ),
+  );
+
   protected readonly titleError = computed(() =>
     this.submitted() && !this.form().title.trim() ? 'risk.errors.title_required' : null,
   );
@@ -916,6 +1161,7 @@ export class RiskFormPage implements HasUnsavedChanges {
         }
       });
     });
+    this.assignees.ensureLoaded();
     inject(DestroyRef).onDestroy(() => this.sub?.unsubscribe());
   }
 

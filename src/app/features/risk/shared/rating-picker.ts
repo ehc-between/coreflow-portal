@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Term } from '../../../shared/guidance/term';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { bandFor, levelLabel } from '../data/risk-display';
 import { Matrix } from '../data/risk.models';
@@ -20,7 +21,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'app-rating-picker',
-  imports: [TranslocoPipe, MatrixGrid, RatingBadge],
+  imports: [TranslocoPipe, Term, MatrixGrid, RatingBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -28,7 +29,11 @@ let nextId = 0;
       <legend class="mb-1 text-ui font-semibold text-fg">{{ legend() }}</legend>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label class="flex flex-col gap-1 text-meta font-semibold text-fg-muted" [for]="lId">
-          {{ 'risk.rating.likelihood' | transloco }}
+          <span
+            ><app-term scope="risk" key="likelihood">{{
+              'risk.rating.likelihood' | transloco
+            }}</app-term></span
+          >
           <select
             [id]="lId"
             class="h-10 rounded-tile border border-border bg-bg px-2 text-body text-fg"
@@ -45,7 +50,11 @@ let nextId = 0;
           </select>
         </label>
         <label class="flex flex-col gap-1 text-meta font-semibold text-fg-muted" [for]="cId">
-          {{ 'risk.rating.consequence' | transloco }}
+          <span
+            ><app-term scope="risk" key="consequence">{{
+              'risk.rating.consequence' | transloco
+            }}</app-term></span
+          >
           <select
             [id]="cId"
             class="h-10 rounded-tile border border-border bg-bg px-2 text-body text-fg"

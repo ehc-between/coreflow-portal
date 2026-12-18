@@ -56,7 +56,18 @@
     "acceptedAbove": "{{ count }} accepted above it",
     "awaitingCheck": "{{ count }} completed treatments are waiting for an effectiveness check.",
     "seeAll": "See all",
-    "aboveAppetitePlain": "Higher than you accept"
+    "aboveAppetitePlain": "Higher than you accept",
+    "purpose": "See what needs follow-up, find a risk in the register and see the big picture in the heat map.",
+    "registerTitle": "Risk register",
+    "registerHint": "Search all risks, or open one of the shortcuts below.",
+    "searchLabel": "Search the risk register",
+    "searchPlaceholder": "Search by title or code",
+    "searchAction": "Search",
+    "openRegister": "Open the full register ({{ count }})",
+    "analysisTitle": "Analysis",
+    "analysisHint": "Heat map, status and Statement of Applicability, for when you want the big picture.",
+    "reportHazard": "Report a hazard",
+    "readerHint": "You can read the risks. If you see a hazard or a near miss, report it. It is recorded as a deviation and followed up as an HSE incident."
   },
   "setup": {
     "done": "Risk management is set up with a 5x5 matrix and an enterprise risk register.",
@@ -264,7 +275,8 @@
       "ownership": "Owner and review",
       "contextHint": "What is exposed, and what could go wrong.",
       "residualHint": "The risk that remains once the treatment is in place.",
-      "ownershipHint": "Who follows it up, and how often it is reviewed."
+      "ownershipHint": "Who follows it up, and how often it is reviewed.",
+      "review": "Review the assessment"
     },
     "inherentLegend": "Rate the risk as it is today, before any planned treatment",
     "residualLegend": "Rate the risk you expect once the treatments are in place",
@@ -278,12 +290,14 @@
     "steps": {
       "describe": "Describe",
       "assess": "Assess",
-      "treat": "Treat"
+      "treat": "Treat",
+      "review": "Review and save"
     },
     "stepHints": {
       "describe": "Say what could go wrong, what it affects and who owns the risk.",
       "assess": "Rate the risk as it is today, with the controls you already have.",
-      "treat": "Decide what to do about it, which controls apply and what risk remains."
+      "treat": "Decide what to do about it, which controls apply and what risk remains.",
+      "review": "Check what you entered. Choose Change to go back to a step."
     },
     "next": "Next",
     "back": "Back",
@@ -292,7 +306,33 @@
     "controlsHint": "Chosen controls are marked as documented by this risk.",
     "appetiteNote": "Risks scoring above {{ score }} need treatment or a formal acceptance.",
     "residualAfterStrategy": "Choose a treatment strategy first. Then rate the risk you expect after the treatment.",
-    "fixFields": "Fix the marked fields."
+    "fixFields": "Fix the marked fields.",
+    "stepKinds": {
+      "input": "You fill in",
+      "review": "Check, then save"
+    },
+    "review": {
+      "incomplete": "The assessment is not complete: likelihood and consequence are missing. You can save now and finish later.",
+      "goAssess": "Go to Assess",
+      "residualMissing": "You chose to reduce the risk but have not rated the residual risk. You can do that once treatments are planned.",
+      "change": "Change",
+      "changeField": "Change {{ field }}",
+      "controls": "{{ count }} selected",
+      "intervalDefault": "Set from the register's interval"
+    },
+    "output": {
+      "title": "When you save",
+      "created": "The risk gets a code and is added to the risk register.",
+      "updated": "The changes are saved on the risk.",
+      "heatmap": "It shows in the heat map with a score of {{ score }}.",
+      "unrated": "It shows under Needs follow-up until it is rated.",
+      "aboveAppetite": "It is above the risk appetite and shows under Needs follow-up until it has treatment or is accepted.",
+      "needsAcceptance": "It is above the risk appetite. Someone with authority must formally accept it.",
+      "controls": "{{ count }} controls are marked as documented by this risk.",
+      "nextReview": "The next review is {{ date }}.",
+      "nextReviewDefault": "The next review is set from the register's interval.",
+      "history": "The history shows who changed what, and when."
+    }
   },
   "detail": {
     "assessment": "Assessment",
@@ -936,5 +976,47 @@
     "save": "Add the risk",
     "later": "You can add measures and an owner on the risk page.",
     "saved": "The risk was added."
+  },
+  "attention": {
+    "title": "Needs follow-up",
+    "introBefore": "Most important first: risks above the",
+    "appetiteWord": "risk appetite",
+    "introAfter": "without treatment, then treatments and reviews past their date.",
+    "allClearTitle": "Everything is under control",
+    "allClearBody": "No risk above the risk appetite lacks treatment, no review is overdue, and no treatment is due in the next {{ days }} days.",
+    "kinds": {
+      "untreated": "Above risk appetite",
+      "treatmentOverdue": "Treatment overdue",
+      "reviewOverdue": "Review overdue",
+      "unrated": "Incomplete assessment",
+      "effectiveness": "Check effectiveness",
+      "treatmentDue": "Due soon"
+    },
+    "forRisk": "Treatment for: {{ title }}",
+    "dates": {
+      "next": "Next review",
+      "due": "Due",
+      "completed": "Completed"
+    },
+    "overdue": "Overdue",
+    "showAll": "Show all ({{ count }})",
+    "showFewer": "Show fewer",
+    "reasons": {
+      "untreated": "The risk scores {{ score }} and the limit is {{ max }}. No treatment is planned.",
+      "untreatedAccept": "The strategy is to accept the risk, but nobody has signed it off yet.",
+      "reviewOverdue": "The date for the next review has passed. The risk may have changed since last time.",
+      "unrated": "Likelihood and consequence are not rated, so nobody knows how serious the risk is.",
+      "treatmentOverdue": "The due date has passed. Risk {{ code }} is not reduced until the treatment is done.",
+      "treatmentDue": "The due date is close for this treatment on {{ code }}.",
+      "effectiveness": "The treatment is done. Check whether it actually reduced risk {{ code }}."
+    },
+    "actions": {
+      "open": "Open the risk",
+      "planTreatment": "Plan treatment",
+      "reassess": "Reassess",
+      "completeAssessment": "Complete the assessment",
+      "followUp": "Follow up treatment",
+      "checkEffect": "Check effectiveness"
+    }
   }
 }

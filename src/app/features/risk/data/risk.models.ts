@@ -422,6 +422,8 @@ export interface RiskListQuery {
   readonly review_due?: boolean;
   /** Open, not accepted risks above the appetite. */
   readonly above_appetite?: boolean;
+  /** Open risks with (true) or without (false) a current rating. */
+  readonly rated?: boolean;
   readonly source_entity_type?: string;
   readonly source_entity_id?: string;
   readonly include_closed?: boolean;

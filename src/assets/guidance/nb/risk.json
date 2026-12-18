@@ -593,6 +593,16 @@
       "term": "Risikobehandling",
       "definition": "Tiltakene som endrer en risiko: redusere, unngå, dele eller akseptere den. Hvert tiltak har en eier, en frist og, når det er fullført, en kontroll av at det virket.",
       "clauses": ["iso27001:6.1.3", "iso27001:8.3"]
+    },
+    "likelihood": {
+      "term": "Sannsynlighet",
+      "definition": "Hvor sannsynlig det er at hendelsen skjer innenfor en gitt periode, på matrisens skala (1 = svært usannsynlig).",
+      "clauses": ["iso27001:6.1.2"]
+    },
+    "consequence": {
+      "term": "Konsekvens",
+      "definition": "Hvor alvorlig det blir hvis hendelsen skjer: for mennesker, drift, økonomi, omdømme eller lovkrav. Poenget er sannsynlighet ganger konsekvens.",
+      "clauses": ["iso27001:6.1.2"]
     }
   }
 }
