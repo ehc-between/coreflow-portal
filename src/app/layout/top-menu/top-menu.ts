@@ -103,7 +103,7 @@ const MARGIN = 16;
               [attr.aria-label]="
                 'nav.areas.openMenu' | transloco: { area: (area.labelKey | transloco) }
               "
-              class="grid place-items-center rounded-lg rounded-l-none py-2 pr-1.5 pl-0.5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+              class="grid min-w-6 place-items-center rounded-lg rounded-l-none py-2 pr-1.5 pl-0.5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
               [class]="on ? 'text-accent' : 'text-fg-muted hover:text-fg'"
               (click)="onToggleClick($event, area)"
               (keydown)="onToggleKeydown($event, area)"
@@ -143,7 +143,7 @@ const MARGIN = 16;
             [attr.data-testid]="'dd-' + area.key + '-' + row.key"
             [routerLink]="row.link"
             (click)="close(false)"
-            class="flex flex-col rounded-lg px-2.5 py-2 text-fg hover:bg-surface-2 focus:bg-surface-2 focus:outline-none"
+            class="flex flex-col rounded-lg px-2.5 py-2 text-fg hover:bg-surface-2 focus:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
           >
             <span class="flex items-center gap-2 text-ui font-medium"
               >{{ row.labelKey ? (row.labelKey | transloco) : row.label }}
@@ -167,7 +167,7 @@ const MARGIN = 16;
             data-testid="dd-add-more"
             [routerLink]="area.addMore"
             (click)="close(false)"
-            class="mt-1 flex rounded-lg px-2.5 py-1.5 text-meta text-fg-muted hover:bg-surface-2 hover:text-fg focus:bg-surface-2 focus:outline-none"
+            class="mt-1 flex rounded-lg px-2.5 py-1.5 text-meta text-fg-muted hover:bg-surface-2 hover:text-fg focus:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
             >{{ 'nav.areas.addMore' | transloco }}</a
           >
         }
@@ -178,7 +178,7 @@ const MARGIN = 16;
           [attr.data-testid]="'dd-' + area.key + '-all'"
           [routerLink]="area.path"
           (click)="close(false)"
-          class="mt-1 flex rounded-lg border-t border-border px-2.5 pt-2.5 pb-2 text-ui font-medium text-accent hover:bg-surface-2 focus:bg-surface-2 focus:outline-none"
+          class="mt-1 flex rounded-lg border-t border-border px-2.5 pt-2.5 pb-2 text-ui font-medium text-accent hover:bg-surface-2 focus:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
           >{{ 'nav.areas.seeAll' | transloco }}</a
         >
       </div>

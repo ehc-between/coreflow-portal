@@ -19,26 +19,33 @@
   --border-strong: #d2d7e0;
   --fg: #13161c;
   --fg-muted: #586071;
-  /* #6b7383 is >= 4.5:1 on --surface and --bg (WCAG AA for small text). The old
-     lighter grey survives only as --fg-placeholder (placeholders, disabled). */
-  --fg-subtle: #6b7383;
+  /* Contrast (WCAG 2.1 AA, docs/simplify/a11y-review.md): every text token is
+     >= 4.5:1 on --surface, --bg, --surface-2 and --surface-3. #626a7a (was #6b7383,
+     4.25:1 on --surface-2). The lighter grey survives only as --fg-placeholder
+     (placeholders, disabled). */
+  --fg-subtle: #626a7a;
   --fg-placeholder: #8b94a4;
   --accent: #5a4be6;
-  --accent-2: #7c6ef2;
+  /* Hover / pressed shade of filled accent (was #7c6ef2: white text 3.9:1). */
+  --accent-2: #4b3dd8;
   --accent-soft: #eeecfd;
   --accent-border: #d8d2fb;
-  --pass: #108a52;
+  /* Base tones are also used as text (text-pass …): >= 4.5:1 on --surface and --bg. */
+  --pass: #0e8049;
   --pass-soft: #e3f4ec;
-  --warn: #b5740a;
+  --warn: #9a6300;
   --warn-soft: #fbf0db;
-  --fail: #cf3a3a;
+  --fail: #c43232;
   --fail-soft: #fbe6e6;
-  --info: #2f6fdb;
+  --info: #2b67d4;
   --info-soft: #e7effb;
   --pass-ink: #0b6e41;
   --warn-ink: #8a5a00;
   --fail-ink: #b02a2a;
   --info-ink: #2559b8;
+  /* Text on a filled accent / fail background (primary and danger buttons). */
+  --on-accent: #ffffff;
+  --on-fail: #ffffff;
   --fs-page: 24px;
   --shadow: 0 1px 2px rgba(16, 18, 24, 0.04), 0 4px 16px rgba(16, 18, 24, 0.06);
   --shadow-lg: 0 18px 50px rgba(16, 18, 24, 0.18);
@@ -73,6 +80,10 @@
   --warn-ink: #e0a23c;
   --fail-ink: #f2706b;
   --info-ink: #5b97ef;
+  /* The dark accent and fail are light enough to read as text on the dark surfaces,
+     so white on them is only 3.5:1 / 2.9:1. Filled accent / fail use dark text. */
+  --on-accent: #0b0d12;
+  --on-fail: #0b0d12;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.42);
   --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.6);
 }
@@ -96,7 +107,7 @@
   transform: translateY(-160%);
   border-radius: var(--radius-tile);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 13px;
   padding: 8px 14px;
@@ -106,6 +117,16 @@
   transform: none;
   outline: 2px solid var(--fg);
   outline-offset: 2px;
+}
+
+/* Feature code writes `bg-accent text-white` (and `bg-fail text-white`): in the dark
+   theme that pair is below 4.5:1, so the text follows --on-accent / --on-fail. */
+[data-theme='dark'] .bg-accent.text-white,
+[data-theme='dark'] .bg-accent-2.text-white {
+  color: var(--on-accent);
+}
+[data-theme='dark'] .bg-fail.text-white {
+  color: var(--on-fail);
 }
 
 html,

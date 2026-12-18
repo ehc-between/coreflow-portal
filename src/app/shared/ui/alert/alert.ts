@@ -23,9 +23,9 @@ export class Alert {
   readonly tone = input<AlertTone>('error');
 
   private readonly toneClasses: Record<AlertTone, string> = {
-    error: 'border-fail/30 bg-fail-soft text-fail',
-    success: 'border-pass/30 bg-pass-soft text-pass',
-    info: 'border-info/30 bg-info-soft text-info',
+    error: 'border-fail/30 bg-fail-soft text-fail-ink',
+    success: 'border-pass/30 bg-pass-soft text-pass-ink',
+    info: 'border-info/30 bg-info-soft text-info-ink',
   };
 
   protected readonly classes = computed(() => this.toneClasses[this.tone()]);

@@ -125,11 +125,11 @@
             "hint": "Hvem gjør hva"
           },
           "obligations": {
-            "label": "Lover og regler",
+            "label": "Lover og forskrifter",
             "hint": "Det dere må følge"
           },
           "risk": {
-            "label": "Risikovurderinger",
+            "label": "Risiko og muligheter",
             "hint": "Hva kan gå galt"
           },
           "sja": {
@@ -204,7 +204,7 @@
             "hint": "Hvem har tilgang til hva"
           },
           "supplierRisk": {
-            "label": "Leverandørrisiko",
+            "label": "Leverandørevaluering",
             "hint": "Evaluering av leverandører"
           },
           "continuity": {
@@ -2926,7 +2926,8 @@
     "pageHeader": {
       "breadcrumbs": "Brødsmulesti",
       "settings": "Innstillinger for modulen",
-      "back": "Tilbake"
+      "back": "Tilbake",
+      "backTo": "Tilbake til {{ area }}"
     },
     "moduleNav": {
       "label": "Deler av modulen",
@@ -3039,6 +3040,16 @@
     "presets": {
       "showAll": "Vis alle ({{ count }})",
       "showFewer": "Vis færre"
+    },
+    "task": {
+      "owner": "Ansvarlig: {{ name }}",
+      "noOwner": "Mangler ansvarlig",
+      "due": "Frist {{ date }}",
+      "next": "Neste {{ date }}",
+      "overdue": "Forfalt {{ date }}",
+      "noDue": "Ingen frist",
+      "done": "Fullført",
+      "why": "Hvorfor det er viktig"
     }
   },
   "account": {

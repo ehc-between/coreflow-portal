@@ -7,7 +7,7 @@ item (A01-A26) follows it. Source decisions: `docs/polish-plan.md` §2.4 and §3
 Contents
 
 1. Principles
-2. Page anatomy (list, detail, form, overview, settings, detail-page anatomy)
+2. Page anatomy (list, detail, form, overview, settings, detail-page anatomy, task page)
 3. Shared components (`src/app/shared/ui`)
 4. Design tokens
 5. Tone map (status and severity colours)
@@ -533,24 +533,137 @@ move other record pages over as they are touched.
 - [ ] Screenshots in nb at 1440 px and 390 px: the main information is readable without
       scrolling, nothing shows "Ikke satt", the card shows no zero counts.
 
+### 2.8 Task page
+
+A task page is a page where the user comes to **do a job** (Å gjøre, Saker, risks to
+assess, documents to approve, deadlines, reports to send). Pilot pages of the simplification
+work (#145-#151) follow it; other pages adopt it when they are next touched.
+
+```
+breadcrumb    Area › Page                       (automatic, from areas.ts; "‹ Area" on phones)
+h1            what this page is                 titleKey
+purpose       one line: what it is for          descriptionKey (≤ 1 sentence, plain words)
+meta          status · owner · next date        <app-task-meta meta …/>   (when the page itself has them)
+actions       [secondary] (≤ 2, outlined)  ·  [primary] (exactly 1, filled)  ·  "⋯" (overflow, actions only)
+help          app-help-strip                    terms explained in context; details behind "Vis krav"
+the job       a focused list of app-task-item (or a form), filters/search when the list is long
+states        loading · empty · error · incomplete · overdue · completed (see below)
+```
+
+**Rules**
+
+1. Title + one-line purpose. The purpose says what the page is _for_ ("Det som må gjøres
+   denne uka"), never how the software works.
+2. One primary action. Everything else is visibly secondary (`variant="secondary"` or
+   `ghost`). Delete is never on a task page header; it lives on the record.
+3. Status, owner and next date where the page has them, in the `[meta]` slot via
+   `app-task-meta`. Overdue is amber **and** says "Forfalt"; done says "Fullført".
+4. A route back to the overview: the header leads the breadcrumb with the top-menu area
+   (`AreaTrail`, from `areas.ts`), so this is automatic. Set `[areaCrumb]="false"` only on
+   wizards. A link that redirects into another area shows "‹ Tilbake til <area>" (for
+   example Bedriften › Policyer opens the list in Dokumenter).
+5. Contextual help: `app-help-strip` and toggletips; standards terms explained where they
+   appear; clause references only with "Vis krav" on.
+6. Reduce competing elements, not information: no KPI band above a list of tasks, no second
+   heading that repeats the h1, at most one coloured element per row (the status, or
+   overdue).
+
+**`app-page-header` API (all optional, all backwards compatible)**
+
+| Input / slot                       | Use                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------- |
+| `titleKey` / `title`               | h1 (key, or literal text for a record)                                    |
+| `descriptionKey` (+Params)         | the **purpose line** (one sentence)                                       |
+| `breadcrumbs`                      | the page's own trail; the area crumb is put in front automatically        |
+| `areaCrumb` (default true)         | lead the trail with the area of the URL; false for wizards                |
+| `backLink` / `backLabelKey`        | explicit "‹" target (wins over the area; shown at every width)            |
+| `settingsLink`                     | ⚙ to the module's settings                                                |
+| `[meta]`                           | status · owner · next date: `<app-task-meta meta …/>`                     |
+| `[primary]`                        | the one primary action (`<app-button primary>`)                           |
+| `[secondary]`                      | ≤ 2 secondary actions (`<app-button secondary variant="secondary">`)      |
+| `[overflow]`                       | `appMenuItem`s in "⋯" (actions only; pages and tabs never hide in a menu) |
+| `[intro]`, `[lead]`, `[page-help]` | unchanged                                                                 |
+
+**`app-task-meta`** (`shared/ui/task-meta`): `status` (+ `statusMeaning`, `statusLabelKey`,
+`plain`), `owner`, `ownerRequired` ("Mangler ansvarlig"), `due` (ISO), `dueKind`
+(`'due'` "Frist 12. jan." · `'next'` "Neste 12. jan."), `dueRequired` ("Ingen frist"),
+`overdue` ("Forfalt 12. jan.", amber, icon), `done` ("Fullført").
+
+**Task item anatomy** (`app-task-item`, `shared/ui/task-item`): every task says
+
+| Part  | Input                                                                       | Shown as                                                            |
+| ----- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| what  | `title` (+ `link`, `queryParams`)                                           | bold title, a link to the record                                    |
+| why   | `why`                                                                       | one muted line (requirement or consequence)                         |
+| who   | `owner` (`ownerRequired`, default on)                                       | "Ansvarlig: Kari" / "Mangler ansvarlig"                             |
+| when  | `due`, `dueKind`, `overdue`                                                 | "Frist 12. jan." / "Forfalt 12. jan."                               |
+| do    | `actionLabelKey` + `actionLink`, or `(action)`; or your own `[action]` slot | ONE button; secondary unless `actionPrimary` (at most one per page) |
+| state | `done`                                                                      | "Fullført", muted title, no action                                  |
+
+Plus a `[status]` slot (a badge after the title). Host is `role="listitem"`: wrap the items
+in `<div role="list" class="rounded-card border border-border bg-surface">`. The row stacks
+at 375 px (the action moves under the text). Use `app-record-row` for **registers** (the
+whole row opens the record, columns align); use `app-task-item` for **things to do** (the
+title and the one action are separate targets).
+
+```html
+<app-page-header titleKey="start.title" descriptionKey="start.purpose">
+  <app-button primary (click)="report()">{{ 'start.report' | transloco }}</app-button>
+</app-page-header>
+<div role="list" class="rounded-card border border-border bg-surface">
+  @for (t of tasks(); track t.id) {
+  <app-task-item
+    [title]="t.title"
+    [link]="t.link"
+    [why]="t.why"
+    [owner]="t.owner"
+    [due]="t.due"
+    [overdue]="t.overdue"
+    [done]="t.done"
+    actionLabelKey="start.open"
+    [actionLink]="t.link"
+  >
+    <app-status-badge status meaning="lifecycle" [value]="t.status" [plain]="true" />
+  </app-task-item>
+  }
+</div>
+```
+
+**States every task page shows**
+
+| State      | How                                                                       |
+| ---------- | ------------------------------------------------------------------------- |
+| loading    | `app-loading-state [rows]` in place of the list                           |
+| empty      | `app-empty-state` that says which empty it is ("Ingenting å gjøre nå")    |
+| error      | `app-error-state (retry)`                                                 |
+| incomplete | the item's `data-state="incomplete"`: "Mangler ansvarlig" / "Ingen frist" |
+| overdue    | `[overdue]`: "Forfalt <date>" in `text-warn-ink` with an icon             |
+| completed  | `[done]`: "Fullført", no action; keep done items visible (history)        |
+
+**Visual hierarchy** (one order everywhere): h1 (`text-page`, bold) › purpose
+(`text-body`, `text-fg-muted`) › meta (`text-meta`) · primary (filled accent) › secondary
+(outlined) › ghost › "⋯". Colour is for status only; one accent per page (the primary).
+
 ## 3. Shared components (`src/app/shared/ui`, exported from `index.ts`)
 
-| Component                                                                                                                                  | Use                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `app-page-header`                                                                                                                          | h1, breadcrumbs, description, actions, gear, document title                  |
-| `app-module-nav [items]`                                                                                                                   | sub-navigation (replaces the per-module `*-nav` / `*-tabs`)                  |
-| `app-help-strip [scope] [page] [tour] [lesson]`                                                                                            | the only learning entry on a page                                            |
-| `app-record-row` / `app-record-row-header`                                                                                                 | list rows with fixed slots                                                   |
-| `app-form-section` / `app-form-field` / `app-form-actions` / `app-preset-picker`                                                           | form anatomy (§2.4)                                                          |
-| `app-field-list` / `app-field-item`                                                                                                        | read-only fields on detail pages                                             |
-| `app-overflow-menu` + `appMenuItem`                                                                                                        | "Mer ⋯" (keyboard: arrows, Home/End, Escape, focus return)                   |
-| `app-status-badge [meaning] [value]`                                                                                                       | every status / severity badge                                                |
-| `toneFor(meaning, value)`                                                                                                                  | the colour when you need it outside a badge (dots, bars)                     |
-| `app-empty-state`                                                                                                                          | plain empty (no results, empty panel). Empty registers: `app-teaching-empty` |
-| `app-loading-state [rows]`                                                                                                                 | skeleton rows                                                                |
-| `app-error-state (retry)`                                                                                                                  | neutral error with "Prøv igjen"                                              |
-| `TitleService`                                                                                                                             | page title; route titles are i18n keys (`CoreflowTitleStrategy`)             |
-| `app-button`, `app-badge`, `app-card`, `app-form-field`, `app-kpi-tile`, `app-confirm-dialog`, `app-slide-over`, `app-switch`, `app-pager` | unchanged building blocks                                                    |
+| Component                                                                                                                                  | Use                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `app-page-header`                                                                                                                          | h1, breadcrumbs, description, actions, gear, document title                                       |
+| `app-module-nav [items]`                                                                                                                   | sub-navigation (replaces the per-module `*-nav` / `*-tabs`)                                       |
+| `app-help-strip [scope] [page] [tour] [lesson]`                                                                                            | the only learning entry on a page                                                                 |
+| `app-record-row` / `app-record-row-header`                                                                                                 | list rows with fixed slots                                                                        |
+| `app-task-item` / `app-task-meta`                                                                                                          | task-page items (what · why · owner · due · one action) and the status · owner · date line (§2.8) |
+| `buttonClasses(variant, size)`                                                                                                             | the button look for an `<a routerLink>` (one source for primary › secondary › ghost)              |
+| `app-form-section` / `app-form-field` / `app-form-actions` / `app-preset-picker`                                                           | form anatomy (§2.4)                                                                               |
+| `app-field-list` / `app-field-item`                                                                                                        | read-only fields on detail pages                                                                  |
+| `app-overflow-menu` + `appMenuItem`                                                                                                        | "Mer ⋯" (keyboard: arrows, Home/End, Escape, focus return)                                        |
+| `app-status-badge [meaning] [value]`                                                                                                       | every status / severity badge                                                                     |
+| `toneFor(meaning, value)`                                                                                                                  | the colour when you need it outside a badge (dots, bars)                                          |
+| `app-empty-state`                                                                                                                          | plain empty (no results, empty panel). Empty registers: `app-teaching-empty`                      |
+| `app-loading-state [rows]`                                                                                                                 | skeleton rows                                                                                     |
+| `app-error-state (retry)`                                                                                                                  | neutral error with "Prøv igjen"                                                                   |
+| `TitleService`                                                                                                                             | page title; route titles are i18n keys (`CoreflowTitleStrategy`)                                  |
+| `app-button`, `app-badge`, `app-card`, `app-form-field`, `app-kpi-tile`, `app-confirm-dialog`, `app-slide-over`, `app-switch`, `app-pager` | unchanged building blocks                                                                         |
 
 Strings for these components live in the **global** files under `ui.*` and `common.*`.
 
@@ -558,21 +671,24 @@ Strings for these components live in the **global** files under `ui.*` and `comm
 
 Defined in `src/tailwind.css` (`@theme`) on top of the CSS variables in `src/styles.scss`.
 
-| Token                            | Value                                 | Use                                                          |
-| -------------------------------- | ------------------------------------- | ------------------------------------------------------------ |
-| `text-page`                      | 24 px (26 px from 640 px)             | h1                                                           |
-| `text-section`                   | 17 px                                 | h2                                                           |
-| `text-card`                      | 15 px                                 | h3, card titles                                              |
-| `text-body`                      | 14 px                                 | running text                                                 |
-| `text-ui`                        | 13 px                                 | controls, table cells, nav                                   |
-| `text-meta`                      | 12 px                                 | labels, meta lines, dates                                    |
-| `text-micro`                     | 11 px                                 | badges and counters only                                     |
-| `rounded-card`                   | 14 px                                 | cards, dialogs, menus                                        |
-| `rounded-tile`                   | 10 px                                 | buttons, inputs, tiles, rows                                 |
-| `rounded-full`                   | –                                     | badges, chips, avatars                                       |
-| `text-fg-subtle`                 | #6b7383                               | small meta text (≥ 4.5:1 on white and `bg`)                  |
-| `text-fg-placeholder`            | #8b94a4                               | placeholders and disabled text only                          |
-| `text-{pass,warn,fail,info}-ink` | #0b6e41 · #8a5a00 · #b02a2a · #2559b8 | small coloured text on the soft backgrounds (badges, toasts) |
+| Token                             | Value                                 | Use                                                                                         |
+| --------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `text-page`                       | 24 px (26 px from 640 px)             | h1                                                                                          |
+| `text-section`                    | 17 px                                 | h2                                                                                          |
+| `text-card`                       | 15 px                                 | h3, card titles                                                                             |
+| `text-body`                       | 14 px                                 | running text                                                                                |
+| `text-ui`                         | 13 px                                 | controls, table cells, nav                                                                  |
+| `text-meta`                       | 12 px                                 | labels, meta lines, dates                                                                   |
+| `text-micro`                      | 11 px                                 | badges and counters only                                                                    |
+| `rounded-card`                    | 14 px                                 | cards, dialogs, menus                                                                       |
+| `rounded-tile`                    | 10 px                                 | buttons, inputs, tiles, rows                                                                |
+| `rounded-full`                    | –                                     | badges, chips, avatars                                                                      |
+| `text-fg-subtle`                  | #626a7a                               | small meta text (≥ 4.5:1 on `surface`, `bg`, `surface-2`, `surface-3`)                      |
+| `text-fg-placeholder`             | #8b94a4                               | placeholders and disabled text only                                                         |
+| `text-{pass,warn,fail,info}-ink`  | #0b6e41 · #8a5a00 · #b02a2a · #2559b8 | small coloured text on the soft backgrounds (badges, toasts)                                |
+| `text-{pass,warn,fail,info}`      | #0e8049 · #9a6300 · #c43232 · #2b67d4 | icons, bars, dots; also ≥ 4.5:1 as text on `surface` and `bg`                               |
+| `text-on-accent` / `text-on-fail` | white (light) · #0b0d12 (dark)        | text on a filled accent / fail (primary, danger). `bg-accent text-white` follows it in dark |
+| focus ring                        | 2 px `accent` outline, offset 2 px    | global `:focus-visible` (base layer); components may draw `ring-2 ring-accent` instead      |
 
 **Rule:** no arbitrary `text-[..px]` or `rounded-[..]` in a module. (Widths, grids and
 shadows may still use arbitrary values.) Check with
@@ -727,6 +843,14 @@ in the company, not around ISO clauses.
 - **Old landing pages** redirect and keep the query string (`layout/legacy-redirects.ts`,
   `/` and `/dashboard` → `/home`, `/procedures` → `/handbook`, …). Record URLs never change.
 - `layout/nav.ts` is now only module metadata for search and the assistant; it is not a menu.
+- **Wayfinding** (§2.8): `layout/area-trail.ts` (`AreaTrail`) maps the URL to its area
+  (same longest-prefix rule as the menu highlight, visible menu only). `app-page-header`
+  leads every breadcrumb trail with that area, linked to its overview ("Bedriften ›
+  Risiko og muligheter"; "‹ Bedriften" on phones); a redirect into another area shows
+  "‹ Tilbake til <area>". Menu item labels are the page titles (glossary §7).
+- **Search words**: every area and menu item has plain-language synonyms in
+  `layout/area-search-words.ts` (both languages, never shown; "saker", "avvik", "frister",
+  "bevis" …). Search (Ctrl K) indexes them; a new item needs an entry (the spec checks).
 
 ## 9. Mobile and accessibility rules
 
@@ -744,6 +868,11 @@ in the company, not around ISO clauses.
   small text is `*-ink`.
 - The page `<title>` is set by `app-page-header` (or the route `title` key).
 - `html lang` follows the UI language. "⌘K" on Apple platforms, "Ctrl K" elsewhere.
+- **Route change**: the shell (`layout/route-focus.ts`) scrolls `<main>` to the top and
+  moves focus to the new page's h1 on a path change (not on `?tab=` / filter changes, not
+  when the page placed focus itself). Findings: `docs/simplify/a11y-review.md`.
+- **Focus** is always visible: the global ring, or `focus-visible:ring-2 ring-accent`.
+  Never `focus:outline-none` without a ring (a background change alone is ~1.1:1).
 
 ## 10. Before / after examples
 

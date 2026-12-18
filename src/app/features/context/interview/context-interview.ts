@@ -43,6 +43,7 @@ import {
         titleKey="context.interview.title"
         descriptionKey="context.interview.intro"
         [breadcrumbs]="crumbs"
+        [areaCrumb]="false"
       />
       <form
         class="flex flex-col gap-5"

@@ -12,6 +12,9 @@ import { RegistrerComplete } from '../../shared/registrer/registrer-complete';
 import { RegistrerDialog } from '../../shared/registrer/registrer-dialog';
 import { isRegistrerShortcut } from '../../shared/registrer/registrer-data';
 import { RegistrerService } from '../../shared/registrer/registrer.service';
+import { AreaTrail } from '../area-trail';
+import { MenuAreas } from '../menu-areas';
+import { installRouteFocus } from '../route-focus';
 import { TopBar } from '../top-bar/top-bar';
 
 /**
@@ -23,6 +26,10 @@ import { TopBar } from '../top-bar/top-bar';
  * (bottom right, hidden while the panel is open; text from `sm`, icon below) and the
  * Ctrl/Cmd + J shortcut, which toggles the panel (Ctrl/Cmd + K is search). N opens the
  * quick "Registrer" dialog.
+ *
+ * Wayfinding and focus (docs/ux-guide.md §2.8, §9): the shell hands the visible menu to
+ * `AreaTrail` (the area crumb every page header leads with) and, on a route change,
+ * scrolls <main> to the top and moves focus to the new page's h1 (`installRouteFocus`).
  */
 @Component({
   selector: 'app-main-layout',
@@ -58,6 +65,8 @@ export class MainLayout {
     // The launcher's title lives in the search scope (not provided here, so the
     // routed pages below keep their own scopes).
     loadSearchScope();
+    inject(AreaTrail).useAreas(inject(MenuAreas).areas);
+    installRouteFocus();
   }
 
   protected onKeydown(event: KeyboardEvent): void {

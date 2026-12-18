@@ -41,6 +41,9 @@
   --color-fail-ink: var(--fail-ink);
   --color-info-ink: var(--info-ink);
   --color-fg-placeholder: var(--fg-placeholder);
+  /* Text on filled accent / fail (white in light, near-black in dark): text-on-accent. */
+  --color-on-accent: var(--on-accent);
+  --color-on-fail: var(--on-fail);
 
   /* Type scale (docs/ux-guide.md). Use these instead of arbitrary text-[..px]:
      text-page = h1 (24 px on phones, 26 px from sm), text-section = h2,
@@ -77,6 +80,16 @@
   --animate-cf-pulse: cf-pulse 1.6s ease-in-out infinite;
   --animate-cf-blink: cf-blink 1s step-end infinite;
   --animate-cf-slide-in: cf-slide-in 0.2s ease both;
+}
+
+/* One focus ring everywhere (docs/ux-guide.md §2.8, §9): a 2 px accent outline on
+   keyboard focus. In the base layer, so components that draw their own ring
+   (`focus-visible:ring-2 … focus-visible:outline-none`) still win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 /* Rendered (AI) markdown: Ask panel answers, requirement guidance. Global so it

@@ -342,7 +342,7 @@ import { SETTINGS_NAV_ITEM } from '../nav';
           role="menuitem"
           [disabled]="signingOutAll()"
           (click)="signOutAll()"
-          class="flex items-center gap-2.5 rounded-tile px-2 py-2 text-left text-ui font-medium text-fail hover:bg-fail-soft disabled:opacity-60"
+          class="flex items-center gap-2.5 rounded-tile px-2 py-2 text-left text-ui font-medium text-fail-ink hover:bg-fail-soft disabled:opacity-60"
         >
           <span class="flex"><app-icon name="devices" [size]="16" /></span>
           {{ 'auth.menu.logoutAll' | transloco }}

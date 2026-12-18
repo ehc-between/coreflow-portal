@@ -129,7 +129,7 @@
             "hint": "What you have to comply with"
           },
           "risk": {
-            "label": "Risk assessments",
+            "label": "Risks and opportunities",
             "hint": "What can go wrong"
           },
           "sja": {
@@ -204,7 +204,7 @@
             "hint": "Who has access to what"
           },
           "supplierRisk": {
-            "label": "Supplier risk",
+            "label": "Supplier evaluation",
             "hint": "Supplier evaluations"
           },
           "continuity": {
@@ -2926,7 +2926,8 @@
     "pageHeader": {
       "breadcrumbs": "Breadcrumbs",
       "settings": "Settings for this module",
-      "back": "Back"
+      "back": "Back",
+      "backTo": "Back to {{ area }}"
     },
     "moduleNav": {
       "label": "Sections",
@@ -3039,6 +3040,16 @@
     "presets": {
       "showAll": "Show all ({{ count }})",
       "showFewer": "Show fewer"
+    },
+    "task": {
+      "owner": "Owner: {{ name }}",
+      "noOwner": "No owner yet",
+      "due": "Due {{ date }}",
+      "next": "Next {{ date }}",
+      "overdue": "Overdue since {{ date }}",
+      "noDue": "No due date",
+      "done": "Done",
+      "why": "Why it matters"
     }
   },
   "account": {

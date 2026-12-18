@@ -7,6 +7,7 @@ import { ModuleService } from '../../core/modules/module.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { OutputsApi } from '../../core/outputs/outputs-api';
 import { Output } from '../../core/outputs/outputs.models';
+import { areaWords } from '../../layout/area-search-words';
 import { AREAS, AreaDef } from '../../layout/areas';
 import { MenuAreas } from '../../layout/menu-areas';
 import { MODULE_NAV_ITEMS, SETTINGS_NAV_ITEM } from '../../layout/nav';
@@ -427,7 +428,7 @@ export function buildPlaces(sources: PlaceSources): Place[] {
   for (const area of menu ? menu.areas : AREAS) {
     const areaTitle = t(area.labelKey);
     if (!area.overview || gateOpen(area.overview)) {
-      addPlace(byUrl, place(area.path, 'page', areaTitle, null, 'grid', '', ''));
+      addPlace(byUrl, place(area.path, 'page', areaTitle, null, 'grid', areaWords(area.key), ''));
     }
     for (const link of menu ? area.items : area.items.filter(gateOpen)) {
       const module = typeof link.module === 'string' ? link.module : link.module?.[0];
@@ -439,7 +440,7 @@ export function buildPlaces(sources: PlaceSources): Place[] {
           t(link.labelKey),
           areaTitle,
           moduleIcon(module) ?? 'grid',
-          areaTitle,
+          `${areaTitle} ${areaWords(area.key, link.key)}`,
           t(link.hintKey),
         ),
       );

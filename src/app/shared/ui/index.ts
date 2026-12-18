@@ -1,5 +1,11 @@
 export { Icon } from './icon/icon';
-export { Button, type ButtonVariant, type ButtonSize } from './button/button';
+export {
+  Button,
+  type ButtonVariant,
+  type ButtonSize,
+  buttonClasses,
+  BUTTON_BASE,
+} from './button/button';
 export { Badge, type BadgeTone } from './badge/badge';
 export { Avatar, type AvatarSize } from './avatar/avatar';
 export { Card } from './card/card';
@@ -50,3 +56,6 @@ export { DateTimeInput, parseTypedTime, splitLocalDateTime } from './datetime-in
 export { LoadingState } from './loading-state/loading-state';
 export { ErrorState } from './error-state/error-state';
 export { TitleService, CoreflowTitleStrategy } from './title/title.service';
+// Task-page pattern (§2.8): status · owner · next date, and one task with one action.
+export { TaskMeta, type TaskDateKind } from './task-meta/task-meta';
+export { TaskItem } from './task-item/task-item';
