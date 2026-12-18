@@ -782,7 +782,11 @@ export class PrivacyRegisterDetail {
     );
   });
 
+  /** A breach is also a case in Saker (`/cases`): that list is the way back too. */
   protected readonly breadcrumbs = computed<readonly Breadcrumb[]>(() => [
+    ...(this.register() === 'breach'
+      ? [{ labelKey: 'privacy.detail.casesCrumb', link: '/cases' }]
+      : []),
     PRIVACY_CRUMB,
     registerCrumb(this.def()),
   ]);

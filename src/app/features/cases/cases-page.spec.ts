@@ -32,13 +32,16 @@ const LIST: CaseList = {
       module: 'privacy',
     },
   ],
-  counts: { open: 5, mine: 2, closed: 31 },
+  counts: { open: 5, mine: 2, overdue: 0, closed: 31 },
   total: 1,
   intake_open: 2,
 };
 
 async function setup(permissions: string[] = ['deviations:read', 'deviations:intake']) {
-  const api = { cases: vi.fn(() => of(LIST)) };
+  const api = {
+    cases: vi.fn(() => of(LIST)),
+    exportCases: vi.fn(() => of(new Blob(['x'], { type: 'text/csv' }))),
+  };
   TestBed.configureTestingModule({
     imports: [CasesPage, TranslocoTestingModule.forRoot({ langs: { en: {} } })],
     providers: [
@@ -73,6 +76,7 @@ async function setup(permissions: string[] = ['deviations:read', 'deviations:int
 describe('CasesPage', () => {
   it('parses the query defensively', () => {
     expect(parseTab('mine')).toBe('mine');
+    expect(parseTab('overdue')).toBe('overdue');
     expect(parseTab('nope')).toBe('open');
     expect(parseType('data_breach')).toBe('data_breach');
     expect(parseType('risk')).toBeNull();
@@ -91,8 +95,14 @@ describe('CasesPage', () => {
     const row = root.querySelector('[data-testid="case-row"]')!;
     expect(row.textContent).toContain('Tapt PC på toget');
     expect(row.textContent).toContain('BR-0007 · Brudd på personopplysninger · Kari');
-    expect(row.textContent).toContain('IT og informasjonssikkerhet');
+    expect(row.textContent).toContain('speakup.cases.whereLine');
     expect(row.textContent).toContain('Vurderes');
+    expect(row.querySelector('[data-testid="case-owner"]')!.textContent).toContain('Sofie');
+    // One next action per row; open with an owner and no passed deadline: "Følg saken".
+    const action = row.querySelector('[data-testid="case-action"]')!;
+    expect(action.getAttribute('href')).toBe('/privacy/breaches/b1');
+    expect(action.textContent).toContain('speakup.cases.action.follow');
+    expect(root.querySelector('[data-testid="overdue-banner"]')).toBeNull();
     expect(root.querySelector('[data-testid="type-intake"]')).toBeTruthy();
     const links = [...root.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual([
@@ -128,6 +138,62 @@ describe('CasesPage', () => {
     expect(root.querySelector('[data-testid="type-intake"]')).toBeNull();
     const links = [...root.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
     expect(links).not.toContain('/deviations/intake');
+  });
+
+  it('flags overdue cases and offers the overdue tab', async () => {
+    const { root, fixture, api } = await setup();
+    const late = { ...LIST.items[0], due_at: '2020-01-01T12:00:00', owner_name: null };
+    api.cases.mockReturnValue(
+      of({ ...LIST, items: [late], counts: { ...LIST.counts, overdue: 1 } }),
+    );
+    fixture.componentInstance['reload']();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid="overdue-banner"]')).toBeTruthy();
+    expect(root.querySelector('[data-testid="case-action"]')!.textContent).toContain(
+      'speakup.cases.action.followUp',
+    );
+    expect(root.querySelector('[data-testid="tab-overdue"]')).toBeTruthy();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    (root.querySelector('[data-testid="show-overdue"]') as HTMLButtonElement).click();
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { tab: 'overdue' } }),
+    );
+  });
+
+  it('shows tab labels without a count when the API does not report one', async () => {
+    const { root, fixture, api } = await setup();
+    api.cases.mockReturnValue(of({ ...LIST, counts: { open: 5, mine: 2, closed: 31 } }));
+    fixture.componentInstance['reload']();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid="tab-overdue"]')!.textContent).toContain(
+      'speakup.cases.tabs.plain.overdue',
+    );
+    expect(root.querySelector('[data-testid="overdue-banner"]')).toBeNull();
+  });
+
+  it('exports what the list shows as CSV', async () => {
+    const { root, fixture, api } = await setup();
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    (
+      root.querySelector(
+        '[data-testid="cases-export"] button, [data-testid="cases-export"]',
+      ) as HTMLElement
+    ).click();
+    await fixture.whenStable();
+    expect(api.exportCases).toHaveBeenCalledWith('org1', {
+      tab: 'open',
+      type: null,
+      q: null,
+      lang: 'nb',
+    });
+    expect(click).toHaveBeenCalled();
+    create.mockRestore();
+    click.mockRestore();
   });
 
   it('switches tab through the query string', async () => {

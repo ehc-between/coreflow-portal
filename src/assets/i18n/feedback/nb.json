@@ -281,7 +281,8 @@
     "meta": {
       "noDeadline": "Ingen frist",
       "setDeadline": "Sett frist"
-    }
+    },
+    "casesCrumb": "Saker"
   },
   "deviations": {
     "title": "Koblede avvik",

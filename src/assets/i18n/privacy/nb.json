@@ -753,7 +753,8 @@
     "outputs": {
       "title": "Dokumenter",
       "hint": "Lag en rapport eller et brev fra denne posten som Word eller PDF. Det som mangler, vises først."
-    }
+    },
+    "casesCrumb": "Saker"
   },
   "ai": {
     "ropaTitle": "Lag utkast fra en beskrivelse",

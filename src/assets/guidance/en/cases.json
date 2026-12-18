@@ -1,0 +1,19 @@
+{
+  "pages": {
+    "list": {
+      "intro": {
+        "title": "Everything that was reported, in one place",
+        "body": "Here you find every case: [[nonconformity|nonconformities]], injuries and near misses, [[personal-data-breach|personal data breaches]], complaints, ideas and whistleblowing reports. Each case has someone responsible and a due date, and is followed until it is closed.",
+        "steps": [
+          "Choose Mine to see the cases you reported or are responsible for.",
+          "Choose Overdue to see cases past their due date. Handle them first.",
+          "Use the next step in the row to open the case and do what it says."
+        ]
+      },
+      "why": {
+        "body": "The standards require that what goes wrong is recorded, followed up and closed, and that you can show what was done. The list and the export are the evidence.",
+        "clauses": ["hs:10.2", "iso45001:10.2"]
+      }
+    }
+  }
+}

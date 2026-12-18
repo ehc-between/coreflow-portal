@@ -156,6 +156,50 @@ export function dueCell(
 }
 
 /**
+ * The one next action of a Saker row (task-page pattern): what the user should do with
+ * the case now. All of them open the record; only the words differ.
+ *
+ * - `view`: closed — read what was done.
+ * - `triage`: an anonymous / whistleblowing report waiting to be assessed.
+ * - `followUp`: open and past its due date.
+ * - `assign`: open with nobody responsible, and the user may choose one (`canAssign`);
+ *   otherwise such a case is `follow`.
+ * - `follow`: anything else that is open.
+ */
+export type CaseAction = 'view' | 'triage' | 'followUp' | 'assign' | 'follow';
+
+export function caseAction(
+  item: Pick<CaseItem, 'type' | 'owner_name' | 'due_at'>,
+  closed: boolean,
+  canAssign: boolean,
+  now: Date = new Date(),
+): CaseAction {
+  if (closed) {
+    return 'view';
+  }
+  if (item.type === 'intake') {
+    return 'triage';
+  }
+  if (item.due_at && new Date(withUtcDefault(item.due_at)).getTime() < now.getTime()) {
+    return 'followUp';
+  }
+  if (!item.owner_name && canAssign) {
+    return 'assign';
+  }
+  return 'follow';
+}
+
+/**
+ * The permission that lets a user set the owner of a case in each source module
+ * (deviations: only `deviations:manage` may assign one when there is none).
+ */
+export const ASSIGN_PERMISSION: Readonly<Record<string, string>> = {
+  deviations: 'deviations:manage',
+  privacy: 'privacy:write',
+  feedback: 'feedback:write',
+};
+
+/**
  * A near deadline in words: nb "fredag kl. 14:10", en "Friday 2:10 PM"; a date when it
  * is a week or more away.
  */

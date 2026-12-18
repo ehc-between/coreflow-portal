@@ -29,8 +29,9 @@ export type Severity = 'low' | 'medium' | 'high';
 export const SEVERITIES: readonly Severity[] = ['high', 'medium', 'low'];
 
 export type CaseTone = 'bad' | 'warn' | 'info' | 'ok' | 'plain';
-export type CaseTab = 'open' | 'mine' | 'closed';
-export const CASE_TABS: readonly CaseTab[] = ['open', 'mine', 'closed'];
+export type CaseTab = 'open' | 'mine' | 'overdue' | 'closed';
+/** Tab order on Saker: Mine · Åpne · Forfalt · Lukket (default `open`). */
+export const CASE_TABS: readonly CaseTab[] = ['mine', 'open', 'overdue', 'closed'];
 
 /** Sub-kinds the proposal may set (mirrors quick create's HSE / security kinds). */
 export const KINDS: Partial<Record<SpeakUpType, readonly string[]>> = {
@@ -148,7 +149,13 @@ export interface CaseItem {
 
 export interface CaseList {
   readonly items: readonly CaseItem[];
-  readonly counts: { readonly open: number; readonly mine: number; readonly closed: number };
+  readonly counts: {
+    readonly open: number;
+    readonly mine: number;
+    /** Open cases past their due date (older APIs leave it out). */
+    readonly overdue?: number;
+    readonly closed: number;
+  };
   readonly total: number;
   readonly intake_open: number | null;
 }

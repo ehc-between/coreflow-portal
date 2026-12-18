@@ -59,7 +59,7 @@ import { MenuItem, OverflowMenu } from '../../../shared/ui/overflow-menu/overflo
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { PromptDialog } from '../../../shared/ui/prompt-dialog/prompt-dialog';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
-import { DEVIATIONS_ROOT_CRUMB, personOptions } from '../deviation-display';
+import { CASES_CRUMB, DEVIATIONS_ROOT_CRUMB, personOptions } from '../deviation-display';
 import { SEVERITY_OPTIONS, severityLabelKey } from '../deviation-enums';
 import { DeviationStatusLabels } from '../deviation-status';
 import { intakeStatusValue } from './intake-inbox';
@@ -615,6 +615,7 @@ export class IntakeReportDetailPage {
 
   protected readonly statusValue = intakeStatusValue;
   protected readonly breadcrumbs = computed(() => [
+    CASES_CRUMB,
     DEVIATIONS_ROOT_CRUMB,
     { labelKey: 'deviations.intake.inbox.title', link: '/deviations/intake' },
     { label: this.report()?.title ?? '' },

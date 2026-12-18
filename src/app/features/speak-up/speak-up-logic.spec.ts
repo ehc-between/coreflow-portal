@@ -1,8 +1,9 @@
 import en from '../../../assets/i18n/speakup/en.json';
 import nb from '../../../assets/i18n/speakup/nb.json';
 import { expectKeyParity } from '../../../testing/i18n-parity';
-import { CASE_TYPES, KINDS, Proposal, SPEAK_UP_TYPES } from './data/speak-up.models';
+import { CASE_TABS, CASE_TYPES, KINDS, Proposal, SPEAK_UP_TYPES } from './data/speak-up.models';
 import {
+  caseAction,
   chipTypes,
   dueCell,
   fallbackForm,
@@ -48,12 +49,38 @@ describe('speak-up i18n', () => {
     }
   });
 
+  it('has a label for every case tab and next action', () => {
+    for (const t of CASE_TABS) {
+      expect(nb.cases.tabs[t], t).toBeTruthy();
+      expect(nb.cases.tabs.plain[t], t).toBeTruthy();
+      expect((nb.cases.empty as Record<string, string>)[t], t).toBeTruthy();
+    }
+    for (const a of ['view', 'triage', 'followUp', 'assign', 'follow'] as const) {
+      expect(nb.cases.action[a], a).toBeTruthy();
+    }
+  });
+
   it('names no vendor or model', () => {
     expect(JSON.stringify([en, nb])).not.toMatch(/claude|anthropic|gpt|openai|bedrock/i);
   });
 });
 
 describe('speak-up logic', () => {
+  it('picks one next action per case', () => {
+    const now = new Date('2026-11-22T10:00:00Z');
+    const base = { type: 'deviation' as const, owner_name: 'Sofie', due_at: '2026-12-01T10:00:00' };
+    expect(caseAction(base, true, true, now)).toBe('view');
+    expect(caseAction({ ...base, type: 'intake' }, false, true, now)).toBe('triage');
+    expect(caseAction({ ...base, due_at: '2026-11-20T10:00:00' }, false, true, now)).toBe(
+      'followUp',
+    );
+    expect(caseAction({ ...base, owner_name: null }, false, true, now)).toBe('assign');
+    // Without the right to assign, an unowned case is just followed.
+    expect(caseAction({ ...base, owner_name: null }, false, false, now)).toBe('follow');
+    expect(caseAction(base, false, true, now)).toBe('follow');
+    expect(caseAction({ ...base, due_at: null }, false, true, now)).toBe('follow');
+  });
+
   it('offers the chips in prototype order, only the available ones', () => {
     expect(chipTypes(new Set(['improvement', 'deviation', 'data_breach']))).toEqual([
       'deviation',

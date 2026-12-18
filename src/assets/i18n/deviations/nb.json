@@ -445,7 +445,8 @@
     "rootCauseOverride": "Rotårsak (manuelt)",
     "rootCauseOverrideHint": "Fylles vanligvis ut fra analysen med «Bruk som rotårsak». Endre her bare for å rette den.",
     "responsibility": "Ansvar og tilgang",
-    "notFoundBody": "Det kan være slettet, eller du har ikke tilgang til det."
+    "notFoundBody": "Det kan være slettet, eller du har ikke tilgang til det.",
+    "casesCrumb": "Saker"
   },
   "reporting": {
     "title": "Meldeplikt",

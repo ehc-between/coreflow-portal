@@ -27,6 +27,7 @@ import { DateInput } from '../../shared/ui/date-input/date-input';
 import { FormField } from '../../shared/ui/form-field/form-field';
 import { Icon } from '../../shared/ui/icon/icon';
 import { LoadingState } from '../../shared/ui/loading-state/loading-state';
+import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { SpeakUpApi } from './data/speak-up.api';
 import {
   Affected,
@@ -65,8 +66,10 @@ const FULL_FORM: Record<string, string> = {
  * Meld fra (IA v2 §5.2, prototype `meldStep`): "1 · Hva har skjedd?" (a chip and the
  * reporter's own words) → "2 · Sjekk forslaget" (the proposal from `POST
  * /speak-up/propose`, or the same fields empty when suggestions are off) → "3 · Ferdig"
- * (the code, who was told and what happens next). Only the types the caller may file
- * are offered (quick create's `available`).
+ * (the code, who was told and what happens next, then "Følg saken" / "Se alle saker").
+ * Only the types the caller may file are offered (quick create's `available`). "Alle
+ * saker" (`/cases`) sits in the page header on every step, so the list of what was
+ * already reported is as easy to find as the form.
  */
 @Component({
   selector: 'app-speak-up-page',
@@ -79,20 +82,25 @@ const FULL_FORM: Record<string, string> = {
     FormField,
     Icon,
     LoadingState,
+    PageHeader,
     ReqPills,
   ],
   viewProviders: [provideSharedScope('speakup')],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-[808px] px-4 pt-6 pb-12 sm:px-8 sm:pt-7" data-testid="speak-up-page">
-      <header class="mb-6">
-        <h1 class="font-display text-page font-bold text-fg">
-          {{ 'speakup.meld.title' | transloco }}
-        </h1>
-        <p class="mt-1.5 max-w-[62ch] text-body text-fg-muted">
-          {{ 'speakup.meld.intro' | transloco }}
-        </p>
-      </header>
+      <app-page-header titleKey="speakup.meld.title" descriptionKey="speakup.meld.intro">
+        <a secondary routerLink="/cases" tabindex="-1" data-testid="see-cases"
+          ><app-button variant="secondary">
+            <app-icon name="inbox" [size]="15" />
+            @if (openCount() !== null) {
+              {{ 'speakup.meld.allCases' | transloco: { count: openCount() } }}
+            } @else {
+              {{ 'speakup.meld.allCasesNoCount' | transloco }}
+            }
+          </app-button></a
+        >
+      </app-page-header>
 
       <ol
         class="mb-5 flex flex-wrap gap-2"
@@ -200,17 +208,6 @@ const FULL_FORM: Record<string, string> = {
                 <app-button variant="secondary" (click)="picker.click()">
                   {{ 'speakup.meld.attach' | transloco }}
                 </app-button>
-                <a
-                  routerLink="/cases"
-                  class="ml-auto py-1.5 text-ui font-semibold text-accent hover:underline"
-                  data-testid="see-cases"
-                >
-                  @if (openCount() !== null) {
-                    {{ 'speakup.meld.seeCases' | transloco: { count: openCount() } }}
-                  } @else {
-                    {{ 'speakup.meld.seeCasesNoCount' | transloco }}
-                  }
-                </a>
               </div>
               @if (fullFormLink(); as link) {
                 <p class="mt-4 text-ui">
@@ -499,32 +496,32 @@ const FULL_FORM: Record<string, string> = {
                         </p>
                       }
                     }
+                    <!-- Follow this case, or see all of them (the reporter's are under "Mine"). -->
                     <div class="mt-5 flex flex-wrap gap-2.5">
-                      <a routerLink="/home" tabindex="-1"
-                        ><app-button>{{
-                          'speakup.meld.done.toOverview' | transloco
+                      @if (r.url) {
+                        <a [routerLink]="r.url" tabindex="-1" data-testid="open-case"
+                          ><app-button>{{ 'speakup.meld.done.follow' | transloco }}</app-button></a
+                        >
+                      }
+                      <a
+                        routerLink="/cases"
+                        [queryParams]="{ tab: 'mine' }"
+                        tabindex="-1"
+                        data-testid="all-cases"
+                        ><app-button [variant]="r.url ? 'secondary' : 'primary'">{{
+                          'speakup.meld.done.allCases' | transloco
                         }}</app-button></a
                       >
                       <app-button variant="secondary" data-testid="again" (click)="again()">
                         {{ 'speakup.meld.done.again' | transloco }}
                       </app-button>
-                      @if (r.url) {
-                        <a
-                          [routerLink]="r.url"
-                          class="self-center px-1 text-ui font-semibold text-accent hover:underline"
-                          data-testid="open-case"
-                          >{{ 'speakup.meld.done.openCase' | transloco }}</a
-                        >
-                      }
                     </div>
-                    <!-- Where the reporter follows up later: their cases ("Mine"). -->
                     <p class="mt-3 text-meta">
                       <a
-                        routerLink="/cases"
-                        [queryParams]="{ tab: 'mine' }"
+                        routerLink="/home"
                         class="font-semibold text-accent hover:underline"
-                        data-testid="follow-mine"
-                        >{{ 'speakup.meld.done.followMine' | transloco }}</a
+                        data-testid="to-overview"
+                        >{{ 'speakup.meld.done.toOverview' | transloco }}</a
                       >
                     </p>
                   </div>
@@ -666,14 +663,19 @@ export class SpeakUpPage implements HasUnsavedChanges {
       },
       error: () => this.typesError.set(true),
     });
-    this.api
-      .cases(orgId, { tab: 'open', type: null, q: null, limit: 1, lang: null })
-      .pipe(catchError(() => of(null)))
-      .subscribe((list) => this.openCount.set(list ? list.counts.open : null));
+    this.loadOpenCount(orgId);
     this.registrer
       .listPeople(orgId)
       .pipe(catchError(() => of({ users: [] })))
       .subscribe((p) => this.people.set(p.users));
+  }
+
+  /** "Alle saker (n åpne)" in the header; refreshed after filing. */
+  private loadOpenCount(orgId: string): void {
+    this.api
+      .cases(orgId, { tab: 'open', type: null, q: null, limit: 1, lang: null })
+      .pipe(catchError(() => of(null)))
+      .subscribe((list) => this.openCount.set(list ? list.counts.open : null));
   }
 
   protected stepClass(n: Step): string {
@@ -782,6 +784,7 @@ export class SpeakUpPage implements HasUnsavedChanges {
         this.result.set(r);
         this.step.set(3);
         this.uploadFile(orgId, r);
+        this.loadOpenCount(orgId);
       },
       error: (e: unknown) => {
         this.submitting.set(false);

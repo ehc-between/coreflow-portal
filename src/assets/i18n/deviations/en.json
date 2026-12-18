@@ -445,7 +445,8 @@
     "rootCauseOverride": "Root cause (manual)",
     "rootCauseOverrideHint": "Normally filled in from the analysis with \"Use as root cause\". Change it here only to correct it.",
     "responsibility": "Responsibility and access",
-    "notFoundBody": "It may have been deleted, or you do not have access to it."
+    "notFoundBody": "It may have been deleted, or you do not have access to it.",
+    "casesCrumb": "Cases"
   },
   "reporting": {
     "title": "Duty to notify authorities",

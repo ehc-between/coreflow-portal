@@ -125,7 +125,9 @@ describe('SpeakUpPage', () => {
     expect(q(root, 'chip-deviation')).toBeTruthy();
     expect(q(root, 'chip-improvement')).toBeTruthy();
     expect(q(root, 'chip-data_breach')).toBeNull();
-    expect(q(root, 'see-cases').textContent).toContain('speakup.meld.seeCases');
+    // "Alle saker" is in the page header, next to the form.
+    expect(q(root, 'see-cases').getAttribute('href')).toBe('/cases');
+    expect(q(root, 'see-cases').textContent).toContain('speakup.meld.allCases');
     expect(q(root, 'step-1').getAttribute('aria-current')).toBe('step');
   });
 
@@ -168,6 +170,12 @@ describe('SpeakUpPage', () => {
     expect(q(root, 'done')).toBeTruthy();
     expect(root.querySelectorAll('[data-testid="done"] li').length).toBe(2);
     expect(q(root, 'open-case').getAttribute('href')).toBe('/privacy/breaches/b1');
+    expect(q(root, 'open-case').textContent).toContain('speakup.meld.done.follow');
+    // The reporter's own cases: "Mine".
+    expect(q(root, 'all-cases').getAttribute('href')).toBe('/cases?tab=mine');
+    // The header count is fetched again after filing.
+    expect(api.cases).toHaveBeenCalledTimes(2);
+    expect(q(root, 'all-cases').textContent).toContain('speakup.meld.done.allCases');
 
     q(root, 'again').querySelector('button')!.click();
     await fixture.whenStable();

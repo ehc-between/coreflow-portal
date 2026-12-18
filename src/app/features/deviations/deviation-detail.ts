@@ -97,6 +97,7 @@ import { STATE_TONE, deviationMissing, deviationState } from './detail/deviation
 import { DeviationReporting, ReportingSave } from './detail/reporting-panel';
 import { DeviationNis2Triage } from './detail/nis2-triage';
 import {
+  CASES_CRUMB,
   DEVIATIONS_ROOT_CRUMB,
   PersonOption,
   clauseRefsOf,
@@ -1402,6 +1403,7 @@ export class DeviationDetail {
   });
 
   protected readonly breadcrumbs = computed(() => [
+    CASES_CRUMB,
     DEVIATIONS_ROOT_CRUMB,
     { label: this.deviation()?.code ?? '' },
   ]);

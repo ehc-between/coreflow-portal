@@ -281,7 +281,8 @@
     "meta": {
       "noDeadline": "No deadline",
       "setDeadline": "Set deadline"
-    }
+    },
+    "casesCrumb": "Cases"
   },
   "deviations": {
     "title": "Linked deviations",

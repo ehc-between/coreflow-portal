@@ -22,6 +22,7 @@ import { SelectedOrgService } from '../../../core/org/selected-org.service';
 import { RequirementLink } from '../../../core/standards/standards.models';
 import { WhyItMatters } from '../../../shared/guidance/why-it-matters';
 import { EntityChip } from '../../../shared/kit/entity-chip';
+import { Breadcrumb } from '../../../shared/ui/page-header/page-header';
 import {
   RecordDetailLayout,
   RecordMissingItem,
@@ -216,10 +217,7 @@ export function customerFields(
             [entityType]="entityType"
             [entityId]="f.id"
             [title]="f.title"
-            [breadcrumbs]="[
-              { labelKey: 'modules.names.feedback', link: '/feedback' },
-              { label: f.code },
-            ]"
+            [breadcrumbs]="crumbs(f.kind, f.code)"
             [settingsLink]="settingsLink"
             [tabs]="tabs"
             [counts]="{ tasks: f.open_tasks }"
@@ -778,6 +776,15 @@ export class FeedbackDetail {
   protected readonly statusKey = feedbackStatusKey;
   protected readonly kindKey = feedbackKindKey;
   protected readonly channelKey = feedbackChannelKey;
+
+  /** Complaints and suggestions are also cases in Saker (`/cases`): a way back there. */
+  protected crumbs(kind: string, code: string): readonly Breadcrumb[] {
+    const cases: Breadcrumb[] =
+      kind === 'complaint' || kind === 'suggestion'
+        ? [{ labelKey: 'feedback.detail.casesCrumb', link: '/cases' }]
+        : [];
+    return [...cases, { labelKey: 'modules.names.feedback', link: '/feedback' }, { label: code }];
+  }
   protected readonly severityKey = feedbackSeverityKey;
   protected readonly sentimentKey = feedbackSentimentKey;
   protected readonly actionKey = feedbackActionKey;

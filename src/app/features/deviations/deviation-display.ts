@@ -12,6 +12,9 @@ export const DEVIATIONS_ROOT_CRUMB = {
   link: '/deviations',
 } as const;
 
+/** "Saker" (`/cases`): where every reported case is listed; the way back from a case. */
+export const CASES_CRUMB = { labelKey: 'deviations.detail.casesCrumb', link: '/cases' } as const;
+
 /**
  * The module's sub-pages, shown as `app-module-nav` under every page header
  * (replaces the header link buttons). "Received reports" needs `deviations:intake`

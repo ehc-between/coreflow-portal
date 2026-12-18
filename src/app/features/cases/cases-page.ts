@@ -13,6 +13,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { hasAnyPermission } from '../../core/auth/permission';
 import { provideSharedScope } from '../../core/i18n/shared-scope';
 import { LanguageService } from '../../core/i18n/language.service';
+import { NotificationService } from '../../core/notifications/notification.service';
 import { ModuleService } from '../../core/modules/module.service';
 import { SelectedOrgService } from '../../core/org/selected-org.service';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
@@ -23,6 +24,7 @@ import { ErrorState } from '../../shared/ui/error-state/error-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { LoadingState } from '../../shared/ui/loading-state/loading-state';
 import { SpeakUpApi } from '../speak-up/data/speak-up.api';
+import { saveBlob } from '../deviations/deviation-display';
 import {
   CASE_TABS,
   CASE_TYPES,
@@ -32,7 +34,14 @@ import {
   CaseTone,
   CaseType,
 } from '../speak-up/data/speak-up.models';
-import { DueCell, dueCell } from '../speak-up/speak-up-logic';
+import {
+  ASSIGN_PERMISSION,
+  CaseAction,
+  DueCell,
+  caseAction,
+  dueCell,
+} from '../speak-up/speak-up-logic';
+import { HelpStrip } from '../../shared/ui/help-strip/help-strip';
 
 const PAGE = 50;
 const TONES: Record<CaseTone, BadgeTone> = {
@@ -55,9 +64,11 @@ export function parseType(raw: string | null): CaseType | null {
 /**
  * Saker (IA v2 §5.2, prototype `saker`): every reported case — deviations, incidents,
  * personal data breaches, complaints, ideas and (with the intake permission) anonymous
- * reports — with tabs Åpne / Mine / Lukket, a type filter and search, one row per case
- * (Sak · Hvor i bedriften · Status · Frist). A row opens the record (its URL is
- * unchanged). Links to the deviation module's own pages sit under the list.
+ * reports — built on the task-page pattern: title + purpose, one primary action ("Meld fra"),
+ * tabs Mine / Åpne / Forfalt / Lukket, a type filter and search, and one row per case
+ * (Sak + where · Ansvarlig · Status · Frist · one next action). A row opens the record
+ * (its URL is unchanged). Overdue cases are flagged above the list. Links to the
+ * deviation module's own pages sit under the list.
  */
 @Component({
   selector: 'app-cases-page',
@@ -68,6 +79,7 @@ export function parseType(raw: string | null): CaseType | null {
     Button,
     EmptyState,
     ErrorState,
+    HelpStrip,
     Icon,
     LoadingState,
     PageHeader,
@@ -83,7 +95,42 @@ export function parseType(raw: string | null): CaseType | null {
             {{ 'speakup.cases.report' | transloco }}</app-button
           ></a
         >
+        <app-button
+          secondary
+          variant="secondary"
+          data-testid="cases-export"
+          [loading]="exporting()"
+          (click)="exportCsv()"
+        >
+          <app-icon name="download" [size]="15" />
+          {{ 'speakup.cases.export' | transloco }}
+        </app-button>
       </app-page-header>
+
+      <app-help-strip scope="cases" page="list" />
+
+      @if (overdueCount(); as late) {
+        @if (tab() !== 'overdue' && !error()) {
+          <div
+            class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-tile border border-warn/30 bg-warn-soft px-3.5 py-2.5 text-ui text-warn-ink"
+            role="status"
+            data-testid="overdue-banner"
+          >
+            <app-icon name="clock" [size]="16" />
+            <span class="flex-1 font-medium">{{
+              'speakup.cases.overdueBanner' | transloco: { count: late }
+            }}</span>
+            <button
+              type="button"
+              class="rounded-tile px-1 font-semibold underline hover:no-underline"
+              data-testid="show-overdue"
+              (click)="go({ tab: 'overdue' })"
+            >
+              {{ 'speakup.cases.showOverdue' | transloco }}
+            </button>
+          </div>
+        }
+      }
 
       <div
         class="mb-4 flex gap-1 overflow-x-auto border-b border-border"
@@ -104,7 +151,12 @@ export function parseType(raw: string | null): CaseType | null {
             [attr.data-testid]="'tab-' + t"
             (click)="go({ tab: t === 'open' ? null : t })"
           >
-            {{ 'speakup.cases.tabs.' + t | transloco: { count: count(t) } }}
+            @let n = count(t);
+            @if (n !== null) {
+              {{ 'speakup.cases.tabs.' + t | transloco: { count: n } }}
+            } @else {
+              {{ 'speakup.cases.tabs.plain.' + t | transloco }}
+            }
           </button>
         }
       </div>
@@ -167,8 +219,15 @@ export function parseType(raw: string | null): CaseType | null {
               ? 'speakup.cases.empty.filteredBody'
               : 'speakup.cases.empty.' + tab() + 'Body'
           "
-          [ctaKey]="tab() === 'closed' || filtered() ? null : 'speakup.cases.report'"
-          ctaLink="/speak-up"
+          [ctaKey]="
+            filtered()
+              ? 'speakup.cases.clearFilters'
+              : tab() === 'closed' || tab() === 'overdue'
+                ? null
+                : 'speakup.cases.report'
+          "
+          [ctaLink]="filtered() ? null : '/speak-up'"
+          (cta)="clearFilters()"
         />
       } @else {
         <!-- Desktop / tablet: the prototype's table. -->
@@ -195,16 +254,20 @@ export function parseType(raw: string | null): CaseType | null {
                   (click)="open(item)"
                 >
                   <td class="px-4 py-3.5 align-middle">
-                    <a
-                      [routerLink]="item.url"
-                      class="font-semibold text-fg hover:underline"
-                      (click)="$event.stopPropagation()"
-                      >{{ item.title }}</a
-                    >
+                    <span class="block font-semibold text-fg">{{ item.title }}</span>
                     <span class="block text-ui text-fg-muted">{{ sub(item) }}</span>
+                    @if (item.where.label) {
+                      <span class="block text-ui text-fg-subtle">{{
+                        'speakup.cases.whereLine' | transloco: { where: item.where.label }
+                      }}</span>
+                    }
                   </td>
-                  <td class="px-4 py-3.5 align-middle text-ui text-fg-muted">
-                    {{ item.where.label || '–' }}
+                  <td class="px-4 py-3.5 align-middle text-ui" data-testid="case-owner">
+                    @if (item.owner_name) {
+                      <span class="text-fg">{{ item.owner_name }}</span>
+                    } @else {
+                      <span class="text-fg-subtle">{{ 'speakup.cases.noOwner' | transloco }}</span>
+                    }
                   </td>
                   <td class="px-4 py-3.5 align-middle">
                     <app-badge [tone]="badgeTone(item.tone)">{{ item.status_label }}</app-badge>
@@ -224,6 +287,26 @@ export function parseType(raw: string | null): CaseType | null {
                       }}</span>
                     }
                   </td>
+                  <td class="px-4 py-3.5 text-right align-middle whitespace-nowrap">
+                    @let act = actionOf(item);
+                    <a
+                      [routerLink]="item.url"
+                      class="inline-flex items-center gap-1 rounded-tile border px-2.5 py-1 text-ui font-semibold"
+                      [class]="actionClass(act)"
+                      data-testid="case-action"
+                      [attr.aria-label]="
+                        'speakup.cases.actionAria'
+                          | transloco
+                            : {
+                                action: 'speakup.cases.action.' + act | transloco,
+                                title: item.title,
+                              }
+                      "
+                      (click)="$event.stopPropagation()"
+                      >{{ 'speakup.cases.action.' + act | transloco }}
+                      <app-icon name="arrow" [size]="14"
+                    /></a>
+                  </td>
                 </tr>
               }
             </tbody>
@@ -242,8 +325,14 @@ export function parseType(raw: string | null): CaseType | null {
                 <span class="block font-semibold text-fg">{{ item.title }}</span>
                 <span class="block text-ui text-fg-muted">{{ sub(item) }}</span>
                 @if (item.where.label) {
-                  <span class="mt-0.5 block text-ui text-fg-muted">{{ item.where.label }}</span>
+                  <span class="mt-0.5 block text-ui text-fg-muted">{{
+                    'speakup.cases.whereLine' | transloco: { where: item.where.label }
+                  }}</span>
                 }
+                @let noOwner = 'speakup.cases.noOwner' | transloco;
+                <span class="mt-0.5 block text-ui text-fg-muted">{{
+                  'speakup.cases.ownerLine' | transloco: { owner: item.owner_name || noOwner }
+                }}</span>
                 <span class="mt-2 flex flex-wrap items-center gap-1.5">
                   <app-badge [tone]="badgeTone(item.tone)">{{ item.status_label }}</app-badge>
                   @if (due; as d) {
@@ -253,6 +342,12 @@ export function parseType(raw: string | null): CaseType | null {
                     >
                   }
                 </span>
+                <span
+                  class="mt-2 flex items-center gap-1 text-ui font-semibold text-accent"
+                  data-testid="case-action-mobile"
+                  >{{ 'speakup.cases.action.' + actionOf(item) | transloco }}
+                  <app-icon name="arrow" [size]="14"
+                /></span>
               </a>
             </li>
           }
@@ -302,9 +397,10 @@ export class CasesPage {
   private readonly language = inject(LanguageService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly notifications = inject(NotificationService);
 
   protected readonly tabs = CASE_TABS;
-  protected readonly columns = ['case', 'where', 'status', 'due'] as const;
+  protected readonly columns = ['case', 'owner', 'status', 'due', 'action'] as const;
 
   private readonly query = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
@@ -315,9 +411,12 @@ export class CasesPage {
   protected readonly filtered = computed(() => this.type() !== null || this.q() !== '');
 
   protected readonly loadingMore = signal(false);
+  protected readonly exporting = signal(false);
   protected readonly data = signal<CaseList | null>(null);
   protected readonly error = signal(false);
   protected readonly items = computed(() => this.data()?.items ?? []);
+  /** Open cases past their due date (null when the API does not report it). */
+  protected readonly overdueCount = computed(() => this.data()?.counts.overdue ?? null);
 
   private readonly permissions = computed(() => this.org.currentOrg()?.permissions ?? []);
 
@@ -421,8 +520,47 @@ export class CasesPage {
     });
   }
 
-  protected count(tab: CaseTab): number {
-    return this.data()?.counts[tab] ?? 0;
+  /** The tab's count; null while loading or when the API does not report it. */
+  protected count(tab: CaseTab): number | null {
+    return this.data()?.counts[tab] ?? null;
+  }
+
+  /** Download what the list shows (tab, type, search) as CSV; opens in Excel. */
+  protected exportCsv(): void {
+    const orgId = this.org.currentOrgId();
+    if (!orgId || this.exporting()) {
+      return;
+    }
+    this.exporting.set(true);
+    const { tab, type, q, lang } = this.currentQuery();
+    this.api.exportCases(orgId, { tab, type, q, lang }).subscribe({
+      next: (blob) => {
+        this.exporting.set(false);
+        const day = new Date().toISOString().slice(0, 10);
+        saveBlob(blob, `${this.language.translate('speakup.cases.exportFile')}-${day}.csv`);
+      },
+      error: () => {
+        this.exporting.set(false);
+        this.notifications.error('speakup.cases.exportFailed');
+      },
+    });
+  }
+
+  protected clearFilters(): void {
+    this.go({ type: null, q: null });
+  }
+
+  protected actionOf(item: CaseItem): CaseAction {
+    const perm = ASSIGN_PERMISSION[item.module];
+    const canAssign = !!perm && hasAnyPermission(this.permissions(), perm);
+    return caseAction(item, this.tab() === 'closed', canAssign);
+  }
+
+  /** Outline buttons (the page keeps one primary action); urgent ones get the accent edge. */
+  protected actionClass(action: CaseAction): string {
+    return action === 'followUp' || action === 'triage' || action === 'assign'
+      ? 'border-accent bg-accent-soft text-accent hover:bg-surface-2'
+      : 'border-border bg-surface text-accent hover:bg-surface-2';
   }
 
   protected chipClass(on: boolean): string {

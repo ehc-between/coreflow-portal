@@ -15,8 +15,6 @@
     "making": "Making a suggestion …",
     "attach": "Attach a picture",
     "removeAttachment": "Remove {{name}}",
-    "seeCases": "See all cases ({{count}} open) →",
-    "seeCasesNoCount": "See all cases →",
     "fullForm": "Use the full form",
     "noTypes": "You do not have access to report here. Talk to your manager or the person responsible for quality in the company.",
     "textRequired": "Write a few words about what happened first.",
@@ -64,13 +62,15 @@
       "title": "Thank you, it has been reported",
       "created": "{{code}} has been created and {{owner}} has been told. What happens next:",
       "createdNoOwner": "{{code}} has been created. What happens next:",
-      "openCase": "Open the case",
       "toOverview": "To the overview",
       "again": "Report something else",
       "attached": "The picture is attached to the case.",
       "attachFailed": "The picture was not attached. You can attach it from the case.",
-      "followMine": "Follow your cases →"
-    }
+      "follow": "Follow the case",
+      "allCases": "See all cases"
+    },
+    "allCases": "All cases ({{count}} open)",
+    "allCasesNoCount": "All cases"
   },
   "types": {
     "deviation": {
@@ -140,13 +140,20 @@
   },
   "cases": {
     "title": "Cases",
-    "intro": "Everything that has been reported: deviations, incidents, breaches, complaints and ideas. Follow each case from report to close.",
+    "intro": "Every reported case in one place: deviations, injuries and near misses, personal data breaches, complaints, ideas and whistleblowing reports. See what is open, who is responsible and when it is due.",
     "report": "Report",
     "tabs": {
       "label": "Cases",
-      "open": "Open ({{count}})",
       "mine": "Mine ({{count}})",
-      "closed": "Closed ({{count}})"
+      "open": "Open ({{count}})",
+      "overdue": "Overdue ({{count}})",
+      "closed": "Closed ({{count}})",
+      "plain": {
+        "mine": "Mine",
+        "open": "Open",
+        "overdue": "Overdue",
+        "closed": "Closed"
+      }
     },
     "filterLabel": "Show",
     "all": "All",
@@ -154,9 +161,10 @@
     "searchPlaceholder": "Search by title or number",
     "columns": {
       "case": "Case",
-      "where": "Where in the company",
       "status": "Status",
-      "due": "Deadline"
+      "due": "Deadline",
+      "owner": "Responsible",
+      "action": "Next step"
     },
     "noDue": "–",
     "overdue": "Overdue {{date}}",
@@ -178,7 +186,26 @@
       "closed": "No closed cases yet",
       "closedBody": "Cases that have been followed up and closed end up here.",
       "filtered": "No cases match",
-      "filteredBody": "Try another filter or search word."
-    }
+      "filteredBody": "Try another filter or search word.",
+      "overdue": "No cases are past their due date",
+      "overdueBody": "Every open case is within its due date. Well done."
+    },
+    "whereLine": "Where: {{where}}",
+    "ownerLine": "Responsible: {{owner}}",
+    "noOwner": "Not set",
+    "overdueBanner": "Cases past their due date: {{count}}.",
+    "showOverdue": "Show overdue cases",
+    "clearFilters": "Clear filters",
+    "action": {
+      "view": "View case",
+      "triage": "Review the report",
+      "followUp": "Follow up now",
+      "assign": "Choose who is responsible",
+      "follow": "Follow the case"
+    },
+    "actionAria": "{{action}}: {{title}}",
+    "export": "Export (CSV)",
+    "exportFile": "cases",
+    "exportFailed": "Could not export the cases. Try again."
   }
 }

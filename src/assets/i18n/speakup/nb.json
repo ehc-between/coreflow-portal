@@ -15,8 +15,6 @@
     "making": "Lager forslag …",
     "attach": "Legg ved bilde",
     "removeAttachment": "Fjern {{name}}",
-    "seeCases": "Se alle saker ({{count}} åpne) →",
-    "seeCasesNoCount": "Se alle saker →",
     "fullForm": "Bruk fullt skjema",
     "noTypes": "Du har ikke tilgang til å melde fra her. Snakk med lederen din eller den som er ansvarlig for kvalitet i bedriften.",
     "textRequired": "Skriv noen ord om hva som har skjedd først.",
@@ -64,13 +62,15 @@
       "title": "Takk, det er meldt fra",
       "created": "{{code}} er opprettet, og {{owner}} har fått beskjed. Dette skjer videre:",
       "createdNoOwner": "{{code}} er opprettet. Dette skjer videre:",
-      "openCase": "Åpne saken",
       "toOverview": "Til oversikten",
       "again": "Meld noe annet",
       "attached": "Bildet er lagt ved saken.",
       "attachFailed": "Bildet ble ikke lagt ved. Du kan legge det ved fra saken.",
-      "followMine": "Følg sakene dine →"
-    }
+      "follow": "Følg saken",
+      "allCases": "Se alle saker"
+    },
+    "allCases": "Alle saker ({{count}} åpne)",
+    "allCasesNoCount": "Alle saker"
   },
   "types": {
     "deviation": {
@@ -140,13 +140,20 @@
   },
   "cases": {
     "title": "Saker",
-    "intro": "Alt som er meldt fra: avvik, hendelser, brudd, klager og ideer. Følg saken fra den er meldt til den er lukket.",
+    "intro": "Alle saker som er meldt fra, på ett sted: avvik, skader og nestenulykker, personvernbrudd, klager, ideer og varslinger. Se hva som er åpent, hvem som har ansvaret og når fristen er.",
     "report": "Meld fra",
     "tabs": {
       "label": "Saker",
-      "open": "Åpne ({{count}})",
       "mine": "Mine ({{count}})",
-      "closed": "Lukket ({{count}})"
+      "open": "Åpne ({{count}})",
+      "overdue": "Forfalt ({{count}})",
+      "closed": "Lukket ({{count}})",
+      "plain": {
+        "mine": "Mine",
+        "open": "Åpne",
+        "overdue": "Forfalt",
+        "closed": "Lukket"
+      }
     },
     "filterLabel": "Vis",
     "all": "Alle",
@@ -154,9 +161,10 @@
     "searchPlaceholder": "Søk etter tittel eller nummer",
     "columns": {
       "case": "Sak",
-      "where": "Hvor i bedriften",
       "status": "Status",
-      "due": "Frist"
+      "due": "Frist",
+      "owner": "Ansvarlig",
+      "action": "Neste steg"
     },
     "noDue": "–",
     "overdue": "Forfalt {{date}}",
@@ -178,7 +186,26 @@
       "closed": "Ingen lukkede saker ennå",
       "closedBody": "Saker som er fulgt opp og lukket, havner her.",
       "filtered": "Ingen saker passer",
-      "filteredBody": "Prøv et annet filter eller søkeord."
-    }
+      "filteredBody": "Prøv et annet filter eller søkeord.",
+      "overdue": "Ingen saker har passert fristen",
+      "overdueBody": "Alle åpne saker er innenfor fristen. Bra jobbet."
+    },
+    "whereLine": "Hvor: {{where}}",
+    "ownerLine": "Ansvarlig: {{owner}}",
+    "noOwner": "Ikke satt",
+    "overdueBanner": "{{count}} av sakene har passert fristen.",
+    "showOverdue": "Vis forfalte saker",
+    "clearFilters": "Fjern filtrene",
+    "action": {
+      "view": "Se saken",
+      "triage": "Vurder meldingen",
+      "followUp": "Følg opp nå",
+      "assign": "Velg ansvarlig",
+      "follow": "Følg saken"
+    },
+    "actionAria": "{{action}}: {{title}}",
+    "export": "Eksporter (CSV)",
+    "exportFile": "saker",
+    "exportFailed": "Kunne ikke eksportere sakene. Prøv igjen."
   }
 }

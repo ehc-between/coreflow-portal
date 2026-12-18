@@ -30,19 +30,39 @@ export class SpeakUpApi {
   }
 
   cases(orgId: string, query: CaseQuery): Observable<CaseList> {
-    const params: Record<string, string | number> = { tab: query.tab, limit: query.limit };
+    const params = filterParams(query);
+    params['limit'] = query.limit;
     if (query.offset) {
       params['offset'] = query.offset;
     }
-    if (query.type) {
-      params['type'] = query.type;
-    }
-    if (query.q) {
-      params['q'] = query.q;
-    }
-    if (query.lang === 'nb' || query.lang === 'en') {
-      params['lang'] = query.lang;
-    }
     return this.api.get<CaseList>(`v1/orgs/${orgId}/cases`, { params });
   }
+
+  /**
+   * The same list (tab, type, search; per-source permissions) as CSV. Norwegian uses
+   * `;`, which Excel expects there. The generic error toast is skipped: the page shows
+   * its own message ("Kunne ikke eksportere sakene").
+   */
+  exportCases(orgId: string, query: CaseFilter): Observable<Blob> {
+    const params = filterParams(query);
+    params['delimiter'] = query.lang === 'nb' ? ';' : ',';
+    return this.api.getBlob(`v1/orgs/${orgId}/cases/export`, { params, ...IN_PLACE });
+  }
+}
+
+type CaseFilter = Omit<CaseQuery, 'limit' | 'offset'>;
+
+/** Tab, type, search and language of a Saker query. */
+function filterParams(query: CaseFilter): Record<string, string | number> {
+  const params: Record<string, string | number> = { tab: query.tab };
+  if (query.type) {
+    params['type'] = query.type;
+  }
+  if (query.q) {
+    params['q'] = query.q;
+  }
+  if (query.lang === 'nb' || query.lang === 'en') {
+    params['lang'] = query.lang;
+  }
+  return params;
 }

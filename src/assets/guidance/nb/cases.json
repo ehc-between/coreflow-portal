@@ -1,0 +1,19 @@
+{
+  "pages": {
+    "list": {
+      "intro": {
+        "title": "Alt som er meldt fra, på ett sted",
+        "body": "Her finner du alle sakene: [[nonconformity|avvik]], skader og nestenulykker, [[personal-data-breach|personvernbrudd]], klager, ideer og varslinger. Hver sak har en ansvarlig og en frist, og den følges til den er lukket.",
+        "steps": [
+          "Velg Mine for å se sakene du har meldt fra om eller har ansvaret for.",
+          "Velg Forfalt for å se saker som har passert fristen. Ta dem først.",
+          "Trykk på neste steg i raden for å åpne saken og gjøre det som står der."
+        ]
+      },
+      "why": {
+        "body": "Standardene krever at det som går galt blir registrert, fulgt opp og lukket, og at dere kan vise hva som ble gjort. Listen og eksporten er dokumentasjonen.",
+        "clauses": ["hs:10.2", "iso45001:10.2"]
+      }
+    }
+  }
+}
