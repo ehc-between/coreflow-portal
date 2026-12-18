@@ -67,11 +67,14 @@
     "today": "Frist i dag",
     "tomorrow": "Frist i morgen",
     "weekday": "Frist {{ day }}",
-    "date": "Frist {{ date }}"
+    "date": "Frist {{ date }}",
+    "none": "Ingen frist"
   },
   "who": {
     "from": "Fra {{ name }}",
-    "via": "Via {{ name }}"
+    "via": "Via {{ name }}",
+    "you": "Ansvarlig: deg",
+    "none": "Ingen ansvarlig ennå"
   },
   "list": {
     "label": "Det som venter på deg",
@@ -142,5 +145,9 @@
     "labelCount": "Å gjøre, {{ count }} åpne",
     "chat": "Chat",
     "chatCount": "Chat, {{ count }} uleste"
+  },
+  "learning": {
+    "title": "Opplæring ({{ count }})",
+    "hint": "Kurs og opplæring du skal ta. De står her for seg selv, så listen over viser det som må gjøres."
   }
 }

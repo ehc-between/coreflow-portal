@@ -168,7 +168,13 @@ describe('Oversikt v2 helpers', () => {
       () => null,
     );
     expect(rings).toHaveLength(1);
-    expect(rings[0]).toMatchObject({ key: 'ai', percent: 50, missing: 32, seeAllUrl: null });
+    expect(rings[0]).toMatchObject({ key: 'ai', percent: 50, missing: 32 });
+    // One count and link per framework, adding up to the ring's total.
+    expect(rings[0].missingLinks.map((l) => [l.nameKey, l.missing])).toEqual([
+      ['home.standards.iso42001.short', 30],
+      ['home.standards.eu_ai_act.short', 2],
+    ]);
+    expect(rings[0].missingLinks.reduce((n, l) => n + l.missing, 0)).toBe(32);
   });
 
   it('puts the Grunnpakke first from the HMS basics', () => {

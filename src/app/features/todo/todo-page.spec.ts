@@ -132,6 +132,49 @@ const qa = (el: HTMLElement, id: string) =>
 describe('TodoPage (Å gjøre)', () => {
   afterEach(() => TestBed.resetTestingModule());
 
+  it('shows an overdue course in the list on the overdue filter and on Alle', async () => {
+    const course = makeTodoItem({
+      id: 'training_due:c-2',
+      source: 'training_due',
+      lane: 'training',
+      title: 'Førstehjelp',
+      overdue: true,
+      days: -4,
+      due: '2026-12-14',
+    });
+    const only = makeTodoList([course], { filter: 'overdue' });
+    const overdue = setup({ filter: 'overdue', lists: { overdue: only } });
+    await overdue.render();
+    expect(q(overdue.el, 'todo-list')!.textContent).toContain('Førstehjelp');
+    expect(q(overdue.el, 'todo-learning')).toBeNull();
+    expect(q(overdue.el, 'empty-state')).toBeNull();
+    TestBed.resetTestingModule();
+    const all = setup({ lists: { all: makeTodoList([course]) } });
+    await all.render();
+    expect(q(all.el, 'todo-list')!.textContent).toContain('Førstehjelp');
+    expect(q(all.el, 'todo-learning')).toBeNull();
+  });
+
+  it('keeps courses and training out of the list, in a collapsed Opplæring section', async () => {
+    const course = makeTodoItem({
+      id: 'training_due:c-1',
+      source: 'training_due',
+      lane: 'training',
+      title: 'Brannvern',
+    });
+    const { el, render } = setup({
+      lists: { all: makeTodoList([makeTodoItem({ title: 'Jobb' }), course]) },
+    });
+    await render();
+    expect(q(el, 'todo-list')!.textContent).not.toContain('Brannvern');
+    const toggle = q(el, 'todo-learning-toggle')!;
+    expect(toggle.textContent).toContain('todo.learning.title');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await render();
+    expect(q(el, 'todo-learning')!.textContent).toContain('Brannvern');
+  });
+
   it('shows a skeleton while the first read is under way, never a blank list', () => {
     const { el } = setup({ lists: { all: 'pending' } });
     expect(q(el, 'loading-state')).not.toBeNull();

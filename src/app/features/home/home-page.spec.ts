@@ -75,6 +75,8 @@ function setup(
     feed?: TodoList | 'error';
     permissions?: string[];
     pkg?: Partial<PackagesState> | null;
+    calendar?: 'error' | 'empty';
+    roles?: string[];
   } = {},
 ) {
   const home = opts.home ?? makeHome();
@@ -90,21 +92,25 @@ function setup(
   };
   const oversikt = {
     deadlines: vi.fn(() =>
-      of({
-        items: [
-          {
-            entity_id: 'c1',
-            title: 'Kontrakt med Fjord Cloud fornyes',
-            code: null,
-            due_at: '2026-12-27T09:00:00',
-            url: '/contracts/c1',
-            overdue: false,
-            state: 'due_soon',
-            label_key: null,
-            owner: { name: 'Erik Larsen' },
-          },
-        ],
-      }),
+      opts.calendar === 'error'
+        ? throwError(() => new Error('down'))
+        : opts.calendar === 'empty'
+          ? of({ items: [] })
+          : of({
+              items: [
+                {
+                  entity_id: 'c1',
+                  title: 'Kontrakt med Fjord Cloud fornyes',
+                  code: null,
+                  due_at: '2026-12-27T09:00:00',
+                  url: '/contracts/c1',
+                  overdue: false,
+                  state: 'due_soon',
+                  label_key: null,
+                  owner: { name: 'Erik Larsen' },
+                },
+              ],
+            }),
     ),
     hseOverview: vi.fn(() =>
       of({
@@ -150,7 +156,7 @@ function setup(
           currentOrg: signal({
             id: 'org-1',
             name: 'Acme',
-            roles: [],
+            roles: opts.roles ?? [],
             permissions: opts.permissions ?? PERMS,
           }),
         },
@@ -182,7 +188,7 @@ describe('HomePage (Oversikt)', () => {
   it('greets the user and names the count and the most important thing', async () => {
     const { el, todoApi, render } = setup();
     await render();
-    expect(todoApi.list).toHaveBeenCalledWith('org-1', 'all', 'en', { limit: 10 });
+    expect(todoApi.list).toHaveBeenCalledWith('org-1', 'all', 'en', { limit: 20 });
     expect(q(el, 'home-greeting')?.textContent).toContain('home.oversikt.greeting.');
     const summary = q(el, 'home-summary')!.textContent!;
     expect(summary).toContain('home.oversikt.summaryTodo.many');
@@ -289,5 +295,154 @@ describe('HomePage (Oversikt)', () => {
     const { el, render } = setup({ feed: 'error' });
     await render();
     expect(q(el, 'home-todo')!.querySelector('app-error-state')).not.toBeNull();
+  });
+
+  it('keeps learning out of Gjør nå and later deadlines in Kommende frister', async () => {
+    const feed = makeTodoList(
+      [
+        makeTodoItem({ id: 'task:now', title: 'Nå', days: 0, due: '2026-12-18' }),
+        makeTodoItem({
+          id: 'task:later',
+          title: 'Senere',
+          days: 9,
+          due: '2026-12-27',
+          entity: { type: 'task', id: 'later' },
+        }),
+        makeTodoItem({
+          id: 'training_due:c1',
+          source: 'training_due',
+          lane: 'training',
+          title: 'Brannvern',
+        }),
+      ],
+      { counts: makeCounts({ all: 3, suggestions: 0, overdue: 0 }) },
+    );
+    const { el, render } = setup({ feed });
+    await render();
+    const now = q(el, 'home-todo-list')!.textContent!;
+    expect(now).toContain('Nå');
+    expect(now).not.toContain('Senere');
+    expect(now).not.toContain('Brannvern');
+    // Every Gjør nå row names its owner and its due date.
+    expect(q(el, 'todo-who')?.textContent).toContain('todo.who.you');
+    expect(q(el, 'todo-due')?.textContent).toContain('todo.due.today');
+    const deadlines = qa(el, 'home-deadline');
+    expect(deadlines).toHaveLength(2);
+    expect(deadlines[0].textContent).toContain('Senere');
+    expect(deadlines[1].textContent).toContain('Kontrakt med Fjord Cloud');
+    expect(deadlines[1].textContent).toContain('home.oversikt.deadlines.owner');
+    expect(q(el, 'home-learning')?.textContent).toContain('Brannvern');
+    expect(q(el, 'home-learning')?.textContent).toContain('home.start.learning.title');
+  });
+
+  it('flags overdue work and links to the overdue filter', async () => {
+    const { el, render } = setup({
+      feed: makeTodoList([makeTodoItem({ overdue: true, days: -3 })], {
+        counts: makeCounts({ all: 1, suggestions: 0, overdue: 1 }),
+      }),
+    });
+    await render();
+    const banner = q(el, 'home-overdue')!;
+    expect(banner.textContent).toContain('home.start.now.overdueOne');
+    expect(banner.getAttribute('href')).toBe('/todo?filter=overdue');
+  });
+
+  it('says all is done when nothing is open or coming up', async () => {
+    const { el, render } = setup({
+      feed: makeTodoList([], { counts: makeCounts({ all: 0, suggestions: 0, overdue: 0 }) }),
+      calendar: 'empty',
+    });
+    await render();
+    expect(q(el, 'home-todo-done')?.textContent).toContain('home.start.now.allDone');
+    expect(q(el, 'home-deadlines-empty')).not.toBeNull();
+  });
+
+  it('keeps the feed when the calendar fails, with a retry', async () => {
+    const { el, oversikt, render } = setup({ calendar: 'error' });
+    await render();
+    expect(q(el, 'home-deadlines-error')).not.toBeNull();
+    expect(q(el, 'home-todo-list')).not.toBeNull();
+    q(el, 'home-deadlines-error')!.querySelector('button')!.click();
+    expect(oversikt.deadlines).toHaveBeenCalledTimes(2);
+  });
+
+  it('links each missing count to the list of missing requirements', async () => {
+    const { el, render } = setup();
+    await render();
+    const count = q(el, 'home-ring-count-iso27001')!;
+    expect(count.getAttribute('href')).toBe('/standards/gaps/iso27001-2022');
+    expect(count.textContent).toContain('home.oversikt.status.missing');
+    // The one full status view is Rapporter › Status.
+    expect(q(el, 'home-status-all')?.getAttribute('href')).toBe('/reports/status');
+  });
+
+  it('says so when the coverage cannot be loaded, and retries', async () => {
+    const { el, homeApi, render } = setup({ home: 'error', roles: ['admin'] });
+    await render();
+    const error = q(el, 'home-status-error')!;
+    expect(error).not.toBeNull();
+    error.querySelector('button')!.click();
+    expect(homeApi.home).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows no coverage placeholder or error to an employee', async () => {
+    const { el, render } = setup({ home: 'error', roles: ['member'] });
+    await render();
+    expect(q(el, 'home-status')).toBeNull();
+  });
+
+  it('keeps an overdue course in Gjør nå and counts it in the overdue banner', async () => {
+    const course = (id: string, over: boolean) =>
+      makeTodoItem({
+        id: `training_due:${id}`,
+        source: 'training_due',
+        lane: 'training',
+        title: `Kurs ${id}`,
+        overdue: over,
+        days: over ? -2 : null,
+      });
+    const { el, render } = setup({
+      feed: makeTodoList([course('a', true), course('b', true), course('c', false)], {
+        counts: makeCounts({ all: 3, suggestions: 0, overdue: 2 }),
+      }),
+    });
+    await render();
+    const now = q(el, 'home-todo-list')!.textContent!;
+    expect(now).toContain('Kurs a');
+    expect(now).toContain('Kurs b');
+    expect(q(el, 'home-overdue')?.textContent).toContain('home.start.now.overdue');
+    expect(q(el, 'home-learning')?.textContent).toContain('Kurs c');
+    expect(q(el, 'home-learning-all')?.getAttribute('href')).toBe('/todo');
+  });
+
+  it('shows the journey next step with why and the evidence it still needs', async () => {
+    const base = makeHome();
+    const home = makeHome({
+      journeys: [
+        {
+          ...base.journeys[0],
+          next_step: {
+            ...base.journeys[0].next_step!,
+            needs_link: false,
+            body: 'Objectives show the system works.',
+            requirement_refs: ['iso27001:6.2'],
+            evidence: 'No objectives registered yet',
+            action_label: 'Add an objective',
+            url: '/objectives/new',
+          },
+        },
+      ],
+    });
+    const { el, render } = setup({ home });
+    await render();
+    const card = q(el, 'home-journey')!;
+    expect(card.textContent).toContain('Set security objectives');
+    expect(q(el, 'home-journey-why')?.textContent).toContain('Objectives show the system works.');
+    expect(q(el, 'home-journey-evidence')?.textContent).toContain('No objectives registered yet');
+    const action = q(el, 'home-journey-action')!;
+    expect(action.textContent).toContain('Add an objective');
+    expect(action.getAttribute('href')).toBe('/objectives/new');
+    // Requirement chips only with "Vis krav".
+    expect(q(el, 'home-journey-refs')).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 import { hasAnyPermission } from '../../../core/auth/permission';
 import { clauseLabel, splitUrl, Translate } from '../../dashboard/data/home-format';
-import { openTodoCount } from '../../../core/todo/todo.models';
+import { TodoItem, openTodoCount } from '../../../core/todo/todo.models';
+import { TodoLink, TodoRow, splitLearning, splitSuggestions } from '../../todo/todo-format';
 import {
   FrameworkStatus,
   MyWorkSummary,
@@ -319,8 +320,23 @@ export interface StatusRing {
   /** Requirements (or Grunnpakke steps) still missing. */
   readonly missing: number;
   readonly items: readonly RingMissing[];
-  readonly seeAllUrl: string | null;
   readonly journeyUrl: string | null;
+  /**
+   * Where the "N mangler" counts lead, one per framework that still misses something: the
+   * list of missing requirements (`/standards/gaps/…`, each with where in CoreFlow it is
+   * filled in), or the HMS basics for the stand-in ring. A ring over several frameworks
+   * (KI-styring: ISO 42001 + KI-forordningen) gets one count and link per framework.
+   */
+  readonly missingLinks: readonly RingMissingLink[];
+}
+
+/** One "N mangler" count of a ring, linked to the list of what is missing. */
+export interface RingMissingLink {
+  readonly key: string;
+  /** The framework's short name, or null when the ring has a single source. */
+  readonly nameKey: string | null;
+  readonly missing: number;
+  readonly url: string;
 }
 
 /** The Grunnpakke basics (HMS overview `getting_started.steps`). */
@@ -370,8 +386,15 @@ function frameworkRing(
     percent,
     missing: fws.reduce((n, f) => n + f.remaining, 0),
     items,
-    seeAllUrl: fws.length === 1 ? fws[0].remaining_url : null,
     journeyUrl: journey(fws[0].framework),
+    missingLinks: fws
+      .filter((f) => f.remaining > 0)
+      .map((f) => ({
+        key: f.framework,
+        nameKey: fws.length > 1 ? `home.standards.${f.framework}.short` : null,
+        missing: f.remaining,
+        url: f.remaining_url,
+      })),
   };
 }
 
@@ -410,8 +433,10 @@ export function statusRings(
         total: null,
         url: s.url,
       })),
-      seeAllUrl: '/hse',
       journeyUrl: null,
+      missingLinks: open.length
+        ? [{ key: 'base', nameKey: null, missing: open.length, url: '/hse' }]
+        : [],
     });
   }
   if (chosen) {
@@ -530,4 +555,116 @@ export function primaryReportKey(flags: ShortcutFlags | null | undefined): strin
   return (flags?.sec || flags?.nis) && !flags?.ohs
     ? 'home.oversikt.primary.incident'
     : 'home.oversikt.primary.deviation';
+}
+
+// --- Start (S1): Gjør nå · Kommende frister · Opplæring --------------------------------
+
+/** A dated row due more than this many days ahead is an upcoming deadline, not "Gjør nå". */
+export const NOW_DAYS = 2;
+/** Rows in "Kommende frister". */
+export const MAX_UPCOMING = 5;
+/** Rows in the "Opplæring" card. */
+export const MAX_LEARNING = 3;
+
+/** Not overdue and due after the "now" window: it belongs in "Kommende frister". */
+export function isUpcoming(item: TodoItem): boolean {
+  return !item.overdue && typeof item.days === 'number' && item.days > NOW_DAYS;
+}
+
+/** The Å gjøre feed split for the landing page. */
+export interface StartSplit {
+  /** "Gjør nå": overdue, due within {@link NOW_DAYS}, waiting on the caller or undated work; suggestions fill up. */
+  readonly now: TodoItem[];
+  /** Dated work due later (merged into "Kommende frister"). */
+  readonly upcoming: TodoItem[];
+  /** Courses and training (their own secondary card). */
+  readonly learning: TodoItem[];
+}
+
+export function splitStart(items: readonly TodoItem[], max = MAX_TODO): StartSplit {
+  const { work, learning } = splitLearning(items);
+  const { main, suggestions } = splitSuggestions(work);
+  return {
+    now: [...main.filter((i) => !isUpcoming(i)), ...suggestions].slice(0, max),
+    upcoming: main.filter(isUpcoming),
+    learning,
+  };
+}
+
+/** One row of "Kommende frister": a dated Å gjøre row or a calendar deadline. */
+export interface UpcomingRow {
+  readonly key: string;
+  /** ISO calendar day (sort order). */
+  readonly date: string;
+  readonly day: string;
+  readonly month: string;
+  readonly title: string;
+  /** Why it matters, one plain line. */
+  readonly why: string;
+  /** Who owns it ("Ansvarlig: …", or nobody yet). */
+  readonly owner: string;
+  readonly link: TodoLink | null;
+  /** The one action: a link (commands run from Gjør nå and Å gjøre). */
+  readonly actionKey: string;
+  readonly actionLink: TodoLink | null;
+}
+
+function linkOf(url: string | null | undefined): TodoLink | null {
+  return url && url.startsWith('/') ? splitUrl(url) : null;
+}
+
+/**
+ * "Kommende frister": the dated Å gjøre rows due after the now window plus the calendar's
+ * upcoming deadlines (`GET /reports/calendar`), one row per record, soonest first.
+ */
+export function upcomingRows(
+  feed: readonly TodoRow[],
+  calendar: readonly DeadlineItem[],
+  t: Translate,
+  lang: string,
+  max = MAX_UPCOMING,
+): UpcomingRow[] {
+  const seen = new Set<string>();
+  const out: UpcomingRow[] = [];
+  for (const row of feed) {
+    const due = row.item.due ?? row.item.due_at?.slice(0, 10);
+    if (!due) continue;
+    if (row.item.entity?.id) seen.add(row.item.entity.id);
+    const tile = dateTile(`${due.slice(0, 10)}T12:00:00`, lang);
+    const link = row.action.command ? (row.link ?? row.action.link) : (row.action.link ?? row.link);
+    out.push({
+      key: row.id,
+      date: due.slice(0, 10),
+      day: tile.day,
+      month: tile.month,
+      title: row.code ? `${row.code} · ${row.title}` : row.title,
+      why: row.why,
+      owner: row.who ?? t('home.start.owner.none'),
+      link: row.link,
+      actionKey: row.action.command ? 'todo.actions.open' : row.action.labelKey,
+      actionLink: link,
+    });
+  }
+  for (const d of upcomingDeadlines(calendar, Number.MAX_SAFE_INTEGER)) {
+    if (seen.has(d.entity_id)) continue;
+    seen.add(d.entity_id);
+    const tile = dateTile(d.due_at, lang);
+    const owner = d.owner?.name;
+    const link = linkOf(d.url);
+    out.push({
+      key: `${d.entity_id}:${d.due_at}`,
+      date: d.due_at.slice(0, 10),
+      day: tile.day,
+      month: tile.month,
+      title: d.code ? `${d.code} · ${d.title}` : d.title,
+      why: d.label_key ? t(d.label_key) : t('home.start.upcoming.why'),
+      owner: owner
+        ? t('home.oversikt.deadlines.owner', { name: owner })
+        : t('home.start.owner.none'),
+      link,
+      actionKey: 'todo.actions.open',
+      actionLink: link,
+    });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date)).slice(0, max);
 }

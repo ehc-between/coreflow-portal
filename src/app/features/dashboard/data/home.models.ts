@@ -134,6 +134,14 @@ export interface JourneyNextStep {
   readonly needs_link: boolean;
   readonly module: string | null;
   readonly module_enabled: boolean;
+  /** Why the step matters (the step's own explanation); newer APIs only. */
+  readonly body?: string | null;
+  /** Requirements the step documents (shown with "Vis krav"); newer APIs only. */
+  readonly requirement_refs?: readonly string[];
+  /** Plain reason the step is not done yet (its requirement location); newer APIs only. */
+  readonly evidence?: string | null;
+  /** The direct action ("Legg til interessenter"); newer APIs only. */
+  readonly action_label?: string | null;
 }
 
 export type JourneyStatus = 'active' | 'completed' | 'archived';

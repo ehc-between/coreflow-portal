@@ -1,5 +1,13 @@
 import { makeSuggestion, makeTodoItem } from '../../core/todo/todo.testing';
-import { TodoFormatContext, splitSuggestions, todoDue, todoRow, todoScopes } from './todo-format';
+import {
+  TodoFormatContext,
+  isLearning,
+  splitLearning,
+  splitSuggestions,
+  todoDue,
+  todoRow,
+  todoScopes,
+} from './todo-format';
 
 /** Echo translator: `key|{"param":…}` so the specs see which key and params were used. */
 const t = (key: string, params?: Record<string, unknown>) =>
@@ -16,7 +24,11 @@ describe('todo-format', () => {
     expect(due(1)).toEqual({ text: 'todo.due.tomorrow', tone: 'warn' });
     expect(due(4)?.text).toBe('todo.due.weekday|{"day":"fredag"}');
     expect(due(20, '2027-01-03')?.text).toContain('todo.due.date');
-    expect(todoDue(makeTodoItem({ days: null }), ctx)).toBeNull();
+    expect(todoDue(makeTodoItem({ days: null }), ctx)).toEqual({
+      text: 'todo.due.none',
+      tone: 'muted',
+    });
+    expect(todoDue(makeTodoItem({ days: null, type: 'melding' }), ctx)).toBeNull();
   });
 
   it('does not repeat the deadline in the why line', () => {
@@ -99,6 +111,18 @@ describe('todo-format', () => {
       ctx,
     );
     expect(role.who).toBe('todo.who.via|{"name":"roles.admin"}');
+    // Every row names its owner: the caller, or nobody yet for a suggestion.
+    expect(todoRow(makeTodoItem(), ctx).who).toBe('todo.who.you');
+    expect(todoRow(makeSuggestion('gap.x'), ctx).who).toBe('todo.who.none');
+    expect(todoRow(makeTodoItem({ type: 'melding', mine: false }), ctx).who).toBeNull();
+  });
+
+  it('keeps learning rows apart from the work', () => {
+    const course = makeTodoItem({ id: 'training_due:1', source: 'training_due', lane: 'training' });
+    const { work, learning } = splitLearning([makeTodoItem(), course]);
+    expect(work.map((i) => i.id)).toEqual(['task:t-1']);
+    expect(learning.map((i) => i.id)).toEqual(['training_due:1']);
+    expect(isLearning(makeTodoItem({ lane: 'training' }))).toBe(true);
   });
 
   it('localises the workflow transition and the deadline entity', () => {

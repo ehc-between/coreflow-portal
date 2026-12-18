@@ -88,6 +88,33 @@ export function isSuggestion(item: TodoItem): boolean {
   return item.lane === 'suggestion' || item.source === 'next_action';
 }
 
+/** Sources of learning rows (courses and training due), besides the `training` lane. */
+const LEARNING_SOURCES = new Set(['training_due']);
+
+/**
+ * A learning row (a course or training that is due): shown in its own secondary
+ * "Opplæring" section, not among the things to do now.
+ */
+export function isLearning(item: TodoItem): boolean {
+  return item.lane === 'training' || LEARNING_SOURCES.has(item.source);
+}
+
+/**
+ * Rows to do vs. the learning rows (kept in their own secondary section). An overdue course
+ * is an obligation that is late: it stays with the work, so it is never tucked away.
+ */
+export function splitLearning(items: readonly TodoItem[]): {
+  work: TodoItem[];
+  learning: TodoItem[];
+} {
+  const work: TodoItem[] = [];
+  const learning: TodoItem[] = [];
+  for (const item of items) {
+    (isLearning(item) && !item.overdue ? learning : work).push(item);
+  }
+  return { work, learning };
+}
+
 /** Rows to show in the main list vs. the collapsed "Forslag" section. */
 export function splitSuggestions(items: readonly TodoItem[]): {
   main: TodoItem[];
@@ -232,7 +259,10 @@ function locale(lang: string): string {
  */
 export function todoDue(item: TodoItem, ctx: TodoFormatContext): TodoDue | null {
   const days = item.days;
-  if (days === null || days === undefined) return null;
+  if (days === null || days === undefined) {
+    // Say so for work without a date (a message has no deadline to speak of).
+    return item.type === 'melding' ? null : { text: ctx.t('todo.due.none'), tone: 'muted' };
+  }
   if (days < 0) {
     return days === -1
       ? { text: ctx.t('todo.due.overdueOne'), tone: 'fail' }
@@ -257,9 +287,17 @@ export function todoDue(item: TodoItem, ctx: TodoFormatContext): TodoDue | null 
   return { text: ctx.t('todo.due.date', { date: text }), tone: 'muted' };
 }
 
+/**
+ * Who owns the row: who asked ("Fra Kari"), how it reached the caller ("Via Kvalitet"),
+ * the caller ("Ansvarlig: deg") or, for a suggestion, nobody yet. Null for messages.
+ */
 export function todoWho(item: TodoItem, ctx: TodoFormatContext): string | null {
   const who = item.who;
-  if (!who) return null;
+  if (!who) {
+    if (item.type === 'melding') return null;
+    if (isSuggestion(item)) return ctx.t('todo.who.none');
+    return item.mine ? ctx.t('todo.who.you') : null;
+  }
   let name = who.name ?? '';
   if (who.type === 'role') {
     const key = `roles.${who.id}`;

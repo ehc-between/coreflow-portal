@@ -67,11 +67,14 @@
     "today": "Due today",
     "tomorrow": "Due tomorrow",
     "weekday": "Due {{ day }}",
-    "date": "Due {{ date }}"
+    "date": "Due {{ date }}",
+    "none": "No deadline"
   },
   "who": {
     "from": "From {{ name }}",
-    "via": "Via {{ name }}"
+    "via": "Via {{ name }}",
+    "you": "Owner: you",
+    "none": "No owner yet"
   },
   "list": {
     "label": "What is waiting for you",
@@ -142,5 +145,9 @@
     "labelCount": "To do, {{ count }} open",
     "chat": "Chat",
     "chatCount": "Chat, {{ count }} unread"
+  },
+  "learning": {
+    "title": "Training ({{ count }})",
+    "hint": "Courses and training you need to take. They sit here on their own, so the list above shows what needs doing."
   }
 }

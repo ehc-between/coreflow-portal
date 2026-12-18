@@ -34,12 +34,22 @@ import { ErrorState } from '../../shared/ui/error-state/error-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { LoadingState } from '../../shared/ui/loading-state/loading-state';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
-import { TodoFormatContext, TodoRow, splitSuggestions, todoRow, todoScopes } from './todo-format';
+import {
+  TodoFormatContext,
+  TodoRow,
+  splitLearning,
+  splitSuggestions,
+  todoRow,
+  todoScopes,
+} from './todo-format';
 import { TodoActions } from './todo-actions';
 import { TodoRowView } from './todo-row';
 
 /** Messages shown under the list on "Alle". */
 const MESSAGE_PREVIEW = 3;
+
+/** Filters by date: learning rows are not split out of these. */
+const DATE_FILTERS: ReadonlySet<TodoChip> = new Set<TodoChip>(['overdue', 'week']);
 
 interface FeedState {
   readonly list: TodoList | null;
@@ -147,7 +157,7 @@ const EMPTY: FeedState = { list: null, loading: false, error: false };
               </div>
             }
           </section>
-        } @else if (!suggestionRows().length) {
+        } @else if (!suggestionRows().length && !learningRows().length) {
           <app-empty-state
             icon="checkcircle"
             [titleKey]="'todo.empty.' + filter() + '.title'"
@@ -170,6 +180,45 @@ const EMPTY: FeedState = { list: null, loading: false, error: false };
               'todo.messages.settings' | transloco
             }}</a>
           </div>
+        }
+
+        <!-- Opplæring (collapsed): courses and training, apart from the work -->
+        @if (learningRows().length) {
+          <section
+            class="mt-4 rounded-card border border-border bg-surface"
+            data-testid="todo-learning"
+          >
+            <h2>
+              <button
+                type="button"
+                class="flex w-full items-center gap-2 px-4 py-3 text-left text-body font-semibold text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
+                [attr.aria-expanded]="showLearning()"
+                aria-controls="todo-learning-list"
+                data-testid="todo-learning-toggle"
+                (click)="showLearning.set(!showLearning())"
+              >
+                <app-icon
+                  name="chevron"
+                  [size]="16"
+                  class="transition-transform"
+                  [class.-rotate-90]="!showLearning()"
+                />
+                {{ 'todo.learning.title' | transloco: { count: learningRows().length } }}
+              </button>
+            </h2>
+            @if (showLearning()) {
+              <div id="todo-learning-list">
+                <p class="border-t border-border px-4 py-2 text-meta text-fg-muted">
+                  {{ 'todo.learning.hint' | transloco }}
+                </p>
+                <div role="list" class="border-t border-border">
+                  @for (row of learningRows(); track row.id) {
+                    <app-todo-row [row]="row" [busy]="busy().has(row.id)" (act)="act($event)" />
+                  }
+                </div>
+              </div>
+            }
+          </section>
         }
 
         <!-- Forslag (collapsed) -->
@@ -313,6 +362,7 @@ export class TodoPage {
   private readonly hidden = signal<ReadonlySet<string>>(new Set());
   protected readonly busy = signal<ReadonlySet<string>>(new Set());
   protected readonly showSuggestions = signal(false);
+  protected readonly showLearning = signal(false);
   protected readonly showDone = signal(false);
 
   protected readonly current = computed(() => this.feed(this.filter()));
@@ -352,9 +402,19 @@ export class TodoPage {
     return items.map((i) => todoRow(i, ctx));
   }
 
-  private readonly split = computed(() => splitSuggestions(this.visibleItems(this.filter())));
+  /** Learning rows go to their own "Opplæring" section; suggestions to "Forslag". */
+  private readonly split = computed(() => {
+    const items = this.visibleItems(this.filter());
+    // The date filters (Forfalt, Denne uken) show every row they match in the list;
+    // elsewhere courses not yet overdue get their own section.
+    const { work, learning } = DATE_FILTERS.has(this.filter())
+      ? { work: items, learning: [] }
+      : splitLearning(items);
+    return { ...splitSuggestions(work), learning };
+  });
   protected readonly mainRows = computed(() => this.rows(this.split().main));
   protected readonly suggestionRows = computed(() => this.rows(this.split().suggestions));
+  protected readonly learningRows = computed(() => this.rows(this.split().learning));
   protected readonly messageRows = computed(() =>
     this.rows(this.visibleItems('messages').slice(0, MESSAGE_PREVIEW)),
   );

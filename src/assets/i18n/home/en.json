@@ -500,5 +500,50 @@
         "plan_safety_round": "Plan a safety round"
       }
     }
+  },
+  "start": {
+    "now": {
+      "title": "Do now",
+      "purpose": "What is waiting for you now: overdue, due within two days, or someone waiting on you.",
+      "overdue": "{{ count }} items are overdue",
+      "overdueOne": "1 item is overdue",
+      "empty": "Nothing is urgent right now. See upcoming deadlines below.",
+      "allDone": "All done. Nothing is waiting for you."
+    },
+    "upcoming": {
+      "title": "Upcoming deadlines",
+      "purpose": "What is due later. Plan it before it gets urgent.",
+      "empty": "No deadlines in the next 30 days.",
+      "why": "Deadline in the annual cycle",
+      "date": "Due {{ day }} {{ month }}"
+    },
+    "owner": {
+      "none": "No owner yet"
+    },
+    "status": {
+      "title": "Status per standard",
+      "purpose": "Requirement coverage: how much of the requirements is documented. Select the number to see what is missing and where you fill it in.",
+      "coverage": "{{ percent }} % coverage",
+      "error": "We could not load the requirement coverage.",
+      "empty": "The organisation has not chosen any standards yet.",
+      "choose": "Choose standards",
+      "whereFilled": "See what is missing and where you fill it in",
+      "all": "See full status"
+    },
+    "journey": {
+      "label": "Next step: {{ title }}",
+      "progress": "{{ title }} · {{ done }} of {{ total }} steps",
+      "next": "Next step",
+      "evidence": "Still missing:",
+      "needsLink": "Link what you have registered to the requirements.",
+      "go": "Go to the step",
+      "behind": "{{ weeks }} weeks behind plan",
+      "overdue": "The audit date has passed"
+    },
+    "learning": {
+      "title": "Training ({{ count }})",
+      "purpose": "Courses and training you need to take. Not as urgent as your tasks.",
+      "seeAll": "See all in To do"
+    }
   }
 }

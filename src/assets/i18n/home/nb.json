@@ -500,5 +500,50 @@
         "plan_safety_round": "Planlegg en vernerunde"
       }
     }
+  },
+  "start": {
+    "now": {
+      "title": "Gjør nå",
+      "purpose": "Det som venter på deg nå: forfalt, frist innen to dager eller noen som venter på deg.",
+      "overdue": "{{ count }} ting har forfalt",
+      "overdueOne": "1 ting har forfalt",
+      "empty": "Ingenting haster nå. Se kommende frister under.",
+      "allDone": "Alt er gjort. Ingenting venter på deg."
+    },
+    "upcoming": {
+      "title": "Kommende frister",
+      "purpose": "Det som har frist senere. Planlegg det før det haster.",
+      "empty": "Ingen frister de neste 30 dagene.",
+      "why": "Frist i årshjulet",
+      "date": "Frist {{ day }}. {{ month }}"
+    },
+    "owner": {
+      "none": "Ingen ansvarlig ennå"
+    },
+    "status": {
+      "title": "Status per standard",
+      "purpose": "Kravdekning: hvor mye av kravene som er dokumentert. Trykk på tallet for å se hva som mangler og hvor du fyller det ut.",
+      "coverage": "{{ percent }} % kravdekning",
+      "error": "Vi fikk ikke hentet kravdekningen.",
+      "empty": "Organisasjonen har ikke valgt noen standarder ennå.",
+      "choose": "Velg standarder",
+      "whereFilled": "Se hva som mangler og hvor du fyller det ut",
+      "all": "Se full status"
+    },
+    "journey": {
+      "label": "Neste steg: {{ title }}",
+      "progress": "{{ title }} · {{ done }} av {{ total }} steg",
+      "next": "Neste steg",
+      "evidence": "Dette mangler:",
+      "needsLink": "Koble det du har registrert til kravene.",
+      "go": "Gå til steget",
+      "behind": "{{ weeks }} uker bak planen",
+      "overdue": "Revisjonsdatoen er passert"
+    },
+    "learning": {
+      "title": "Opplæring ({{ count }})",
+      "purpose": "Kurs og opplæring du skal ta. Det haster ikke på samme måte som oppgavene.",
+      "seeAll": "Se alle i Å gjøre"
+    }
   }
 }
